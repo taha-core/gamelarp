@@ -52,8 +52,13 @@ jobs:
 
   image:
     name: Docker image
+    # Only an image whose site and server checks passed gets published.
+    needs: [site, server]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -65,3 +70,17 @@ jobs:
         run: bash .github/test-image.sh mysql
       - name: Run with TiDB (as on TiDB Cloud)
         run: bash .github/test-image.sh tidb
+      # Pushes to main publish the tested image to GitHub's container registry (private, like the
+      # repository), where Azure Container Apps pulls it: see README, "Put it online".
+      - name: Publish to ghcr.io
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ghcr.io/${{ github.repository }}
+        run: |
+          IMAGE=$(echo "$IMAGE" | tr '[:upper:]' '[:lower:]')
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag gamelarp "$IMAGE:${{ github.sha }}"
+          docker tag gamelarp "$IMAGE:latest"
+          docker push "$IMAGE:${{ github.sha }}"
+          docker push "$IMAGE:latest"
