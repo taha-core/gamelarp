@@ -37,7 +37,8 @@ CREATE TABLE IF NOT EXISTS contact_messages (
 );
 
 -- Player accounts. Passwords are stored only as one-way hashes ({bcrypt}...).
--- Usernames and emails are unique; utf8mb4_0900_ai_ci compares them case-insensitively.
+-- Usernames and emails are unique, ignoring case: the API stores emails in lower case and checks
+-- usernames ignoring case, so this holds on TiDB (case-sensitive by default) as well as MySQL.
 CREATE TABLE IF NOT EXISTS users (
     id            BIGINT        NOT NULL AUTO_INCREMENT,
     username      VARCHAR(20)   NOT NULL,

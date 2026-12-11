@@ -1,0 +1,9 @@
+.git
+.github
+.tanstack
+.vscode
+.idea
+node_modules
+backend/target
+backend/src/main/resources/static
+*.log

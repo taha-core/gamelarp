@@ -183,6 +183,71 @@ jar:
 java -jar backend\target\gamelarp.jar
 ```
 
+## Put it online
+
+The free setup: **[Render](https://render.com)** runs the site from this GitHub repository, and
+**[TiDB Cloud](https://tidbcloud.com)** (Starter plan, MySQL-compatible) holds the database.
+Neither needs a credit card.
+
+- **Render's free tier sleeps after 15 minutes without visitors.** The next visit wakes the site,
+  which takes about a minute. Logins live in the server's memory, so sleeping or redeploying logs
+  everyone out. Accounts, libraries and reviews are in the database and stay.
+- **TiDB Cloud's free allowance** is 5 GiB of storage and 50 million request units a month, far
+  more than this site uses.
+
+### 1. Create the database (TiDB Cloud)
+
+1. Sign up at [tidbcloud.com](https://tidbcloud.com) and create a **Starter** instance. Pick
+   **AWS, Frankfurt (eu-central-1)**, to match `region: frankfurt` in `render.yaml`.
+2. On the instance's page, click **Connect**. Keep the public endpoint, click **Generate
+   Password**, and copy the password: it is shown only once.
+3. Note the **host** (like `gateway01.eu-central-1.prod.aws.tidbcloud.com`) and the **user** (like
+   `2abcDEF3ghi.root`). Your database settings are then:
+
+   | Setting       | Value                                                                                                                              |
+   | ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+   | `DB_URL`      | `jdbc:mysql://HOST:4000/gamelarp?createDatabaseIfNotExist=true&sslMode=VERIFY_IDENTITY&serverTimezone=UTC&characterEncoding=UTF-8` |
+   | `DB_USERNAME` | the user, without quotes                                                                                                           |
+   | `DB_PASSWORD` | the generated password                                                                                                             |
+
+   Replace `HOST` with your host. The site creates the `gamelarp` database and its tables on first
+   start. The connection is encrypted and the server's certificate is checked.
+
+### 2. Create the site (Render)
+
+1. Sign up at [render.com](https://render.com) with GitHub, and let Render see the `gamelarp`
+   repository.
+2. Click **New → Blueprint** and pick the repository. Render reads `render.yaml`: one free web
+   service built from the `Dockerfile`.
+3. Paste the three database settings when asked, then click **Apply**.
+
+The first build takes about 5 to 10 minutes. The site then runs at
+`https://gamelarp.onrender.com`, or a similar address if that name is taken. Every push to `main`
+deploys again.
+
+To read contact messages or manage accounts online, open **SQL Editor** in TiDB Cloud and use the
+queries from [Database](#database), for example `SELECT * FROM gamelarp.contact_messages;`.
+
+**Other regions:** pick a TiDB region (for example Singapore, Oregon or N. Virginia), and set
+`region:` in `render.yaml` to the nearest Render region (`singapore`, `oregon` or `virginia`) before
+creating the Blueprint.
+
+**Differences from MySQL:** TiDB compares text case-sensitively by default and doesn't enforce the
+`CHECK` constraints in `schema.sql`. The API checks every value first and compares usernames and
+emails ignoring case, so the site behaves the same. CI tests the Docker image against TiDB to keep
+it that way.
+
+### Checks (CI)
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main`:
+
+- **Site:** formatting, lint, types and tests.
+- **Server:** the Spring Boot tests.
+- **Docker image:** builds the image Render deploys, runs it with 512 MB of memory (like Render's
+  free tier) against MySQL 8.4 and then TiDB, and checks it end to end with
+  `.github/smoke-test.mjs`: pages, security headers, CSRF, accounts, the library, reviews, a
+  restart, and deleting a user.
+
 ## Notes
 
 - This is a single-page app: the browser builds each page with JavaScript, so the server sends no
