@@ -1,0 +1,6 @@
+node_modules
+dist
+package-lock.json
+routeTree.gen.ts
+backend/target
+backend/src/main/resources/static

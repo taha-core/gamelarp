@@ -1,0 +1,117 @@
+import { queryOptions } from "@tanstack/react-query";
+import { api } from "@/lib/api";
+
+export interface User {
+  id: number;
+  username: string;
+  email: string;
+  createdAt: string;
+}
+
+export interface Session {
+  authenticated: boolean;
+  user: User | null;
+}
+
+export const ANONYMOUS: Session = { authenticated: false, user: null };
+
+export const sessionQueryOptions = queryOptions({
+  queryKey: ["session"],
+  queryFn: () => api<Session>("/auth/me"),
+  staleTime: 60_000,
+  retry: 1,
+});
+
+export const PASSWORD_RULES =
+  "Password must be 8 to 72 characters and include an uppercase letter, a lowercase letter and a number.";
+
+/** Each rule from the register form's checklist; the server applies the same ones. */
+export function passwordChecks(password: string, confirm: string) {
+  const bytes = new TextEncoder().encode(password).length;
+  return {
+    length: password.length >= 8 && bytes <= 72,
+    upper: /\p{Lu}/u.test(password),
+    lower: /\p{Ll}/u.test(password),
+    digit: /\p{Nd}/u.test(password),
+    match: password.length > 0 && password === confirm,
+  };
+}
+
+export interface FieldErrors {
+  [field: string]: string;
+}
+
+export function validateLogin(email: string, password: string): FieldErrors {
+  const errors: FieldErrors = {};
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+    errors["email"] = "Enter your email address.";
+  if (!password) errors["password"] = "Enter your password.";
+  return errors;
+}
+
+export function validateRegister(input: {
+  username: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}): FieldErrors {
+  const errors: FieldErrors = {};
+  const username = input.username.trim();
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) {
+    errors["username"] = "Username must be 3 to 20 letters, numbers or underscores.";
+  }
+  const email = input.email.trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 120) {
+    errors["email"] = "Enter a valid email address.";
+  }
+  const checks = passwordChecks(input.password, input.confirmPassword);
+  if (!checks.length || !checks.upper || !checks.lower || !checks.digit) {
+    errors["password"] = PASSWORD_RULES;
+  } else if (!checks.match) {
+    errors["confirmPassword"] = "Passwords do not match.";
+  }
+  return errors;
+}
+
+export function login(email: string, password: string): Promise<User> {
+  return api<User>("/auth/login", {
+    method: "POST",
+    body: { form: { email: email.trim(), password } },
+  });
+}
+
+/** Creates the account, then logs straight in with it. */
+export async function register(input: {
+  username: string;
+  email: string;
+  password: string;
+  confirmPassword: string;
+}): Promise<User> {
+  await api<User>("/auth/register", {
+    method: "POST",
+    body: {
+      json: {
+        username: input.username.trim(),
+        email: input.email.trim(),
+        password: input.password,
+        confirmPassword: input.confirmPassword,
+      },
+    },
+  });
+  return login(input.email, input.password);
+}
+
+export function logout(): Promise<unknown> {
+  return api("/auth/logout", { method: "POST" });
+}
+
+/**
+ * Where to go after logging in. Only paths on this site are allowed, so a link like
+ * /login?next=https://evil.example can't send players elsewhere.
+ */
+export function safeNextPath(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  if (!value.startsWith("/") || value.startsWith("//") || value.startsWith("/\\")) return undefined;
+  if (value.startsWith("/login")) return undefined;
+  return value;
+}

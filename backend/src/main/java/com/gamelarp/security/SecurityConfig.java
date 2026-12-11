@@ -1,0 +1,77 @@
+package com.gamelarp.security;
+
+import com.gamelarp.account.AppUserDetailsService;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.HeadersConfigurer;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
+import org.springframework.security.web.savedrequest.NullRequestCache;
+
+/**
+ * Accounts use a normal server session (the JSESSIONID cookie, HttpOnly) after logging in with
+ * email and password. The site and its pages are public; only /api/library needs a logged-in player.
+ * The React app guards the /my-library page itself.
+ */
+@Configuration
+public class SecurityConfig {
+
+    private static final String CONTENT_SECURITY_POLICY = String.join("; ",
+            "default-src 'self'",
+            "script-src 'self'",
+            // React style={...} props and the toast library's injected <style> are inline styles.
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+            "font-src 'self' https://fonts.gstatic.com",
+            "img-src 'self' data:",
+            "connect-src 'self'",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "frame-ancestors 'none'");
+
+    /** BCrypt today; the {bcrypt} prefix in each stored hash lets the algorithm be upgraded later. */
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    @Bean
+    SecurityFilterChain securityFilterChain(HttpSecurity http, JsonSecurityHandlers handlers,
+                                            AppUserDetailsService userDetailsService) throws Exception {
+        http
+            .userDetailsService(userDetailsService)
+            .csrf(csrf -> csrf
+                .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+                .csrfTokenRequestHandler(new SpaCsrfTokenRequestHandler()))
+            .authorizeHttpRequests(auth -> auth
+                .requestMatchers("/api/library", "/api/library/**").authenticated()
+                .anyRequest().permitAll())
+            .formLogin(form -> form
+                // The React app has its own /login page; naming it here also stops Spring
+                // Security from generating its default login page at the same address.
+                .loginPage("/login")
+                .loginProcessingUrl("/api/auth/login")
+                .usernameParameter("email")
+                .passwordParameter("password")
+                .successHandler(handlers::loginSuccess)
+                .failureHandler(handlers::loginFailure)
+                .permitAll())
+            .logout(logout -> logout
+                .logoutUrl("/api/auth/logout")
+                .logoutSuccessHandler(handlers::logoutSuccess))
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint(handlers::notLoggedIn)
+                .accessDeniedHandler(handlers::accessDenied))
+            // Don't create a session just to remember a refused API call.
+            .requestCache(cache -> cache.requestCache(new NullRequestCache()))
+            .headers(headers -> headers
+                .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
+                .frameOptions(HeadersConfigurer.FrameOptionsConfig::deny)
+                .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.SAME_ORIGIN)));
+        return http.build();
+    }
+}

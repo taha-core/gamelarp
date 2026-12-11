@@ -1,0 +1,10 @@
+# Keep LF line endings in every checkout (Prettier checks for them), whatever core.autocrlf says.
+* text=auto eol=lf
+# Windows batch files need CRLF.
+*.cmd text eol=crlf
+*.bat text eol=crlf
+# Never touch binary files.
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.ico binary

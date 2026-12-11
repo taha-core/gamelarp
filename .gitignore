@@ -1,0 +1,29 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+dist
+.tanstack/**
+*.local
+
+# Spring Boot: Maven output, and the React build that `npm run build` writes into the jar's
+# static folder (rebuilt from src/ each time)
+backend/target/
+backend/src/main/resources/static/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
