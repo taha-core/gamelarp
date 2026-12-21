@@ -1,7 +1,10 @@
 import { Link, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { useEffect, useId, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { PosterArt } from "@/components/GameCard";
-import { getGenreLabel } from "@/data/catalog";
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, Minus, Pencil, Plus, Search } from "lucide-react";
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { FitTitle, GameArt, PainBar } from "@/components/GameArt";
+import { LibraryControl } from "@/components/LibraryControl";
+import { Page } from "@/components/Page";
+import { getFloor, getGenreLabel, timeSinkHours } from "@/data/catalog";
 import { useAccountCache, useLibrary, useLibraryActions, useSession } from "@/hooks/use-account";
 import { ApiError } from "@/lib/api";
 import { ANONYMOUS, sessionQueryOptions } from "@/lib/auth";
@@ -17,6 +20,8 @@ import {
   type LibraryView,
 } from "@/lib/library";
 import { notify } from "@/lib/notify";
+import { carryArt } from "@/motion/carry-art";
+import { useFlip } from "@/motion/use-flip";
 
 const TITLE = "My Library — GameLarp";
 
@@ -76,301 +81,355 @@ function MyLibraryPage() {
   useEffect(() => {
     if (!expired) return;
     cache.loggedOut();
-    notify.error("Your login ran out. Please log in again.");
+    notify.error("Your login ran out. Log in again to carry on");
     void navigate({ to: "/login", search: { next: "/my-library" }, replace: true });
   }, [expired, cache, navigate]);
 
   const entries = library.data ?? [];
   const stats = libraryStats(entries);
   const items = viewLibrary(entries, view);
-  const filtered = view.status !== "ALL" || view.query.trim() !== "";
+  const list = useRef<HTMLUListElement>(null);
+  const beforeChange = useFlip(list, items.map((item) => item.entry.gameSlug).join());
+  const change = (changes: Partial<LibraryView>) => {
+    beforeChange();
+    setView((v) => ({ ...v, ...changes }));
+  };
+  // The spotlight is whatever is being played and was touched last.
+  const spotlight = viewLibrary(entries, {
+    status: "CURRENTLY_PLAYING",
+    query: "",
+    sort: "added",
+    descending: true,
+  }).sort((a, b) => b.entry.updatedAt.localeCompare(a.entry.updatedAt))[0];
 
-  async function remove(item: LibraryItem) {
-    const { entry, game } = item;
-    if (!(await actions.remove(entry.gameSlug))) return;
-    notify.action(`Removed ${game.title} from your library.`, "Undo", () => {
-      void actions
-        .add({
-          gameSlug: entry.gameSlug,
-          status: entry.status,
-          hoursPlayed: entry.hoursPlayed,
-          notes: entry.notes,
-        })
-        .then((restored) => restored && notify.success(`${game.title} is back in your library.`));
-    });
-  }
+  const setHours = (item: LibraryItem, hoursPlayed: number) =>
+    actions.update(item.entry.gameSlug, { hoursPlayed });
 
-  return (
-    <>
-      <section className="page-head">
-        <div className="wrap">
-          <span className="sticker">PLAYER · {user?.username ?? "…"}</span>
-          <h1 className="gl-h1">
-            My <span className="hl">Library</span>
-          </h1>
-          <p className="lead">
-            Everything you&apos;re playing, finished, parked or swearing you&apos;ll start.
-          </p>
-        </div>
-      </section>
-
-      <section className="gl-section">
-        <div className="wrap">
-          <div className="gl-stats" role="group" aria-label="Filter by status">
-            <StatButton
-              status="ALL"
-              label="All games"
-              count={stats.total}
-              total={stats.total}
-              view={view}
-              setView={setView}
-            />
-            {LIBRARY_STATUSES.map((status) => (
-              <StatButton
-                key={status}
-                status={status}
-                label={STATUS_INFO[status].label}
-                count={stats.byStatus[status]}
-                total={stats.total}
-                view={view}
-                setView={setView}
-              />
-            ))}
-            <div className="gl-stat plain st-hours">
-              <b data-count={stats.hours}>{stats.hours}</b>
-              <span>Hours logged</span>
-            </div>
-          </div>
-
-          <div className="gl-toolbar" role="search">
+  let body: ReactNode;
+  if (library.isPending) {
+    body = (
+      <div role="status">
+        <span className="sr-only">Loading your library</span>
+        {[1, 2, 3, 4].map((n) => (
+          <div key={n} className="ghost-box row" />
+        ))}
+      </div>
+    );
+  } else if (library.isError) {
+    body = expired ? null : (
+      <div className="form-error" role="alert">
+        <p>{library.error.message}</p>
+        <button type="button" className="btn sm ghost" onClick={() => void library.refetch()}>
+          Try again
+        </button>
+      </div>
+    );
+  } else if (entries.length === 0) {
+    body = (
+      <div className="empty">
+        <h2 className="display">Nothing here yet</h2>
+        <p>Hit the plus on any game to start tracking it</p>
+        <Link
+          className="btn"
+          to="/library"
+          search={{ genre: "all", pain: "all", sort: "featured" }}
+        >
+          Browse the library
+        </Link>
+      </div>
+    );
+  } else {
+    body = (
+      <>
+        <StatusBar stats={stats} value={view.status} onChange={(status) => change({ status })} />
+        <div className="shelf-tools" role="search">
+          <label className="field-icon">
+            <Search aria-hidden="true" />
             <input
-              className="gl-input"
               type="search"
-              placeholder="Search by title, developer or genre…"
+              placeholder="Title, studio or genre"
               aria-label="Search your library"
               value={view.query}
-              onChange={(e) => setView((v) => ({ ...v, query: e.target.value }))}
+              onChange={(e) => change({ query: e.target.value })}
             />
-            <label>
-              Sort
-              <select
-                className="gl-select"
-                value={view.sort}
-                onChange={(e) => {
-                  const sort = SORTS.find((s) => s.value === e.target.value) ?? SORTS[0]!;
-                  setView((v) => ({ ...v, sort: sort.value, descending: sort.descending }));
-                }}
-              >
-                {SORTS.map((s) => (
-                  <option key={s.value} value={s.value}>
-                    {s.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <button
-              type="button"
-              className="btn sm ghost"
-              onClick={() => setView((v) => ({ ...v, descending: !v.descending }))}
-              aria-label={
-                view.descending ? "Sorted high to low. Reverse" : "Sorted low to high. Reverse"
-              }
-            >
-              {view.descending ? "↓ High to low" : "↑ Low to high"}
-            </button>
-          </div>
-          <p className="muted gl-count" aria-live="polite">
-            {library.isSuccess &&
-              (filtered
-                ? `Showing ${items.length} of ${entries.length} games`
-                : `${entries.length} ${entries.length === 1 ? "game" : "games"}`)}
-          </p>
-
-          {library.isPending ? (
-            <p className="gl-loading">Loading your library…</p>
-          ) : library.isError ? (
-            expired ? null : (
-              <div className="form-error" role="alert">
-                {library.error.message}{" "}
-                <button type="button" className="btn sm" onClick={() => void library.refetch()}>
-                  Try again
-                </button>
-              </div>
-            )
-          ) : entries.length === 0 ? (
-            <div className="gl-empty">
-              <h3>Your library is empty</h3>
-              <p>Open any game and pick a status to add it here.</p>
-              <Link
-                className="btn"
-                to="/library"
-                search={{ genre: "all", pain: "all", sort: "featured" }}
-              >
-                Browse games →
-              </Link>
-            </div>
-          ) : items.length === 0 ? (
-            <div className="gl-empty">
-              <h3>No games match</h3>
-              <p>Try another search or status.</p>
-              <button
-                type="button"
-                className="btn"
-                onClick={() => setView((v) => ({ ...v, status: "ALL", query: "" }))}
-              >
-                Show all games
-              </button>
-            </div>
-          ) : (
-            <div className="grid">
-              {items.map((item) => (
-                <LibraryCard
-                  key={item.entry.gameSlug}
-                  item={item}
-                  onStatus={(status) => void actions.update(item.entry.gameSlug, { status })}
-                  onEdit={() => setEditing(item)}
-                  onRemove={() => void remove(item)}
-                />
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {editing && (
-        <EditDialog
-          key={editing.entry.gameSlug}
-          item={editing}
-          onSave={async (changes) => {
-            const saved = await actions.update(editing.entry.gameSlug, changes);
-            if (saved) notify.success(`Saved ${editing.game.title}.`);
-            return saved !== null;
-          }}
-          onClose={() => setEditing(null)}
-        />
-      )}
-    </>
-  );
-}
-
-function StatButton({
-  status,
-  label,
-  count,
-  total,
-  view,
-  setView,
-}: {
-  status: LibraryStatus | "ALL";
-  label: string;
-  count: number;
-  total: number;
-  view: LibraryView;
-  setView: (update: (v: LibraryView) => LibraryView) => void;
-}) {
-  const on = view.status === status;
-  const className = status === "ALL" ? "st-all" : STATUS_INFO[status].className;
-  const width = total > 0 ? `${Math.round((count / total) * 100)}%` : "0%";
-  return (
-    <button
-      type="button"
-      className={`gl-stat ${className}${on ? " on" : ""}`}
-      aria-pressed={on}
-      onClick={() => setView((v) => ({ ...v, status }))}
-    >
-      <b data-count={count}>{count}</b>
-      <span>
-        {status !== "ALL" && `${STATUS_INFO[status].emoji} `}
-        {label}
-      </span>
-      <i className="bar" aria-hidden="true">
-        <i style={{ width }} />
-      </i>
-    </button>
-  );
-}
-
-function LibraryCard({
-  item,
-  onStatus,
-  onEdit,
-  onRemove,
-}: {
-  item: LibraryItem;
-  onStatus: (status: LibraryStatus) => void;
-  onEdit: () => void;
-  onRemove: () => void;
-}) {
-  const { entry, game } = item;
-  const info = STATUS_INFO[entry.status];
-  const selectId = useId();
-  return (
-    <article className={`card gl-card ${info.className}`} style={{ "--i": 0 } as CSSProperties}>
-      <Link className="media" to="/games/$slug" params={{ slug: game.slug }} tabIndex={-1}>
-        {game.coverUrl ? (
-          <img
-            src={game.coverUrl}
-            alt=""
-            width={600}
-            height={900}
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <PosterArt game={game} />
-        )}
-        <span className={`gl-badge ${info.className}`}>
-          {info.emoji} {info.label}
-        </span>
-      </Link>
-      <div className="info">
-        <h3>
-          <Link to="/games/$slug" params={{ slug: game.slug }}>
-            {game.title}
-          </Link>
-        </h3>
-        <div className="meta">
-          {game.year} · {game.genres.map(getGenreLabel).join(", ")}
-        </div>
-        <div className="gl-play">
-          {entry.hoursPlayed} {entry.hoursPlayed === 1 ? "hour" : "hours"} · added{" "}
-          {DATE.format(new Date(entry.addedAt))}
-        </div>
-        {entry.notes && <p className="gl-note">{entry.notes}</p>}
-        <div className="gl-act">
-          <label className="sr-only" htmlFor={selectId}>
-            Status of {game.title}
           </label>
           <select
-            id={selectId}
-            className="gl-select"
-            value={entry.status}
-            onChange={(e) => onStatus(e.target.value as LibraryStatus)}
+            aria-label="Sort by"
+            value={view.sort}
+            onChange={(e) => {
+              const sort = SORTS.find((s) => s.value === e.target.value) ?? SORTS[0]!;
+              change({ sort: sort.value, descending: sort.descending });
+            }}
           >
-            {LIBRARY_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {STATUS_INFO[status].emoji} {STATUS_INFO[status].label}
+            {SORTS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
               </option>
             ))}
           </select>
           <button
             type="button"
-            className="btn sm ghost"
-            onClick={onEdit}
-            aria-label={`Edit hours and notes for ${game.title}`}
+            className="icon-btn"
+            onClick={() => change({ descending: !view.descending })}
+            aria-label={
+              view.descending ? "Sorted high to low. Reverse" : "Sorted low to high. Reverse"
+            }
           >
-            Edit
+            {view.descending ? (
+              <ArrowDownWideNarrow aria-hidden="true" />
+            ) : (
+              <ArrowUpNarrowWide aria-hidden="true" />
+            )}
           </button>
+          <p className="meta" role="status">
+            {items.length} of {entries.length}
+          </p>
+        </div>
+        {items.length === 0 ? (
+          <div className="empty small">
+            <h2>No games match</h2>
+            <button
+              type="button"
+              className="btn sm ghost"
+              onClick={() => change({ status: "ALL", query: "" })}
+            >
+              Show all games
+            </button>
+          </div>
+        ) : (
+          <ul className="shelf" ref={list}>
+            {items.map((item) => (
+              <li key={item.entry.gameSlug} data-flip-id={item.entry.gameSlug}>
+                <ShelfRow
+                  item={item}
+                  onHours={(hours) => setHours(item, hours)}
+                  onEdit={() => setEditing(item)}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <Page className="mylib" floor={spotlight ? getFloor(spotlight.game.slug) : null}>
+      <header className="wrap mylib-head">
+        <h1 className="display">My library</h1>
+        <dl className="tally">
+          <div>
+            <dd>{stats.total}</dd>
+            <dt>{stats.total === 1 ? "game" : "games"}</dt>
+          </div>
+          <div>
+            <dd>{stats.byStatus.COMPLETED}</dd>
+            <dt>finished</dt>
+          </div>
+          <div>
+            <dd>{stats.hours}</dd>
+            <dt>hours</dt>
+          </div>
+        </dl>
+        <p className="lead">{user?.username}</p>
+      </header>
+      {spotlight && (
+        <Spotlight
+          key={spotlight.entry.gameSlug}
+          item={spotlight}
+          onHours={(hours) => setHours(spotlight, hours)}
+          onEdit={() => setEditing(spotlight)}
+        />
+      )}
+      <section className="wrap" aria-label="Your games">
+        {body}
+      </section>
+
+      {editing && (
+        <EditDialog
+          key={`edit-${editing.entry.gameSlug}`}
+          item={editing}
+          onSave={async (changes) => {
+            const saved = await actions.update(editing.entry.gameSlug, changes);
+            if (saved) notify.success(`Saved ${editing.game.title}`);
+            return saved !== null;
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
+    </Page>
+  );
+}
+
+/** One bar split by status. Its legend is the filter. */
+function StatusBar({
+  stats,
+  value,
+  onChange,
+}: {
+  stats: ReturnType<typeof libraryStats>;
+  value: LibraryView["status"];
+  onChange: (status: LibraryView["status"]) => void;
+}) {
+  return (
+    <div className="status">
+      <div className="status-bar" aria-hidden="true">
+        {LIBRARY_STATUSES.map((status) => (
+          <i
+            key={status}
+            className={`${STATUS_INFO[status].className}${value === "ALL" || value === status ? "" : " off"}`}
+            style={{ flexGrow: stats.byStatus[status] }}
+          />
+        ))}
+      </div>
+      <div className="status-keys" role="group" aria-label="Filter by status">
+        <button type="button" aria-pressed={value === "ALL"} onClick={() => onChange("ALL")}>
+          All
+          <span className="n">{stats.total}</span>
+        </button>
+        {LIBRARY_STATUSES.map((status) => (
           <button
+            key={status}
             type="button"
-            className="btn sm danger"
-            onClick={onRemove}
-            aria-label={`Remove ${game.title} from your library`}
+            className={STATUS_INFO[status].className}
+            aria-pressed={value === status}
+            onClick={() => onChange(status)}
           >
-            Remove
+            <i aria-hidden="true" />
+            {STATUS_INFO[status].label}
+            <span className="n">{stats.byStatus[status]}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Hours against the catalog's estimate for the game, with buttons to log one more or less. */
+function Hours({ item, onHours }: { item: LibraryItem; onHours: (h: number) => Promise<unknown> }) {
+  const [busy, setBusy] = useState(false);
+  const { entry, game } = item;
+  const estimate = timeSinkHours(game);
+  const done = estimate ? Math.min(1, entry.hoursPlayed / estimate) : 0;
+  async function log(hours: number) {
+    setBusy(true);
+    await onHours(hours);
+    setBusy(false);
+  }
+  return (
+    <div className="hours">
+      <div className="hours-line">
+        <button
+          type="button"
+          className="icon-btn sm"
+          aria-label={`Take an hour off ${game.title}`}
+          disabled={busy || entry.hoursPlayed <= 0}
+          onClick={() => void log(entry.hoursPlayed - 1)}
+        >
+          <Minus aria-hidden="true" />
+        </button>
+        <p>
+          <b>{entry.hoursPlayed}h</b> of {game.timeSink}
+        </p>
+        <button
+          type="button"
+          className="icon-btn sm"
+          aria-label={`Log another hour of ${game.title}`}
+          disabled={busy || entry.hoursPlayed >= 9999}
+          onClick={() => void log(entry.hoursPlayed + 1)}
+        >
+          <Plus aria-hidden="true" />
+        </button>
+      </div>
+      <i className="meter" aria-hidden="true">
+        <i style={{ transform: `scaleX(${done})` }} />
+      </i>
+    </div>
+  );
+}
+
+/** The game being played right now, across the page. */
+function Spotlight({
+  item,
+  onHours,
+  onEdit,
+}: {
+  item: LibraryItem;
+  onHours: (h: number) => Promise<unknown>;
+  onEdit: () => void;
+}) {
+  const { entry, game } = item;
+  return (
+    <section className="spot" aria-label="Now playing" data-art-holder="">
+      <div className="spot-art" data-art={game.slug} data-clip="">
+        <GameArt game={game} kind="hero" sizes="100vw" eager />
+      </div>
+      <div className="wrap spot-copy">
+        <h2>
+          <span className="spot-now">Now playing</span>
+          <Link
+            to="/games/$slug"
+            params={{ slug: game.slug }}
+            onClick={(e) => carryArt(e.currentTarget, game.slug)}
+          >
+            <FitTitle>{game.title}</FitTitle>
+          </Link>
+        </h2>
+        <Hours item={item} onHours={onHours} />
+        <div className="spot-note">
+          {entry.notes ? <p>{entry.notes}</p> : <p className="meta">No notes yet</p>}
+          <button type="button" className="btn sm ghost" onClick={onEdit}>
+            <Pencil aria-hidden="true" />
+            Hours and notes
           </button>
         </div>
       </div>
+    </section>
+  );
+}
+
+function ShelfRow({
+  item,
+  onHours,
+  onEdit,
+}: {
+  item: LibraryItem;
+  onHours: (h: number) => Promise<unknown>;
+  onEdit: () => void;
+}) {
+  const { entry, game } = item;
+  return (
+    <article className="shelf-row" data-art-holder="">
+      <div className="shelf-cover" data-art={game.slug}>
+        <GameArt game={game} kind="cover" sizes="96px" />
+      </div>
+      <div className="shelf-title">
+        <h3>
+          <Link
+            to="/games/$slug"
+            params={{ slug: game.slug }}
+            onClick={(e) => carryArt(e.currentTarget, game.slug)}
+          >
+            {game.title}
+          </Link>
+        </h3>
+        <p className="meta">
+          <span>{game.genres.map(getGenreLabel).join(", ")}</span>
+          <span>Added {DATE.format(new Date(entry.addedAt))}</span>
+        </p>
+        <PainBar pain={game.pain} />
+        {entry.notes && <p className="shelf-note">{entry.notes}</p>}
+      </div>
+      <Hours item={item} onHours={onHours} />
+      <LibraryControl gameSlug={game.slug} title={game.title} />
+      <button
+        type="button"
+        className="icon-btn"
+        onClick={onEdit}
+        aria-label={`Edit hours and notes for ${game.title}`}
+      >
+        <Pencil aria-hidden="true" />
+      </button>
     </article>
   );
 }
@@ -426,15 +485,15 @@ function EditDialog({
   }
 
   return (
-    <dialog ref={ref} className="gl-dialog" aria-labelledby={`${id}-title`} onClose={onClose}>
+    <dialog ref={ref} className="sheet" aria-labelledby={`${id}-title`} onClose={onClose}>
       <h2 id={`${id}-title`}>{game.title}</h2>
-      <form onSubmit={handleSubmit} noValidate>
+      <form className="form" onSubmit={handleSubmit} noValidate>
         <label className="fld">
           <span>Status</span>
           <select value={status} onChange={(e) => setStatus(e.target.value as LibraryStatus)}>
             {LIBRARY_STATUSES.map((s) => (
               <option key={s} value={s}>
-                {STATUS_INFO[s].emoji} {STATUS_INFO[s].label}
+                {STATUS_INFO[s].label}
               </option>
             ))}
           </select>
@@ -452,29 +511,28 @@ function EditDialog({
             aria-invalid={error ? true : undefined}
           />
         </label>
-        <label className="fld">
+        <label className="fld wide">
           <span>Notes</span>
           <textarea
             rows={5}
             maxLength={2000}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Builds, boss grudges, where you left off…"
+            placeholder="Builds, boss grudges, where you left off"
           />
-          <small className="muted gl-count">{notes.length} / 2000</small>
+          <small className="fld-count">{notes.length} / 2000</small>
         </label>
         {error && (
-          <div className="form-error" role="alert">
+          <div className="form-error wide" role="alert">
             {error}
           </div>
         )}
-        <div className="row">
+        <div className="wide form-end">
+          <button type="submit" className="btn" disabled={busy} aria-busy={busy}>
+            {busy ? "Saving" : "Save"}
+          </button>
           <button type="button" className="btn ghost" onClick={() => ref.current?.close()}>
             Cancel
-          </button>
-          <span className="spacer" />
-          <button type="submit" className="btn" disabled={busy} aria-busy={busy}>
-            {busy ? "Saving…" : "Save"}
           </button>
         </div>
       </form>

@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import { Bookmark, CircleSlash, Gamepad2, Pause, Trophy, type LucideIcon } from "lucide-react";
 import { getGameBySlug, getGenreLabel, type Game } from "@/data/catalog";
 import { api } from "@/lib/api";
 
@@ -12,16 +13,16 @@ export const LIBRARY_STATUSES = [
 
 export type LibraryStatus = (typeof LIBRARY_STATUSES)[number];
 
-/** Label, emoji and colour class (st-*, see platform.css) for each status. */
+/** Label, icon and colour class (st-*, see styles/base.css) for each status. */
 export const STATUS_INFO: Record<
   LibraryStatus,
-  { label: string; emoji: string; className: string }
+  { label: string; icon: LucideIcon; className: string }
 > = {
-  CURRENTLY_PLAYING: { label: "Playing", emoji: "🎮", className: "st-playing" },
-  COMPLETED: { label: "Completed", emoji: "🏆", className: "st-completed" },
-  PLAN_TO_PLAY: { label: "Plan to play", emoji: "📌", className: "st-plan" },
-  ON_HOLD: { label: "On hold", emoji: "⏸️", className: "st-hold" },
-  DROPPED: { label: "Dropped", emoji: "🪦", className: "st-dropped" },
+  CURRENTLY_PLAYING: { label: "Playing", icon: Gamepad2, className: "st-playing" },
+  COMPLETED: { label: "Completed", icon: Trophy, className: "st-completed" },
+  PLAN_TO_PLAY: { label: "Plan to play", icon: Bookmark, className: "st-plan" },
+  ON_HOLD: { label: "On hold", icon: Pause, className: "st-hold" },
+  DROPPED: { label: "Dropped", icon: CircleSlash, className: "st-dropped" },
 };
 
 /** One game in the player's library, as GET /api/library returns it. */

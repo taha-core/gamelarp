@@ -1,0 +1,44 @@
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { GAMES, getFloor, hardestGames, searchGames } from "@/data/catalog";
+import { fitTitle } from "@/lib/fit-title";
+import { compareRequirements } from "@/lib/requirements";
+
+describe("how games are shown", () => {
+  it("fits every title on one or two lines, inside the typeface's range, without losing a word", () => {
+    for (const { title } of GAMES) {
+      const { lines, stretch } = fitTitle(title);
+      expect(lines.length, title).toBeLessThanOrEqual(2);
+      expect(lines.join(" ")).toBe(title);
+      expect(stretch, title).toBeGreaterThanOrEqual(50);
+      expect(stretch, title).toBeLessThanOrEqual(150);
+    }
+  });
+
+  it("has the WebP copies and colours of every game (scripts/make-art.mjs)", () => {
+    const images = path.resolve(__dirname, "../../backend/src/main/resources/public/images");
+    for (const { slug } of GAMES) {
+      for (const file of ["cover-360", "hero-960", "hero-1920", "screenshot-01-800"]) {
+        expect(existsSync(path.join(images, slug, `${file}.webp`)), `${slug}/${file}`).toBe(true);
+      }
+      expect(getFloor(slug), slug).toMatch(/^hsl\(/);
+    }
+  });
+
+  it("searches titles, studios and genres, and ranks the hardest games first", () => {
+    expect(searchGames("dark souls").length).toBeGreaterThanOrEqual(3);
+    expect(searchGames("FromSoftware").some((g) => g.slug === "elden-ring")).toBe(true);
+    expect(searchGames("zzz")).toEqual([]);
+    const pain = hardestGames(10).map((g) => g.pain);
+    expect(pain).toHaveLength(10);
+    expect(pain).toEqual([...pain].sort((a, b) => b - a));
+  });
+
+  it("lines up minimum and recommended specs by name", () => {
+    expect(compareRequirements(["OS: Windows 10", "Memory: 8 GB"], ["Memory: 16 GB"])).toEqual([
+      { label: "OS", min: "Windows 10", rec: "" },
+      { label: "Memory", min: "8 GB", rec: "16 GB" },
+    ]);
+  });
+});

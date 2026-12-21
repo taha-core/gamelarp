@@ -1,6 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { FitTitle, GameArt, PainBar } from "@/components/GameArt";
+import { Page } from "@/components/Page";
 import { ReviewForm } from "@/components/ReviewForm";
-import { getGameBySlug } from "@/data/catalog";
+import { getFloor, getGameBySlug } from "@/data/catalog";
 
 const TITLE = "Write a Review — GameLarp";
 const DESCRIPTION =
@@ -24,28 +27,36 @@ export const Route = createFileRoute("/review")({
   component: ReviewPage,
 });
 
+/** The form on one side; the game being reviewed takes over the other, and the page's colour. */
 function ReviewPage() {
-  const { game } = Route.useSearch();
+  const { game: initial } = Route.useSearch();
+  const [slug, setSlug] = useState(initial ?? "");
+  const game = getGameBySlug(slug);
 
   return (
-    <>
-      <section className="page-head">
-        <div className="wrap">
-          <span className="sticker">YOUR TURN</span>
-          <h1 className="gl-h1">
-            Drop a <span className="hl">review</span>
+    <Page className="review-page" floor={game ? getFloor(game.slug) : null}>
+      <div className="wrap review-split">
+        <div className="review-side">
+          <h1 className="display" data-split="">
+            Drop a review
           </h1>
-          <p className="lead">
-            Pick a game, give it stars, set the vibe. Keep it honest and spoiler-tagged.
-          </p>
+          <p className="lead">Pick a game, give it stars, set the vibe. Keep it honest.</p>
+          <div className="review-art" aria-live="polite">
+            {game ? (
+              <figure key={game.slug}>
+                <GameArt game={game} kind="cover" sizes="420px" eager />
+                <figcaption>
+                  <FitTitle>{game.title}</FitTitle>
+                  <PainBar pain={game.pain} play />
+                </figcaption>
+              </figure>
+            ) : (
+              <p className="review-blank">Your game shows up here</p>
+            )}
+          </div>
         </div>
-      </section>
-
-      <section className="gl-section">
-        <div className="wrap narrow">
-          <ReviewForm {...(game ? { initialGameSlug: game } : {})} />
-        </div>
-      </section>
-    </>
+        <ReviewForm {...(initial ? { initialGameSlug: initial } : {})} onGameChange={setSlug} />
+      </div>
+    </Page>
   );
 }

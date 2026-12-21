@@ -1,0 +1,342 @@
+/* Game art, the pain bar, game cards and the grids they sit in. */
+
+.art-missing {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  background: var(--raise-2);
+  font: 800 24px/1 var(--font-display);
+  text-align: center;
+}
+
+/* The pain bar: five segments of a boss's health. A pale trail lands first, the colour catches up.
+   Blue is chill, violet is hardcore, like the library's pain filter. */
+.pain {
+  --bar: var(--hit);
+  display: flex;
+  gap: 3px;
+  width: 100%;
+  height: 5px;
+}
+.pain i {
+  position: relative;
+  flex: 1;
+  background: var(--raise-2);
+  overflow: hidden;
+}
+.pain i.on::before,
+.pain i.on::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--bone);
+  transform-origin: left;
+}
+.pain i.on::after {
+  background: var(--bar);
+}
+.pain:is([data-pain="1"], [data-pain="2"]) {
+  --bar: var(--cool);
+}
+.pain[data-pain="3"] {
+  --bar: oklch(0.71 0.16 280);
+}
+[data-motion="on"] .pain.play i.on::before {
+  animation: hit 0.28s cubic-bezier(0.3, 0, 0.2, 1) calc(0.5s + var(--n) * 0.07s) both;
+}
+[data-motion="on"] .pain.play i.on::after {
+  animation: hit 0.32s cubic-bezier(0.3, 0, 0.2, 1) calc(0.75s + var(--n) * 0.13s) both;
+}
+@keyframes hit {
+  from {
+    transform: scaleX(0);
+  }
+}
+.boss {
+  display: grid;
+  gap: 8px;
+  color: var(--dim);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.boss .pain {
+  height: 10px;
+  gap: 4px;
+}
+
+/* Cards */
+.gcard {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  transform-style: preserve-3d;
+}
+.gcard-frame {
+  position: relative;
+  aspect-ratio: 2 / 3;
+  border-radius: var(--r-m);
+  background: var(--raise);
+  overflow: hidden;
+}
+.gcard-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.9s var(--out);
+}
+.gcard.wide {
+  height: 100%;
+  grid-template-rows: 1fr auto;
+}
+.gcard.wide .gcard-frame {
+  aspect-ratio: auto;
+}
+.gcard.wide .gcard-frame img {
+  position: absolute;
+  inset: 0;
+}
+/* Light from the pointer, sliding over the cover like over a glossy box. */
+.gcard-light {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--lx, 50%) var(--ly, 0%),
+    oklch(1 0 0 / 34%),
+    transparent 46%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity 0.4s var(--out);
+  pointer-events: none;
+}
+.gcard-over {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: oklch(0.13 0.035 285 / 94%);
+  transform: translateY(101%);
+  transition: transform 0.5s var(--out);
+}
+.gcard-over p {
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.3;
+}
+.gcard-over ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.gcard-over li {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--hit);
+  color: var(--on-hit);
+  font-size: 13px;
+  font-weight: 600;
+}
+/* The bar sits right under the cover, so bars line up however long the titles are. */
+.gcard-copy {
+  display: flex;
+  flex-direction: column;
+}
+.gcard-copy .pain {
+  order: -1;
+  margin-bottom: 12px;
+}
+.gcard-copy h3 {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.gcard-copy .meta {
+  justify-content: space-between;
+  margin-top: 2px;
+}
+/* The whole card is the link. */
+.gcard-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-m);
+}
+.gcard-link:focus-visible {
+  outline: none;
+}
+.gcard-link:focus-visible::after {
+  outline: 2px solid var(--bone);
+  outline-offset: 4px;
+}
+.gcard:has(.gcard-link:focus-visible) .gcard-over {
+  transform: none;
+}
+
+[data-carried] > :is(.gcard-over, .gcard-light) {
+  display: none;
+}
+
+/* The library button in the corner of a card */
+.libctl.compact {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background: oklch(0.13 0.035 285 / 88%);
+  color: var(--bone);
+  transform: translateZ(32px);
+  transition:
+    opacity 0.25s var(--out),
+    background-color 0.25s var(--out),
+    color 0.25s var(--out),
+    scale 0.4s var(--out);
+}
+.libctl.compact.has {
+  background: var(--st);
+  color: var(--ink);
+}
+.libctl:not(.compact).has .libctl-icon {
+  color: var(--st);
+}
+.libctl .chev {
+  width: 16px;
+  height: 16px;
+  opacity: 0.7;
+}
+.btn.libctl:hover .libctl-icon {
+  color: inherit;
+}
+[data-motion="on"] .libctl-icon {
+  animation: icon-in 0.5s var(--out);
+}
+@keyframes icon-in {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.4);
+  }
+}
+/* Saved: the new status is stamped across the cover, then lifts away. */
+.stamp {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: var(--hit);
+  color: var(--on-hit);
+  font: 800 clamp(24px, 2.2vw, 36px) / 1 var(--font-display);
+  text-align: center;
+  animation: stamp 1.3s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+@keyframes stamp {
+  0% {
+    clip-path: inset(100% 0 0 0);
+    font-stretch: 50%;
+  }
+  35%,
+  65% {
+    clip-path: inset(0);
+    font-stretch: 110%;
+  }
+  100% {
+    clip-path: inset(0 0 100% 0);
+    font-stretch: 110%;
+  }
+}
+
+@media (hover: hover) {
+  .gcard:hover .gcard-frame img {
+    transform: scale(1.07);
+  }
+  .gcard:hover .gcard-light {
+    opacity: 1;
+  }
+  .gcard:hover .gcard-over {
+    transform: none;
+  }
+  .libctl.compact:not(.has) {
+    opacity: 0;
+    scale: 0.8;
+  }
+  .gcard:hover .libctl.compact,
+  .gcard:focus-within .libctl.compact,
+  .libctl.compact[data-state="open"] {
+    opacity: 1;
+    scale: 1;
+  }
+  .libctl.compact:not(.has):hover {
+    background: var(--bone);
+    color: var(--ink);
+  }
+  [data-motion="on"] .gcard:hover .pain i.on::before {
+    animation: hit 0.22s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--n) * 0.05s) both;
+  }
+  [data-motion="on"] .gcard:hover .pain i.on::after {
+    animation: hit 0.26s cubic-bezier(0.3, 0, 0.2, 1) calc(0.14s + var(--n) * 0.09s) both;
+  }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(200px, 42vw), 1fr));
+  grid-auto-flow: dense;
+  gap: 40px 20px;
+}
+.grid > .wide {
+  grid-column: span 2;
+}
+.grid.four {
+  grid-template-columns: repeat(4, 1fr);
+}
+/* Touch screens always show the button, so it takes up less of the cover than it can be tapped on. */
+@media (hover: none) {
+  .libctl.compact {
+    top: 0;
+    right: 0;
+    background: none;
+    isolation: isolate;
+  }
+  .libctl.compact::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    z-index: -1;
+    border-radius: var(--r-s);
+    background: oklch(0.13 0.035 285 / 88%);
+  }
+  .libctl.compact.has {
+    background: none;
+  }
+  .libctl.compact.has::before {
+    background: var(--st);
+  }
+}
+@media (max-width: 767px) {
+  .grid {
+    gap: 28px 12px;
+  }
+  .grid.four {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .grid > .wide .gcard-frame {
+    aspect-ratio: 16 / 9;
+  }
+  /* The bar sits right under the cover, so bars line up however long the titles are. */
+  .gcard-copy {
+    display: flex;
+    flex-direction: column;
+  }
+  .gcard-copy .pain {
+    order: -1;
+    margin-bottom: 12px;
+  }
+  .gcard-copy h3 {
+    font-size: 16px;
+  }
+}

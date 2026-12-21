@@ -1,6 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { GenreTile } from "@/components/GameCard";
-import { GAMES, GENRES } from "@/data/catalog";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
+import { GameArt } from "@/components/GameArt";
+import { Page } from "@/components/Page";
+import { GAMES, GENRES, getGamesByGenre, getGenreFace } from "@/data/catalog";
 
 const TITLE = "Categories — GameLarp";
 const DESCRIPTION =
@@ -20,27 +22,44 @@ export const Route = createFileRoute("/categories")({
   component: CategoriesPage,
 });
 
+/** Eight full-width rows; a row opens onto its art under the pointer or keyboard focus. */
 function CategoriesPage() {
   return (
-    <>
-      <section className="page-head">
-        <div className="wrap">
-          <h1 className="gl-h1">
-            Pick a <span className="hl">category</span>
-          </h1>
-          <p className="lead">Eight genres, {GAMES.length} games. Tap one.</p>
-        </div>
-      </section>
-
-      <section className="gl-section">
-        <div className="wrap">
-          <div className="tiles big">
-            {GENRES.map((genre, i) => (
-              <GenreTile key={genre.slug} genre={genre} index={i} />
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
+    <Page className="categories">
+      <header className="wrap categories-head">
+        <h1 className="display" data-split="">
+          Pick a category
+        </h1>
+        <p className="lead">Eight genres, {GAMES.length} games</p>
+      </header>
+      <ul className="genre-rows" data-rise="">
+        {GENRES.map((genre) => {
+          const face = getGenreFace(genre.slug);
+          const covers = getGamesByGenre(genre.slug)
+            .filter((g) => g !== face)
+            .slice(0, 3);
+          return (
+            <li key={genre.slug}>
+              <Link to="/genres/$genre" params={{ genre: genre.slug }}>
+                <span className="genre-row-art" aria-hidden="true">
+                  {face && <GameArt game={face} kind="hero" sizes="100vw" />}
+                </span>
+                <strong>{genre.name}</strong>
+                <span className="genre-row-lead">{genre.lead}</span>
+                <span className="genre-row-covers" aria-hidden="true">
+                  {covers.map((game) => (
+                    <GameArt key={game.slug} game={game} kind="cover" sizes="120px" />
+                  ))}
+                </span>
+                <span className="genre-row-count">
+                  {genre.count} {genre.count === 1 ? "game" : "games"}
+                  <ArrowUpRight aria-hidden="true" />
+                </span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </Page>
   );
 }

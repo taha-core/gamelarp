@@ -1,96 +1,64 @@
 import { Link } from "@tanstack/react-router";
-import type { CSSProperties } from "react";
-import { getGenreLabel, type Game, type GenreInfo } from "@/data/catalog";
-import { useLibraryEntry } from "@/hooks/use-account";
-import { STATUS_INFO } from "@/lib/library";
+import { memo, useState } from "react";
+import { GameArt, PainBar } from "@/components/GameArt";
+import { LibraryControl } from "@/components/LibraryControl";
+import { getGenreLabel, type Game } from "@/data/catalog";
+import { STATUS_INFO, type LibraryStatus } from "@/lib/library";
+import { carryArt } from "@/motion/carry-art";
 
-export function PainPips({ pain }: { pain: number }) {
-  return (
-    <span
-      className="pips"
-      title={`Pain level ${pain}/5`}
-      aria-label={`Pain level ${pain} out of 5`}
-    >
-      {[1, 2, 3, 4, 5].map((n) => (
-        <i key={n} className={n <= pain ? "on" : undefined} />
-      ))}
-    </span>
-  );
-}
-
-export function PosterArt({
+/**
+ * A game on a shelf: its cover, which leans toward the pointer and slides up the essentials on
+ * hover or focus, with the library menu in the corner. `wide` shows a screenshot instead.
+ */
+export const GameCard = memo(function GameCard({
   game,
-  variant = "card",
+  wide = false,
 }: {
   game: Game;
-  variant?: "card" | "cover" | "wide";
+  wide?: boolean;
 }) {
-  const hueStyle = { "--h": game.hue ?? 240 } as CSSProperties;
-  if (variant === "wide") {
-    return <div className="art wide" style={hueStyle} aria-hidden="true" />;
-  }
+  const [stamp, setStamp] = useState<LibraryStatus | null>(null);
   return (
-    <div className={variant === "cover" ? "art cover" : "art"} style={hueStyle} aria-hidden="true">
-      <em>{game.artEmoji ?? "🎮"}</em>
-      <b>{game.title}</b>
-    </div>
-  );
-}
-
-export function GameCard({ game, index = 0 }: { game: Game; index?: number }) {
-  const cardStyle = { "--i": index % 12 } as CSSProperties;
-  const genreText = game.genres.map(getGenreLabel).join(", ");
-  const status = useLibraryEntry(game.slug)?.status;
-  const info = status ? STATUS_INFO[status] : null;
-
-  return (
-    <Link className="card" to="/games/$slug" params={{ slug: game.slug }} style={cardStyle}>
-      <div className="media">
-        {game.coverUrl ? (
-          <img
-            src={game.coverUrl}
-            alt={`${game.title} cover art`}
-            width={600}
-            height={900}
-            loading="lazy"
-            decoding="async"
-          />
-        ) : (
-          <PosterArt game={game} />
-        )}
-        <span className="tag">{game.tagline}</span>
-        {info && (
-          <span className={`gl-badge ${info.className}`}>
-            {info.emoji} {info.label}
-            <span className="sr-only"> (in your library)</span>
+    <article className={wide ? "gcard wide" : "gcard"} data-tilt="" data-art-holder="">
+      <div className="gcard-frame" data-art={game.slug}>
+        <GameArt
+          game={game}
+          kind={wide ? "shot" : "cover"}
+          sizes={wide ? "(max-width: 640px) 92vw, 480px" : "(max-width: 640px) 46vw, 240px"}
+        />
+        <span className="gcard-light" aria-hidden="true" />
+        <div className="gcard-over">
+          <p>{game.tagline}</p>
+          <ul>
+            {game.genres.map((genre) => (
+              <li key={genre}>{getGenreLabel(genre)}</li>
+            ))}
+          </ul>
+        </div>
+        {stamp && (
+          <span className="stamp" aria-hidden="true" onAnimationEnd={() => setStamp(null)}>
+            {STATUS_INFO[stamp].label}
           </span>
         )}
       </div>
-      <div className="info">
-        <h3>{game.title}</h3>
-        <div className="meta">
-          {game.year} · {genreText}
-        </div>
-        <PainPips pain={game.pain} />
+      <div className="gcard-copy">
+        <h3>
+          <Link
+            className="gcard-link"
+            to="/games/$slug"
+            params={{ slug: game.slug }}
+            onClick={(e) => carryArt(e.currentTarget, game.slug)}
+          >
+            {game.title}
+          </Link>
+        </h3>
+        <p className="meta">
+          <span>{game.year}</span>
+          <span>{game.timeSink}</span>
+        </p>
+        <PainBar pain={game.pain} />
       </div>
-    </Link>
+      <LibraryControl gameSlug={game.slug} title={game.title} compact onSaved={setStamp} />
+    </article>
   );
-}
-
-export function GenreTile({ genre, index = 0 }: { genre: GenreInfo; index?: number }) {
-  const tileStyle = { "--i": index } as CSSProperties;
-  return (
-    <Link
-      className={`tile t-${genre.slug}`}
-      to="/genres/$genre"
-      params={{ genre: genre.slug }}
-      style={tileStyle}
-    >
-      <em>{genre.emoji}</em>
-      <b>{genre.name}</b>
-      <span>
-        {genre.count} {genre.count === 1 ? "game" : "games"}
-      </span>
-    </Link>
-  );
-}
+});

@@ -71,7 +71,7 @@ export function useLogout() {
       return;
     }
     cache.loggedOut();
-    notify.success("Logged out. See you next run!");
+    notify.success("Logged out");
     if (window.location.pathname === "/my-library") void navigate({ to: "/" });
   }, [cache, navigate]);
 }
@@ -89,7 +89,7 @@ export function useLibraryActions() {
     (err: unknown) => {
       if (err instanceof ApiError && err.status === 401) {
         cache.loggedOut();
-        notify.error("Your login ran out. Please log in again.");
+        notify.error("Your login ran out. Log in again to carry on");
         void navigate({ to: "/login", search: { next: window.location.pathname } });
       } else {
         notify.error(err instanceof Error ? err.message : "Something went wrong.");

@@ -1,5 +1,9 @@
 import { Link, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { Check } from "lucide-react";
 import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { GameArt } from "@/components/GameArt";
+import { Page } from "@/components/Page";
+import { GAMES } from "@/data/catalog";
 import { useAccountCache } from "@/hooks/use-account";
 import {
   ANONYMOUS,
@@ -14,6 +18,7 @@ import {
   type User,
 } from "@/lib/auth";
 import { notify } from "@/lib/notify";
+import { gsap, useMotion } from "@/motion/core";
 
 const TITLE = "Log in — GameLarp";
 const DESCRIPTION = "Log in or create a free GameLarp account to keep your own game library.";
@@ -55,60 +60,75 @@ function LoginPage() {
 
   function onLoggedIn(user: User, isNew: boolean) {
     cache.loggedIn(user);
-    notify.success(
-      isNew ? `Welcome to GameLarp, ${user.username}!` : `Welcome back, ${user.username}!`,
-    );
+    notify.success(isNew ? `Account ready, ${user.username}` : `Logged in as ${user.username}`);
     void navigate({ href: next ?? "/my-library", replace: true });
   }
 
   return (
-    <section className="page-head">
-      <div className="wrap gl-auth">
-        <div className="gl-auth-pitch">
-          <span className="sticker">PLAYER ACCOUNT</span>
-          <h1 className="gl-h1">
-            Track every <span className="hl">larp.</span>
-          </h1>
-          <p className="lead">
-            A free account gives you your own library: everything you&apos;re playing, finished or
-            swearing you&apos;ll start.
-          </p>
-          <ul>
-            <li>Sort games into Playing, Completed, Plan to play, On hold and Dropped</li>
-            <li>Log your hours and keep notes on every run</li>
-            <li>See your status on every game card as you browse</li>
-          </ul>
-        </div>
-
-        <div className="glass gl-auth-card">
-          <nav className="gl-auth-tabs" aria-label="Account">
-            <Link
-              to="/login"
-              search={{ next }}
-              replace
-              className={isRegister ? undefined : "on"}
-              aria-current={isRegister ? undefined : "page"}
-            >
-              Log in
-            </Link>
-            <Link
-              to="/login"
-              search={{ tab: "register", next }}
-              replace
-              className={isRegister ? "on" : undefined}
-              aria-current={isRegister ? "page" : undefined}
-            >
-              Create account
-            </Link>
-          </nav>
-          {isRegister ? (
-            <RegisterForm onDone={(user) => onLoggedIn(user, true)} />
-          ) : (
-            <LoginForm onDone={(user) => onLoggedIn(user, false)} />
-          )}
-        </div>
+    <Page className="login">
+      <CoverWall />
+      <div className="login-panel">
+        <h1 className="display" data-split="">
+          Track every larp
+        </h1>
+        <p className="lead">
+          Your own library: what you&apos;re playing, what you finished, and what you swear
+          you&apos;ll start. With hours and notes.
+        </p>
+        <nav className={isRegister ? "login-tabs second" : "login-tabs"} aria-label="Account">
+          <Link
+            to="/login"
+            search={{ next }}
+            replace
+            viewTransition={false}
+            aria-current={isRegister ? undefined : "page"}
+          >
+            Log in
+          </Link>
+          <Link
+            to="/login"
+            search={{ tab: "register", next }}
+            replace
+            viewTransition={false}
+            aria-current={isRegister ? "page" : undefined}
+          >
+            Create account
+          </Link>
+        </nav>
+        {isRegister ? (
+          <RegisterForm onDone={(user) => onLoggedIn(user, true)} />
+        ) : (
+          <LoginForm onDone={(user) => onLoggedIn(user, false)} />
+        )}
       </div>
-    </section>
+    </Page>
+  );
+}
+
+/** Columns of covers sliding past each other beside the form. */
+function CoverWall() {
+  const ref = useRef<HTMLDivElement>(null);
+  useMotion(ref, () => {
+    gsap.utils.toArray<HTMLElement>(".wall-col").forEach((column, i) => {
+      gsap.fromTo(
+        column,
+        { yPercent: i % 2 ? -50 : 0 },
+        { yPercent: i % 2 ? 0 : -50, duration: 90 + i * 14, ease: "none", repeat: -1 },
+      );
+    });
+    gsap.from(".wall-col", { autoAlpha: 0, stagger: 0.12, duration: 1.2 });
+  });
+  const columns = [0, 1, 2, 3].map((c) => GAMES.filter((_, i) => i % 9 === c * 2).slice(0, 6));
+  return (
+    <div className="wall" ref={ref} aria-hidden="true">
+      {columns.map((games, c) => (
+        <div className="wall-col" key={c}>
+          {[...games, ...games].map((game, i) => (
+            <GameArt key={i} game={game} kind="cover" sizes="200px" eager />
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }
 
@@ -138,7 +158,13 @@ function LoginForm({ onDone }: { onDone: (user: User) => void }) {
   }
 
   return (
-    <form ref={formRef} className="gl-form" onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className="form one"
+      onSubmit={handleSubmit}
+      onInput={(e) => setErrors((prev) => withoutError(prev, e.target))}
+      noValidate
+    >
       <Field label="Email" name="email" error={errors["email"]}>
         {(props) => (
           <input
@@ -165,7 +191,7 @@ function LoginForm({ onDone }: { onDone: (user: User) => void }) {
         </div>
       )}
       <button className="btn" type="submit" disabled={busy} aria-busy={busy}>
-        {busy ? "Logging in…" : "Log in →"}
+        {busy ? "Logging in" : "Log in"}
       </button>
     </form>
   );
@@ -206,12 +232,18 @@ function RegisterForm({ onDone }: { onDone: (user: User) => void }) {
   ];
 
   return (
-    <form ref={formRef} className="gl-form" onSubmit={handleSubmit} noValidate>
+    <form
+      ref={formRef}
+      className="form one"
+      onSubmit={handleSubmit}
+      onInput={(e) => setErrors((prev) => withoutError(prev, e.target))}
+      noValidate
+    >
       <Field
         label="Username"
         name="username"
         error={errors["username"]}
-        hint="3–20 letters, numbers or underscores."
+        hint="3 to 20 letters, numbers or underscores"
       >
         {(props) => (
           <input
@@ -251,9 +283,10 @@ function RegisterForm({ onDone }: { onDone: (user: User) => void }) {
         onChange={set("confirmPassword")}
         error={errors["confirmPassword"]}
       />
-      <ul className="gl-rules" aria-label="Password rules">
+      <ul className="rules" aria-label="Password rules">
         {rules.map(([ok, text]) => (
           <li key={text} className={ok ? "ok" : undefined}>
+            <Check aria-hidden="true" />
             {text}
             <span className="sr-only">{ok ? " (done)" : " (not yet)"}</span>
           </li>
@@ -265,7 +298,7 @@ function RegisterForm({ onDone }: { onDone: (user: User) => void }) {
         </div>
       )}
       <button className="btn" type="submit" disabled={busy} aria-busy={busy}>
-        {busy ? "Creating account…" : "Create account →"}
+        {busy ? "Creating account" : "Create account"}
       </button>
     </form>
   );
@@ -304,13 +337,9 @@ function Field({
         "aria-invalid": error ? true : undefined,
         "aria-describedby": describedBy || undefined,
       })}
-      {hint && !error && (
-        <small id={`${id}-hint`} className="muted">
-          {hint}
-        </small>
-      )}
+      {hint && !error && <small id={`${id}-hint`}>{hint}</small>}
       {error && (
-        <small id={`${id}-err`} className="gl-err">
+        <small id={`${id}-err`} className="fld-err">
           {error}
         </small>
       )}
@@ -337,7 +366,7 @@ function PasswordField({
   return (
     <Field label={label} name={name} error={error}>
       {(props) => (
-        <div className="gl-pw">
+        <div className="pw">
           <input
             {...props}
             type={shown ? "text" : "password"}
@@ -348,7 +377,7 @@ function PasswordField({
           />
           <button
             type="button"
-            className="gl-eye"
+            className="pw-eye"
             aria-pressed={shown}
             aria-label={shown ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
             onClick={() => setShown((prev) => !prev)}
@@ -362,6 +391,12 @@ function PasswordField({
 }
 
 /** Focuses the first field with an error. Returns true if there was one. */
+/** A field stops complaining as soon as it is edited. */
+function withoutError(errors: FieldErrors, field: EventTarget): FieldErrors {
+  const { name } = field as HTMLInputElement;
+  return Object.fromEntries(Object.entries(errors).filter(([key]) => key !== name));
+}
+
 function focusFirstError(form: HTMLFormElement | null, errors: FieldErrors): boolean {
   const first = Object.keys(errors)[0];
   if (!first) return false;

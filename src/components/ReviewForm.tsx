@@ -1,22 +1,24 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { ArrowUpRight, Star } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { GAMES_AZ, VIBE_OPTIONS, getGameBySlug } from "@/data/catalog";
 import { notify } from "@/lib/notify";
 import { submitReview, validateReviewInput } from "@/lib/reviews";
+import { VIBES } from "@/lib/vibes";
 
 interface ReviewFormProps {
   fixedGameSlug?: string;
   initialGameSlug?: string;
-  onSubmitted?: () => void;
+  onGameChange?: (gameSlug: string) => void;
 }
 
-export function ReviewForm({ fixedGameSlug, initialGameSlug, onSubmitted }: ReviewFormProps) {
+export function ReviewForm({ fixedGameSlug, initialGameSlug, onGameChange }: ReviewFormProps) {
   const queryClient = useQueryClient();
   const [gameSlug, setGameSlug] = useState(fixedGameSlug ?? initialGameSlug ?? "");
   const [rating, setRating] = useState(0);
   const [hoverRating, setHoverRating] = useState(0);
-  const [vibe, setVibe] = useState<string>("🔥 Peak");
+  const [vibe, setVibe] = useState<string>(VIBE_OPTIONS[0]!);
   const [authorName, setAuthorName] = useState("");
   const [hoursRaw, setHoursRaw] = useState("");
   const [body, setBody] = useState("");
@@ -48,7 +50,7 @@ export function ReviewForm({ fixedGameSlug, initialGameSlug, onSubmitted }: Revi
     try {
       await submitReview({ ...validation.data, containsSpoilers });
       await queryClient.invalidateQueries({ queryKey: ["reviews", targetSlug] });
-      notify.success("Review posted!");
+      notify.success("Review posted");
       setSavedGameSlug(targetSlug);
       setRating(0);
       setHoverRating(0);
@@ -56,7 +58,6 @@ export function ReviewForm({ fixedGameSlug, initialGameSlug, onSubmitted }: Revi
       setHoursRaw("");
       setBody("");
       setContainsSpoilers(false);
-      onSubmitted?.();
     } catch (err) {
       const message = err instanceof Error ? err.message : "Could not save your review.";
       setError(message);
@@ -69,17 +70,20 @@ export function ReviewForm({ fixedGameSlug, initialGameSlug, onSubmitted }: Revi
   const savedGame = savedGameSlug ? getGameBySlug(savedGameSlug) : undefined;
 
   return (
-    <form className="review glass" onSubmit={handleSubmit} noValidate>
+    <form className="form" onSubmit={handleSubmit} onInput={() => setError(null)} noValidate>
       {!fixedGameSlug && (
         <label className="fld wide">
-          <span>Which game?</span>
+          <span>Which game</span>
           <select
             name="game"
             value={gameSlug}
-            onChange={(e) => setGameSlug(e.target.value)}
+            onChange={(e) => {
+              setGameSlug(e.target.value);
+              onGameChange?.(e.target.value);
+            }}
             required
           >
-            <option value="">Pick a game…</option>
+            <option value="">Pick a game</option>
             {GAMES_AZ.map((g) => (
               <option key={g.slug} value={g.slug}>
                 {g.title}
@@ -104,9 +108,12 @@ export function ReviewForm({ fixedGameSlug, initialGameSlug, onSubmitted }: Revi
                 className={`star-btn${lit ? " lit" : ""}`}
                 onMouseEnter={() => setHoverRating(star)}
                 onMouseLeave={() => setHoverRating(0)}
-                onClick={() => setRating(star)}
+                onClick={() => {
+                  setRating(star);
+                  setError(null);
+                }}
               >
-                ★
+                <Star aria-hidden="true" />
               </button>
             );
           })}
@@ -116,15 +123,15 @@ export function ReviewForm({ fixedGameSlug, initialGameSlug, onSubmitted }: Revi
       <div className="fld wide">
         <span>The vibe</span>
         <div className="vibes" role="group" aria-label="Review vibe">
-          {VIBE_OPTIONS.map((opt) => (
+          {VIBES.map(({ value, label, icon: Icon }) => (
             <button
-              key={opt}
+              key={value}
               type="button"
-              className="vibe-btn"
-              aria-pressed={vibe === opt}
-              onClick={() => setVibe(opt)}
+              aria-pressed={vibe === value}
+              onClick={() => setVibe(value)}
             >
-              {opt}
+              <Icon aria-hidden="true" />
+              {label}
             </button>
           ))}
         </div>
@@ -138,20 +145,20 @@ export function ReviewForm({ fixedGameSlug, initialGameSlug, onSubmitted }: Revi
           onChange={(e) => setAuthorName(e.target.value)}
           required
           maxLength={40}
-          placeholder="e.g. firelink_andy"
+          placeholder="firelink_andy"
         />
       </label>
 
       <label className="fld">
-        <span>Hours played</span>
+        <span>Hours played, if you know</span>
         <input
           name="hoursPlayed"
           type="number"
+          inputMode="numeric"
           min={0}
           max={9999}
           value={hoursRaw}
           onChange={(e) => setHoursRaw(e.target.value)}
-          placeholder="optional"
         />
       </label>
 
@@ -165,40 +172,42 @@ export function ReviewForm({ fixedGameSlug, initialGameSlug, onSubmitted }: Revi
           minLength={20}
           maxLength={1200}
           rows={5}
-          placeholder="No cap: what hit, what didn't, would you replay?"
+          placeholder="No cap: what hit, what didn't, would you replay"
         />
+        <small className="fld-count">{body.length} / 1200</small>
       </label>
 
-      <label className="chk">
+      <label className="chk wide">
         <input
           type="checkbox"
           checked={containsSpoilers}
           onChange={(e) => setContainsSpoilers(e.target.checked)}
         />
-        Contains spoilers
+        <span>It has spoilers</span>
       </label>
 
       {error && (
-        <div className="form-error" role="alert">
+        <div className="form-error wide" role="alert">
           {error}
         </div>
       )}
 
       {savedGame && !fixedGameSlug && (
-        <div className="form-success" role="status">
-          <strong>Review live for {savedGame.title}!</strong>
+        <div className="form-success wide" role="status">
+          <strong>Your review of {savedGame.title} is live</strong>
           <Link className="btn sm" to="/games/$slug" params={{ slug: savedGame.slug }}>
-            See it on {savedGame.title} →
+            See it on the game page
+            <ArrowUpRight aria-hidden="true" />
           </Link>
         </div>
       )}
 
-      <button className="btn" type="submit" disabled={submitting}>
-        {submitting ? "Posting…" : "Post review ✨"}
-      </button>
-      <p className="muted note">
-        Reviews publish straight to the game page so everyone can see your take.
-      </p>
+      <div className="wide form-end">
+        <button className="btn" type="submit" disabled={submitting} aria-busy={submitting}>
+          {submitting ? "Posting" : "Post review"}
+        </button>
+        <p className="meta">Goes straight to the game page for everyone to see</p>
+      </div>
     </form>
   );
 }

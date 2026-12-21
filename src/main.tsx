@@ -1,27 +1,16 @@
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { MOTION_QUERY } from "./motion/query";
+import { returnArt } from "./motion/carry-art";
+import { startPointerEffects } from "./motion/pointer";
+import { finePointer, motionOn } from "./motion/prefs";
 import { router } from "./router";
 import "./styles.css";
 
-// GSAP animations are for desktops only (see src/motion/query.ts), so they load as a separate
-// file, and only when they're wanted. On a desktop the page waits hidden for them, for at most
-// 1.5 s (styles.css), so the intro doesn't flash the finished page first.
-const motionQuery = window.matchMedia(MOTION_QUERY);
-let motionLoaded = false;
-function loadMotion(intro: boolean) {
-  if (motionLoaded) return;
-  motionLoaded = true;
-  import("./motion/director")
-    .then(({ startMotion }) => startMotion({ intro }))
-    .catch(() => document.documentElement.classList.remove("gl-anim-wait"));
-}
-if (motionQuery.matches) {
-  document.documentElement.classList.add("gl-anim-wait");
-  loadMotion(true);
-} else {
-  motionQuery.addEventListener("change", (e) => e.matches && loadMotion(false));
+document.documentElement.dataset["motion"] = motionOn ? "on" : "off";
+if (motionOn) {
+  returnArt(router);
+  if (finePointer) startPointerEffects();
 }
 
 const rootElement = document.getElementById("root");

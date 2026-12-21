@@ -1,76 +1,125 @@
 import { Link } from "@tanstack/react-router";
-import { useId, useState } from "react";
-import { useLibrary, useLibraryActions, useLibraryEntry, useSession } from "@/hooks/use-account";
+import { ChevronDown, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { useLibraryActions, useLibraryEntry, useSession } from "@/hooks/use-account";
 import { LIBRARY_STATUSES, STATUS_INFO, type LibraryStatus } from "@/lib/library";
 import { notify } from "@/lib/notify";
 
-const REMOVE = "__remove";
-
-/** "Add to My Library" on a game page: a status picker, or a login link for visitors. */
-export function LibraryControl({ gameSlug, title }: { gameSlug: string; title: string }) {
+/**
+ * The library menu for one game: add it with a status, change the status, or remove it. Visitors
+ * get a login link that comes back to the game. `compact` is the round button on game cards.
+ */
+export function LibraryControl({
+  gameSlug,
+  title,
+  compact = false,
+  onSaved,
+}: {
+  gameSlug: string;
+  title: string;
+  compact?: boolean;
+  onSaved?: (status: LibraryStatus) => void;
+}) {
   const { user, ready } = useSession();
-  const library = useLibrary();
   const entry = useLibraryEntry(gameSlug);
   const actions = useLibraryActions();
   const [busy, setBusy] = useState(false);
-  const id = useId();
+  const className = compact ? "libctl compact" : "btn ghost libctl";
 
-  if (!ready) return null;
   if (!user) {
     return (
-      <Link className="btn ghost" to="/login" search={{ next: `/games/${gameSlug}` }}>
-        ＋ Log in to track it
+      <Link
+        className={className}
+        to="/login"
+        search={{ next: `/games/${gameSlug}` }}
+        aria-label={compact ? `Log in to track ${title}` : undefined}
+        // Holds its place until the server says who is logged in.
+        style={ready ? undefined : { visibility: "hidden" }}
+      >
+        <Plus aria-hidden="true" />
+        {!compact && "Log in to track it"}
       </Link>
     );
   }
 
-  async function change(value: string) {
+  async function save(status: LibraryStatus) {
+    if (status === entry?.status) return;
     setBusy(true);
-    if (value === REMOVE) {
-      if (await actions.remove(gameSlug)) notify.success(`Removed ${title} from your library.`);
-    } else if (entry) {
-      const status = value as LibraryStatus;
-      if (await actions.update(gameSlug, { status })) {
-        notify.success(`${title}: ${STATUS_INFO[status].label}.`);
-      }
-    } else {
-      const added = await actions.add({ gameSlug, status: value as LibraryStatus });
-      if (added) notify.success(`Added ${title} to your library.`);
-    }
+    const saved = entry
+      ? await actions.update(gameSlug, { status })
+      : await actions.add({ gameSlug, status });
     setBusy(false);
+    if (!saved) return;
+    onSaved?.(status);
+    notify.saved(gameSlug, entry ? "Moved" : "Added to your library", STATUS_INFO[status].label);
+  }
+
+  async function remove() {
+    if (!entry) return;
+    setBusy(true);
+    const removed = await actions.remove(gameSlug);
+    setBusy(false);
+    if (!removed) return;
+    const { status, hoursPlayed, notes } = entry;
+    notify.action(`Removed ${title}`, "Undo", () => {
+      void actions.add({ gameSlug, status, hoursPlayed, notes });
+    });
   }
 
   const info = entry ? STATUS_INFO[entry.status] : null;
+  const Icon = info?.icon ?? Plus;
   return (
-    <span className="gl-libctl">
-      <label className="sr-only" htmlFor={id}>
-        {entry ? `Library status of ${title}` : `Add ${title} to My Library`}
-      </label>
-      <select
-        id={id}
-        className={`btn gl-libsel${info ? ` has ${info.className}` : ""}`}
-        value={entry?.status ?? ""}
-        disabled={busy || library.isPending}
+    <DropdownMenu modal={false}>
+      <DropdownMenuTrigger
+        className={`${className}${info ? ` has ${info.className}` : ""}`}
+        disabled={busy}
         aria-busy={busy}
-        onChange={(e) => void change(e.target.value)}
+        aria-label={
+          info ? `${title} is in your library: ${info.label}. Change` : `Add ${title} to my library`
+        }
       >
-        {!entry && (
-          <option value="" disabled>
-            ＋ Add to My Library
-          </option>
+        <Icon key={entry?.status ?? "add"} className="libctl-icon" aria-hidden="true" />
+        {!compact && (
+          <>
+            {info?.label ?? "Add to library"}
+            <ChevronDown className="chev" aria-hidden="true" />
+          </>
         )}
-        {LIBRARY_STATUSES.map((status) => (
-          <option key={status} value={status}>
-            {STATUS_INFO[status].emoji} {STATUS_INFO[status].label}
-          </option>
-        ))}
-        {entry && <option value={REMOVE}>✕ Remove from library</option>}
-      </select>
-      {entry && (
-        <Link className="gl-libctl-link" to="/my-library">
-          Open My Library →
-        </Link>
-      )}
-    </span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent className="menu" align="end" sideOffset={8}>
+        <DropdownMenuRadioGroup
+          value={entry?.status ?? ""}
+          onValueChange={(value) => void save(value as LibraryStatus)}
+        >
+          {LIBRARY_STATUSES.map((status) => {
+            const { icon: StatusIcon, label, className: tone } = STATUS_INFO[status];
+            return (
+              <DropdownMenuRadioItem key={status} value={status} className={`menu-item ${tone}`}>
+                <StatusIcon aria-hidden="true" />
+                {label}
+              </DropdownMenuRadioItem>
+            );
+          })}
+        </DropdownMenuRadioGroup>
+        {entry && (
+          <>
+            <DropdownMenuSeparator className="menu-line" />
+            <DropdownMenuItem className="menu-item" onSelect={() => void remove()}>
+              <Trash2 aria-hidden="true" />
+              Remove
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

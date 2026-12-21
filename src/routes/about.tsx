@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { GAMES } from "@/data/catalog";
+import { GameArt } from "@/components/GameArt";
+import { Page } from "@/components/Page";
+import { GAMES, GENRES, TOTAL_SCREENSHOTS, resolveGames } from "@/data/catalog";
 
 const TITLE = "About — GameLarp";
 const DESCRIPTION =
@@ -46,8 +48,8 @@ const STACK = [
   },
   {
     title: "Animations",
-    text: "Titles that rise in word by word, sections that fade up as you scroll and cards that tilt toward your mouse. Desktop only, and switched off for anyone whose system asks for less motion.",
-    tools: ["GSAP 3", "SplitText", "ScrollTrigger"],
+    text: "Titles that stretch to fit, card art that grows into the game page, and page colours sampled from each game's own artwork. Switched off for anyone whose system asks for less motion, with a switch in the footer.",
+    tools: ["GSAP 3", "ScrollTrigger", "SplitText", "Flip", "View Transitions"],
   },
   {
     title: "Back end",
@@ -61,72 +63,89 @@ const STACK = [
   },
 ];
 
+const COLLAGE = resolveGames(["red-dead-redemption-2", "hollow-knight", "ghost-of-tsushima"]);
+
 function AboutPage() {
   return (
-    <>
-      <section className="page-head">
-        <div className="wrap">
-          <span className="sticker">FULL-STACK BUILD</span>
-          <h1 className="gl-h1">
-            About <span className="hl">GameLarp</span>
-          </h1>
-          <p className="lead">
-            Find your next larp. Legendary worlds, tough bosses and indie gems worth losing sleep
-            over.
-          </p>
-        </div>
-      </section>
-
-      <section className="gl-section">
-        <div className="wrap">
-          <div className="glass panel">
-            <h3>The project</h3>
-            <p>
-              GameLarp started as a university project with a simple brief: build a website using
-              HTML and CSS. I picked a topic I actually care about and built the hub I would use
-              myself — then kept going.
-            </p>
-            <p style={{ marginTop: 12 }}>
-              What began as static pages is now a full web app, with a React front end, a Java back
-              end and a MySQL database. Reviews are saved for real, players can log in and keep
-              their own library, and the pages move.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="gl-section">
-        <div className="wrap">
-          <h2 className="title">What you can do</h2>
-          <div className="picks">
-            {FEATURES.map((feature) => (
-              <div key={feature.title} className="glass panel">
-                <h3>{feature.title}</h3>
-                <p>{feature.text}</p>
+    <Page className="about">
+      <header className="wrap about-head">
+        <h1 className="display" data-split="">
+          Worth losing sleep over
+        </h1>
+        <p className="lead">
+          Legendary worlds, tough bosses and indie gems, in one place to find your next larp
+        </p>
+        <div className="about-art" aria-hidden="true">
+          {COLLAGE.map((game, i) => (
+            <div key={game.slug} data-drift={[-6, 10, -14][i]}>
+              <div data-clip="">
+                <GameArt game={game} kind={i === 1 ? "cover" : "shot"} sizes="50vw" eager />
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
+        </div>
+      </header>
+
+      <section className="wrap about-story">
+        <h2 className="about-label">The project</h2>
+        <div>
+          <p className="about-big" data-split="">
+            GameLarp started as a university project with a simple brief: build a website using HTML
+            and CSS. I picked a topic I actually care about and built the hub I would use myself,
+            then kept going.
+          </p>
+          <p>
+            What began as static pages is now a full web app, with a React front end, a Java back
+            end and a MySQL database. Reviews are saved for real, players can log in and keep their
+            own library, and the pages move.
+          </p>
+          <dl className="tally">
+            <div>
+              <dd data-count={GAMES.length}>{GAMES.length}</dd>
+              <dt>games</dt>
+            </div>
+            <div>
+              <dd data-count={GENRES.length}>{GENRES.length}</dd>
+              <dt>genres</dt>
+            </div>
+            <div>
+              <dd data-count={TOTAL_SCREENSHOTS}>{TOTAL_SCREENSHOTS}</dd>
+              <dt>screenshots</dt>
+            </div>
+          </dl>
         </div>
       </section>
 
-      <section className="gl-section">
-        <div className="wrap">
-          <h2 className="title">How it&apos;s built</h2>
-          <div className="picks">
-            {STACK.map((part) => (
-              <div key={part.title} className="glass panel">
-                <h3>{part.title}</h3>
-                <ul className="chips" aria-label={`${part.title} tools`}>
+      <section className="wrap about-story">
+        <h2 className="about-label">What you can do</h2>
+        <ul className="about-list" data-rise="">
+          {FEATURES.map((feature) => (
+            <li key={feature.title}>
+              <h3>{feature.title}</h3>
+              <p>{feature.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="wrap about-story">
+        <h2 className="about-label">How it&apos;s built</h2>
+        <ul className="about-list" data-rise="">
+          {STACK.map((part) => (
+            <li key={part.title}>
+              <h3>{part.title}</h3>
+              <div>
+                <p>{part.text}</p>
+                <ul className="badges" aria-label={`${part.title} tools`}>
                   {part.tools.map((tool) => (
                     <li key={tool}>{tool}</li>
                   ))}
                 </ul>
-                <p>{part.text}</p>
               </div>
-            ))}
-          </div>
-        </div>
+            </li>
+          ))}
+        </ul>
       </section>
-    </>
+    </Page>
   );
 }
