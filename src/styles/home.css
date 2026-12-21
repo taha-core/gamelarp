@@ -299,6 +299,10 @@
   letter-spacing: -0.03em;
   transition: font-stretch 0.6s var(--out);
 }
+/* Dark numbers would sink into the art. */
+[data-theme="light"] .drop-year {
+  margin-top: 0.2em;
+}
 .drop strong {
   display: block;
   margin-top: 20px;
@@ -418,7 +422,7 @@
 /* Outlines: the fill is the page colour and covers the inner half of the stroke, which would
    otherwise show where the letter shapes overlap. */
 .strip-line span {
-  color: var(--now, var(--floor));
+  color: var(--page);
   -webkit-text-stroke: 3px var(--mute);
   paint-order: stroke fill;
   transition: color 0.9s var(--out);
@@ -565,7 +569,7 @@
   display: block;
   aspect-ratio: 2 / 3;
   border-radius: var(--r-m);
-  box-shadow: 0 20px 40px oklch(0.08 0.035 285 / 55%);
+  box-shadow: 0 20px 40px var(--shadow);
   overflow: hidden;
 }
 .held img {

@@ -5,11 +5,22 @@ html {
   scroll-padding-top: 96px;
 }
 body {
-  background: var(--now, var(--floor));
+  --page: var(--now, var(--floor));
+  background: var(--page);
   color: var(--bone);
   font: 400 17px/1.55 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  transition: background-color 0.9s var(--out);
+}
+/* Light: the page takes the game's hue as a tint, and art fades into the game's own dark colour. */
+@supports (color: oklch(from red l c h)) {
+  [data-theme="light"] body {
+    --page: oklch(from var(--now, var(--floor)) 0.955 0.028 h);
+  }
+}
+[data-theme="light"] :is(.stage, .banner, .spot) {
+  background: var(--now, var(--floor));
   transition: background-color 0.9s var(--out);
 }
 p {
@@ -279,6 +290,9 @@ select {
   background-size: 18px;
   background-repeat: no-repeat;
 }
+[data-theme="light"] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1440' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
 option {
   background: var(--solid);
   color: var(--bone);
@@ -435,7 +449,7 @@ option {
   view-transition-name: nav;
 }
 .nav.solid {
-  background: var(--now, var(--floor));
+  background: var(--page);
 }
 /* Stays for keyboard focus only: a clicked link keeps focus too, and must not pin the header. */
 .nav.away:not(:has(:focus-visible)) {
@@ -502,6 +516,13 @@ option {
   background: var(--raise-2);
   font: 500 13px/22px var(--font-sans);
 }
+.nav-theme {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-m);
+}
 .burger,
 .menu-close {
   display: none;
@@ -522,7 +543,7 @@ option {
   padding: 8px;
   border-radius: var(--r-l);
   background: var(--solid);
-  box-shadow: 0 24px 48px oklch(0.08 0.035 285 / 55%);
+  box-shadow: 0 24px 48px var(--shadow);
   visibility: hidden;
   opacity: 0;
   transform: translateY(-8px);
@@ -571,7 +592,8 @@ option {
   }
   .sub a:hover,
   .sub button:hover,
-  .nav-search:hover {
+  .nav-search:hover,
+  .nav-theme:hover {
     background: var(--raise-2);
   }
 }
@@ -597,7 +619,7 @@ option {
   font-stretch: 82%;
   letter-spacing: -0.02em;
 }
-.menu-screen .btn {
+.menu-screen .btns {
   margin-top: 32px;
 }
 .menu-close {
@@ -633,7 +655,7 @@ option {
   border: 0;
   border-radius: var(--r-l);
   background: var(--solid);
-  box-shadow: 0 24px 48px oklch(0.08 0.035 285 / 55%);
+  box-shadow: 0 24px 48px var(--shadow);
 }
 .menu-item.menu-item {
   gap: 12px;
@@ -827,7 +849,7 @@ option {
   padding: 12px 12px 12px 20px;
   border-radius: var(--r-l);
   background: var(--solid);
-  box-shadow: 0 24px 48px oklch(0.08 0.035 285 / 55%);
+  box-shadow: 0 24px 48px var(--shadow);
   font-size: 15px;
 }
 .notice p {
@@ -986,10 +1008,17 @@ option {
   }
 }
 
-@media (max-width: 1023px) {
-  .nav nav,
+@media (max-width: 1180px) {
+  .nav {
+    gap: 16px;
+  }
   .nav-search kbd,
   .nav-search span {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .nav nav {
     display: none;
   }
   .burger,
@@ -1013,6 +1042,7 @@ option {
   .nav {
     height: 64px;
   }
+  .nav-theme,
   .nav-login,
   .nav-user {
     display: none;

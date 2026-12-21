@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, LogOut, Menu, Search, X } from "lucide-react";
+import { ChevronDown, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
 import {
   Suspense,
   lazy,
@@ -12,6 +12,7 @@ import {
 } from "react";
 import { GAMES, GENRES } from "@/data/catalog";
 import { useLogout, useSession } from "@/hooks/use-account";
+import { currentTheme, saveTheme, type Theme } from "@/lib/theme";
 import { gsap, useMotion } from "@/motion/core";
 import { finePointer, keepMotionOff, motionOn, offBySystem, setMotion } from "@/motion/prefs";
 
@@ -79,6 +80,12 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
   const header = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState(currentTheme);
+  const otherTheme = theme === "light" ? "dark" : "light";
+  const switchTheme = () => {
+    saveTheme(otherTheme);
+    setTheme(otherTheme);
+  };
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
@@ -157,6 +164,14 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
           <span>Search</span>
           <kbd aria-hidden="true">/</kbd>
         </button>
+        <button
+          type="button"
+          className="nav-theme"
+          aria-label={`Switch to ${otherTheme} mode`}
+          onClick={switchTheme}
+        >
+          <ThemeIcon theme={otherTheme} />
+        </button>
         {user ? (
           <div className="nav-user has-sub">
             <Link to="/my-library" className="btn sm ghost">
@@ -195,12 +210,33 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
           <Menu aria-hidden="true" />
         </button>
       </div>
-      {menuOpen && <MobileMenu onClose={() => setMenuOpen(false)} onLogout={logout} />}
+      {menuOpen && (
+        <MobileMenu
+          onClose={() => setMenuOpen(false)}
+          onLogout={logout}
+          otherTheme={otherTheme}
+          onSwitchTheme={switchTheme}
+        />
+      )}
     </header>
   );
 }
 
-function MobileMenu({ onClose, onLogout }: { onClose: () => void; onLogout: () => Promise<void> }) {
+function ThemeIcon({ theme }: { theme: Theme }) {
+  return theme === "light" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />;
+}
+
+function MobileMenu({
+  onClose,
+  onLogout,
+  otherTheme,
+  onSwitchTheme,
+}: {
+  onClose: () => void;
+  onLogout: () => Promise<void>;
+  otherTheme: Theme;
+  onSwitchTheme: () => void;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   const { user } = useSession();
   useEffect(() => {
@@ -242,11 +278,17 @@ function MobileMenu({ onClose, onLogout }: { onClose: () => void; onLogout: () =
           </li>
         ))}
       </ul>
-      {user && (
-        <button type="button" className="btn ghost" onClick={() => void onLogout()}>
-          Log out
+      <div className="btns">
+        <button type="button" className="btn ghost" onClick={onSwitchTheme}>
+          <ThemeIcon theme={otherTheme} />
+          {otherTheme === "light" ? "Light mode" : "Dark mode"}
         </button>
-      )}
+        {user && (
+          <button type="button" className="btn ghost" onClick={() => void onLogout()}>
+            Log out
+          </button>
+        )}
+      </div>
     </dialog>
   );
 }

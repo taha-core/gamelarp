@@ -41,7 +41,7 @@
   --bar: var(--cool);
 }
 .pain[data-pain="3"] {
-  --bar: oklch(0.71 0.16 280);
+  --bar: var(--mid);
 }
 [data-motion="on"] .pain.play i.on::before {
   animation: hit 0.28s cubic-bezier(0.3, 0, 0.2, 1) calc(0.5s + var(--n) * 0.07s) both;

@@ -34,6 +34,10 @@ page colour per game, bluer for cool art and more purple for warm art. The pain 
 to fill their space (`src/lib/fit-title.ts`). The styles are in `src/styles.css` (colours and sizes)
 and `src/styles/`.
 
+There is a light and a dark theme. The site follows the system until someone uses the sun or moon button
+in the header (in the menu on phones), then remembers their choice. Text on game art is light on dark in
+both. Add a new colour to both themes in `src/styles.css`.
+
 The animations are in `src/motion` and use GSAP 3 (ScrollTrigger, SplitText and Flip) with the
 browser's view transitions. A clicked card's art grows into the game page's banner, and shrinks back
 into the card on the way out. Pinned scenes, card tilt and other pointer effects only run on wide

@@ -63,7 +63,7 @@
   top: 0;
   z-index: 20;
   margin-bottom: 32px;
-  background: var(--now, var(--floor));
+  background: var(--page);
   transition: top 0.5s var(--out);
 }
 .nav:not(.away) ~ main .filters,
@@ -169,6 +169,10 @@
   outline-offset: -4px;
 }
 @media (hover: hover) {
+  .genre-rows a:is(:hover, :focus-visible) {
+    --bone: var(--on-art);
+    color: var(--on-art);
+  }
   .genre-rows a:is(:hover, :focus-visible) .genre-row-art {
     clip-path: inset(0);
   }
@@ -199,6 +203,10 @@
   background-position: 50% 20%;
   background-size: cover;
   color: transparent;
+}
+/* On a light page it is the bright parts that would vanish. */
+[data-theme="light"] .genre-name {
+  --wash: oklch(0.4 0.17 285 / 68%);
 }
 .genre-name .fit {
   --cap: min(54svh, 30rem);
@@ -660,6 +668,9 @@
   position: relative;
   margin-bottom: 64px;
 }
+[data-theme="light"] .spot {
+  padding-bottom: 40px;
+}
 .spot-art {
   height: min(56svh, 540px);
   overflow: hidden;
@@ -742,7 +753,7 @@
 .status-bar i {
   flex: 0 1 0;
   background: var(--st);
-  box-shadow: inset -3px 0 0 var(--now, var(--floor));
+  box-shadow: inset -3px 0 0 var(--page);
   transition:
     flex-grow 0.7s var(--out),
     opacity 0.3s var(--out);
@@ -887,6 +898,9 @@
   height: 180px;
   background: linear-gradient(oklch(0.1 0.035 285 / 85%), transparent);
 }
+[data-theme="light"] .wall::after {
+  background: linear-gradient(var(--page) 56px, transparent);
+}
 .wall-col {
   align-self: start;
 }
@@ -1006,6 +1020,9 @@
 .review-art figcaption {
   position: relative;
   margin-top: -56px;
+}
+[data-theme="light"] .review-art figcaption {
+  margin-top: 20px;
 }
 .review-art .fit {
   --cap: 6rem;
@@ -1231,6 +1248,8 @@
     padding-inline: var(--gutter);
   }
   .genre-rows a {
+    --bone: var(--on-art);
+    color: var(--on-art);
     grid-template-columns: 1fr auto;
     grid-template-rows: 1fr auto auto 1fr;
     gap: 4px 16px;

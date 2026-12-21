@@ -25,11 +25,11 @@
  * The @theme inline block maps CSS custom properties to Tailwind utility
  * classes (e.g. --color-primary -> bg-primary, text-primary).
  *
- * The :root block defines the actual color values using oklch (the site is always dark).
+ * The :root blocks define the actual color values using oklch, dark first and then light.
  * All colors MUST use oklch format.
  *
  * To add a new semantic color:
- * 1. Add the variable to :root
+ * 1. Add the variable to both themes
  * 2. Register it in @theme inline as --color-<name>: var(--<name>)
  */
 
@@ -82,21 +82,35 @@
  * A dark room lit by the game on screen: one indigo-black ramp, three text roles, violet to lead
  * (--hit) and blue to answer it (--cool). The page itself shifts between blue and purple with the
  * game being shown (src/data/art.json). --bad is only for errors.
+ *
+ * Text on game art stays light on dark in the light theme too, so those parts take these colours
+ * again: the banners, the genre strips, the buttons on covers, and the header while it is on a banner.
  */
-:root {
+:root,
+.stage,
+.banner,
+.spot,
+.slat,
+.lightbox,
+.gcard-over,
+.libctl.compact,
+body:has(.stage, .banner) .nav:not(.solid) > :not(dialog) {
   color-scheme: dark;
+  color: var(--bone);
 
   --floor: oklch(0.19 0.075 286);
   --raise: oklch(0.88 0.07 285 / 8%);
   --raise-2: oklch(0.88 0.07 285 / 14%);
   --solid: oklch(0.265 0.085 286);
   --line: oklch(0.88 0.07 285 / 17%);
-  --bone: oklch(0.965 0.012 285);
+  --shadow: oklch(0.08 0.035 285 / 55%);
+  --bone: var(--on-art);
   --dim: oklch(0.83 0.035 283);
   --mute: oklch(0.71 0.055 283);
   --ink: oklch(0.17 0.05 285);
   --hit: oklch(0.7 0.19 300);
   --on-hit: oklch(0.16 0.06 295);
+  --mid: oklch(0.71 0.16 280);
   --cool: oklch(0.72 0.15 255);
   --bad: oklch(0.74 0.15 12);
 
@@ -105,6 +119,36 @@
   --st-plan: oklch(0.63 0.18 262);
   --st-hold: oklch(0.83 0.11 330);
   --st-dropped: oklch(0.62 0.035 285);
+}
+
+/* The same room with the lights on. --bone is still the text and --ink what sits on it. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --floor: oklch(0.96 0.022 288);
+  --raise: oklch(0.4 0.14 285 / 6%);
+  --raise-2: oklch(0.4 0.14 285 / 11%);
+  --solid: oklch(0.995 0.004 285);
+  --line: oklch(0.35 0.12 285 / 20%);
+  --shadow: oklch(0.3 0.1 285 / 22%);
+  --bone: oklch(0.22 0.085 286);
+  --dim: oklch(0.38 0.07 284);
+  --mute: oklch(0.49 0.07 284);
+  --ink: oklch(0.985 0.008 285);
+  --hit: oklch(0.53 0.24 300);
+  --on-hit: oklch(0.985 0.012 300);
+  --mid: oklch(0.54 0.21 280);
+  --cool: oklch(0.55 0.18 255);
+  --bad: oklch(0.52 0.2 15);
+
+  --st-completed: oklch(0.51 0.09 205);
+  --st-plan: oklch(0.55 0.2 262);
+  --st-hold: oklch(0.6 0.19 335);
+  --st-dropped: oklch(0.55 0.035 285);
+}
+
+:root {
+  --on-art: oklch(0.965 0.012 285);
 
   --r-s: 6px;
   --r-m: 10px;
