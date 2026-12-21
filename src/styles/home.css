@@ -55,6 +55,7 @@
   position: relative;
   display: grid;
   grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
   padding-block: 96px 40px;
 }
 .stage-pitch {
@@ -647,7 +648,7 @@
   .stage-nav {
     position: static;
     grid-row: 3;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
     justify-items: start;
     margin-top: 40px;
@@ -747,8 +748,10 @@
   .slide-row .btns {
     margin-top: 4px;
   }
+  /* Starts at the label's width: from 0 the two would shrink and cut their labels off. */
   .slide-row .btns .btn {
-    flex: 1;
+    flex: 1 1 auto;
+    padding-inline: 8px;
   }
   .stage-nav {
     margin-top: 24px;
@@ -767,6 +770,8 @@
     justify-content: flex-start;
   }
   .rank a {
+    grid-template-columns: 1.1em 48px minmax(0, 1fr) 52px;
+    gap: 12px;
     font-size: 26px;
   }
   .rank-title,

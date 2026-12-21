@@ -555,6 +555,7 @@
   gap: 4px 16px;
 }
 .rev header b {
+  min-width: 0;
   font-weight: 600;
 }
 .rev header .meta {
@@ -697,6 +698,7 @@
   display: -webkit-box;
   color: var(--dim);
   line-height: 1.4;
+  overflow-wrap: anywhere;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
@@ -1200,7 +1202,7 @@
     grid-column: 2 / 4;
   }
   .spot-copy {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .spot-copy h2 {
     grid-column: 1 / -1;
@@ -1217,7 +1219,7 @@
   .game-reviews,
   .review-split,
   .login {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .game-write {
     position: static;
@@ -1323,7 +1325,7 @@
     margin-top: 16px;
   }
   .spot-copy {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .shelf-tools {
     grid-template-columns: minmax(0, 1fr) auto auto;
