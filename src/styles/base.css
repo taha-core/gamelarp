@@ -437,7 +437,8 @@ option {
 .nav.solid {
   background: var(--now, var(--floor));
 }
-.nav.away:not(:focus-within) {
+/* Stays for keyboard focus only: a clicked link keeps focus too, and must not pin the header. */
+.nav.away:not(:has(:focus-visible)) {
   transform: translateY(-101%);
 }
 .wordmark {

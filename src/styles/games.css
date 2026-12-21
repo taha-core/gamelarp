@@ -75,6 +75,8 @@
 }
 .gcard-frame {
   position: relative;
+  /* Just behind the link that covers the card, or a tilted card's cover takes the click. */
+  transform: translateZ(-1px);
   aspect-ratio: 2 / 3;
   border-radius: var(--r-m);
   background: var(--raise);

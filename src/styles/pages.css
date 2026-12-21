@@ -66,7 +66,8 @@
   background: var(--now, var(--floor));
   transition: top 0.5s var(--out);
 }
-.nav:not(.away) ~ main .filters {
+.nav:not(.away) ~ main .filters,
+.nav:has(:focus-visible) ~ main .filters {
   top: 72px;
 }
 .filters .wrap {
@@ -1261,7 +1262,8 @@
   .banner-art {
     height: 60svh;
   }
-  .nav:not(.away) ~ main .filters {
+  .nav:not(.away) ~ main .filters,
+  .nav:has(:focus-visible) ~ main .filters {
     top: 64px;
   }
   .library-head {
