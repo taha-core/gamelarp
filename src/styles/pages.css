@@ -1140,8 +1140,9 @@
   gap: clamp(12px, 2vw, 32px);
   margin-top: clamp(32px, 4vw, 64px);
 }
+/* Rises beside the intro and stops short of the title at any width. */
 .about-art > div:nth-child(2) {
-  margin-top: -12vw;
+  margin-top: -120px;
 }
 .about-art > div:nth-child(3) {
   margin-top: 4vw;
