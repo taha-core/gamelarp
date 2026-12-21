@@ -46,7 +46,7 @@
   "quickPicks": [
     {
       "title": "🧸 Chill mode",
-      "subtitle": "Low pain, high vibes.",
+      "subtitle": "Low pain, high vibes",
       "games": [
         "dispatch",
         "undertale",
@@ -58,12 +58,12 @@
     },
     {
       "title": "💀 Skill issue",
-      "subtitle": "Pain level 5. You asked for it.",
+      "subtitle": "Pain level 5. You asked for it",
       "games": ["sekiro", "dark-souls", "dark-souls-2", "dark-souls-3", "bloodborne", "silksong"]
     },
     {
       "title": "⚡ Short & sweet",
-      "subtitle": "Finish it this week.",
+      "subtitle": "Finish it this week",
       "games": ["stray", "titanfall-2", "cuphead", "undertale", "metal-gear-rising", "sifu"]
     }
   ],
@@ -72,56 +72,56 @@
       "slug": "action",
       "name": "Action",
       "emoji": "⚔️",
-      "lead": "Fast hands, big hits, zero chill.",
+      "lead": "Fast hands, big hits, zero chill",
       "count": 41
     },
     {
       "slug": "adventure",
       "name": "Adventure",
       "emoji": "🧭",
-      "lead": "Worlds to get lost in and stories to carry.",
+      "lead": "Worlds to get lost in and stories to carry",
       "count": 18
     },
     {
       "slug": "rpg",
       "name": "RPG",
       "emoji": "🎲",
-      "lead": "Builds, lore and 100-hour obsessions.",
+      "lead": "Builds, lore and 100-hour obsessions",
       "count": 18
     },
     {
       "slug": "horror",
       "name": "Horror",
       "emoji": "👻",
-      "lead": "Lights off. Headphones on. Regret loading.",
+      "lead": "Lights off. Headphones on. Regret loading",
       "count": 7
     },
     {
       "slug": "racing",
       "name": "Racing",
       "emoji": "🏎️",
-      "lead": "Gas, drift, repeat.",
+      "lead": "Gas, drift, repeat",
       "count": 2
     },
     {
       "slug": "shooter",
       "name": "Shooter",
       "emoji": "🔫",
-      "lead": "Aim assist not included.",
+      "lead": "Aim assist not included",
       "count": 6
     },
     {
       "slug": "strategy",
       "name": "Strategy",
       "emoji": "♟️",
-      "lead": "Big brain plays only.",
+      "lead": "Big brain plays only",
       "count": 5
     },
     {
       "slug": "indie",
       "name": "Indie",
       "emoji": "💎",
-      "lead": "Small teams, huge heart.",
+      "lead": "Small teams, huge heart",
       "count": 16
     }
   ],

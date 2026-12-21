@@ -14,6 +14,19 @@
   -webkit-mask-image: linear-gradient(to top, transparent, #000 44%);
   mask-image: linear-gradient(to top, transparent, #000 44%);
 }
+/* On a pale page the art runs to the bottom edge, or it would end in a flat dark block. Phones keep
+   the shorter art: at full height it zooms in too far and sits behind the small text. */
+@media (min-width: 768px) {
+  [data-theme="light"] :is(.stage-art, .banner-art, .spot-art) {
+    height: 100%;
+    -webkit-mask-image: linear-gradient(
+      to top,
+      rgb(0 0 0 / 16%) var(--low, 30%),
+      #000 var(--high, 70%)
+    );
+    mask-image: linear-gradient(to top, rgb(0 0 0 / 16%) var(--low, 30%), #000 var(--high, 70%));
+  }
+}
 .stage-art {
   position: absolute;
   inset: 0 0 auto;
@@ -228,7 +241,7 @@
 .drops-track {
   display: flex;
   gap: clamp(16px, 2.4vw, 40px);
-  padding: 32px var(--gutter);
+  padding: 64px var(--gutter);
   overflow-x: auto;
   scroll-snap-type: x proximity;
   scroll-padding-inline: var(--gutter);
@@ -299,10 +312,6 @@
   letter-spacing: -0.03em;
   transition: font-stretch 0.6s var(--out);
 }
-/* Dark numbers would sink into the art. */
-[data-theme="light"] .drop-year {
-  margin-top: 0.2em;
-}
 .drop strong {
   display: block;
   margin-top: 20px;
@@ -361,7 +370,7 @@
   grid-template-columns: 1.35em minmax(0, 1fr) 160px;
   align-items: center;
   gap: 20px;
-  padding-block: 18px;
+  padding-block: 16px;
   border-top: 1px solid var(--line);
   font-size: clamp(28px, 4vw, 64px);
 }
@@ -732,6 +741,11 @@
 @media (max-width: 767px) {
   .stage-art {
     height: 60svh;
+  }
+  /* The pitch sits on the brightest part of the art here. */
+  .stage-art::after {
+    height: 240px;
+    background: linear-gradient(oklch(0.1 0.035 285 / 62%) 50%, transparent);
   }
   .stage-body {
     padding-block: 80px 24px;

@@ -84,12 +84,14 @@
  * game being shown (src/data/art.json). --bad is only for errors.
  *
  * Text on game art stays light on dark in the light theme too, so those parts take these colours
- * again: the banners, the genre strips, the buttons on covers, and the header while it is on a banner.
+ * again: the banners, Fresh drops, the review cover, the genre strips, the buttons on covers, and the header while it is on a banner.
  */
 :root,
 .stage,
 .banner,
 .spot,
+.drops,
+.review-art figure,
 .slat,
 .lightbox,
 .gcard-over,
@@ -101,6 +103,8 @@ body:has(.stage, .banner) .nav:not(.solid) > :not(dialog) {
   --floor: oklch(0.19 0.075 286);
   --raise: oklch(0.88 0.07 285 / 8%);
   --raise-2: oklch(0.88 0.07 285 / 14%);
+  --field: var(--raise-2);
+  --field-line: transparent;
   --solid: oklch(0.265 0.085 286);
   --line: oklch(0.88 0.07 285 / 17%);
   --shadow: oklch(0.08 0.035 285 / 55%);
@@ -125,12 +129,14 @@ body:has(.stage, .banner) .nav:not(.solid) > :not(dialog) {
 :root[data-theme="light"] {
   color-scheme: light;
 
-  --floor: oklch(0.96 0.022 288);
-  --raise: oklch(0.4 0.14 285 / 6%);
-  --raise-2: oklch(0.4 0.14 285 / 11%);
+  --floor: oklch(0.985 0.006 288);
+  --raise: oklch(0.3 0.06 285 / 4%);
+  --raise-2: oklch(0.3 0.06 285 / 8%);
+  --field: var(--raise);
+  --field-line: var(--line);
   --solid: oklch(0.995 0.004 285);
-  --line: oklch(0.35 0.12 285 / 20%);
-  --shadow: oklch(0.3 0.1 285 / 22%);
+  --line: oklch(0.3 0.06 285 / 16%);
+  --shadow: oklch(0.2 0.02 285 / 18%);
   --bone: oklch(0.22 0.085 286);
   --dim: oklch(0.38 0.07 284);
   --mute: oklch(0.49 0.07 284);

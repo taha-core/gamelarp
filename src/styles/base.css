@@ -13,13 +13,13 @@ body {
   overflow-x: clip;
   transition: background-color 0.9s var(--out);
 }
-/* Light: the page takes the game's hue as a tint, and art fades into the game's own dark colour. */
+/* Light: near white with a trace of the game's hue; art fades into the game's own dark colour. */
 @supports (color: oklch(from red l c h)) {
   [data-theme="light"] body {
-    --page: oklch(from var(--now, var(--floor)) 0.955 0.028 h);
+    --page: oklch(from var(--now, var(--floor)) 0.985 0.006 h);
   }
 }
-[data-theme="light"] :is(.stage, .banner, .spot) {
+[data-theme="light"] :is(.stage, .banner, .spot, .drops, .review-art figure) {
   background: var(--now, var(--floor));
   transition: background-color 0.9s var(--out);
 }
@@ -249,9 +249,9 @@ select {
   width: 100%;
   min-height: 48px;
   padding: 11px 16px;
-  border: 1px solid transparent;
+  border: 1px solid var(--field-line);
   border-radius: var(--r-m);
-  background-color: var(--raise-2);
+  background-color: var(--field);
   color: var(--bone);
   font: inherit;
   transition:
@@ -421,7 +421,7 @@ option {
   color: var(--ink);
 }
 .n {
-  margin-left: 6px;
+  margin-left: 4px;
   opacity: 0.6;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
@@ -905,7 +905,7 @@ option {
 }
 .badges > li,
 .badges a {
-  padding: 4px 10px;
+  padding: 4px 8px;
 }
 .badges > li:has(a) {
   padding: 0;

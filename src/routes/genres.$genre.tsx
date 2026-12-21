@@ -29,7 +29,7 @@ export const Route = createFileRoute("/genres/$genre")({
     const genre = getGenreBySlug(params.genre);
     const title = genre ? `${genre.name} Games — GameLarp` : "Genre — GameLarp";
     const description = genre
-      ? `${genre.lead} Browse all ${genre.count} ${genre.name} games on GameLarp.`
+      ? `${genre.lead}. Browse all ${genre.count} ${genre.name} games on GameLarp.`
       : "Browse curated games by genre on GameLarp.";
     return {
       meta: [

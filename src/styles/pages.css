@@ -77,7 +77,7 @@
   padding-block: 12px;
 }
 .filters .seg button {
-  padding-inline: 9px;
+  padding-inline: 8px;
   font-size: 14px;
 }
 .filters .seg:last-child {
@@ -95,7 +95,7 @@
 .genre-rows a {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 264px 112px;
+  grid-template-columns: minmax(max-content, 1.5fr) minmax(0, 1fr) 264px 112px;
   align-items: center;
   gap: 24px;
   height: clamp(96px, 10.5vw, 160px);
@@ -131,6 +131,7 @@
 .genre-rows strong {
   font: 800 clamp(40px, 7vw, 120px) / 1 var(--font-display);
   font-stretch: 78%;
+  white-space: nowrap;
   letter-spacing: -0.02em;
   transition: font-stretch 0.6s var(--out);
 }
@@ -146,7 +147,7 @@
 .genre-row-covers img {
   width: 88px;
   height: 132px;
-  margin-inline: -6px;
+  margin-inline: -8px;
   border-radius: var(--r-s);
   object-fit: cover;
   transform: translateY(34%);
@@ -180,7 +181,7 @@
     transform: none;
   }
   .genre-rows a:is(:hover, :focus-visible) strong {
-    font-stretch: 112%;
+    font-stretch: 88%;
   }
   .genre-rows a:is(:hover, :focus-visible) .genre-row-lead {
     color: var(--bone);
@@ -320,7 +321,7 @@
 }
 .banner-boss .pain {
   height: 14px;
-  gap: 5px;
+  gap: 4px;
 }
 .game-about {
   display: grid;
@@ -467,7 +468,7 @@
 }
 .specs th,
 .specs td {
-  padding: 14px 32px 14px 0;
+  padding: 12px 32px 12px 0;
   border-top: 1px solid var(--line);
   font-weight: 400;
   vertical-align: top;
@@ -572,7 +573,7 @@
 .rev-vibe {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 .rev-vibe svg {
   width: 16px;
@@ -665,14 +666,22 @@
   font-size: clamp(40px, 4.6vw, 72px);
 }
 .spot {
+  --art: min(56svh, 540px);
+  --low: 44%;
+  --high: 84%;
   position: relative;
-  margin-bottom: 64px;
-}
-[data-theme="light"] .spot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 40px;
   padding-bottom: 40px;
 }
 .spot-art {
-  height: min(56svh, 540px);
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--art);
+  /* Small text stands on this one, so it fades sooner than the other banners. */
+  -webkit-mask-image: linear-gradient(to top, transparent 16%, #000 62%);
+  mask-image: linear-gradient(to top, transparent 16%, #000 62%);
   overflow: hidden;
 }
 .spot-art img {
@@ -686,7 +695,7 @@
   grid-template-columns: minmax(0, 1fr) 280px 280px;
   align-items: end;
   gap: 24px 48px;
-  margin-top: calc(-1 * clamp(88px, 11vw, 176px));
+  margin-top: calc(var(--art) - clamp(88px, 11vw, 176px));
 }
 .spot-copy h2 {
   container-type: inline-size;
@@ -728,6 +737,9 @@
 .hours-line p {
   color: var(--mute);
 }
+.spot .hours-line p {
+  color: var(--dim);
+}
 .hours-line b {
   color: var(--bone);
   font-size: 21px;
@@ -765,7 +777,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin: 12px 0 40px -12px;
+  margin: 12px 0 40px;
 }
 .status-keys button {
   display: flex;
@@ -825,13 +837,13 @@
   letter-spacing: -0.01em;
 }
 .shelf-title .meta {
-  margin-block: 6px 10px;
+  margin-block: 4px 8px;
 }
 .shelf-title .pain {
   max-width: 160px;
 }
 .shelf-note {
-  margin-top: 10px;
+  margin-top: 8px;
   color: var(--dim);
   font-size: 15px;
   line-height: 1.4;
@@ -977,7 +989,7 @@
 .rules li {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   transition: color 0.3s var(--out);
 }
 .rules svg {
@@ -1012,6 +1024,9 @@
 }
 .review-art figure {
   container-type: inline-size;
+  padding: 24px;
+  border-radius: var(--r-l);
+  background: var(--raise);
 }
 .review-art img {
   width: min(360px, 62%);
@@ -1019,10 +1034,7 @@
 }
 .review-art figcaption {
   position: relative;
-  margin-top: -56px;
-}
-[data-theme="light"] .review-art figcaption {
-  margin-top: 20px;
+  margin-top: -40px;
 }
 .review-art .fit {
   --cap: 6rem;
@@ -1205,6 +1217,9 @@
 }
 
 @media (max-width: 1180px) {
+  .genre-rows strong {
+    font-size: max(40px, 6vw);
+  }
   .about-art > div:nth-child(2) {
     margin-top: 0;
   }

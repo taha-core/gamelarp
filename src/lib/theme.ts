@@ -13,7 +13,7 @@ export function showTheme(theme: Theme) {
   document.documentElement.dataset["theme"] = theme;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", theme === "light" ? "#f1f0ff" : "#110d2b");
+    ?.setAttribute("content", theme === "light" ? "#fafafe" : "#110d2b");
 }
 
 export function saveTheme(theme: Theme) {
