@@ -1,5 +1,30 @@
 /* Page, type, buttons, fields, header, footer, menus and page transitions. */
 
+/* Anybody (Tyler Finck) and Schibsted Grotesk (Bakken & Bæck), both under the SIL Open Font License:
+   https://openfontlicense.org. Kept here so no title is drawn in a stand-in font while Google
+   answers. */
+@font-face {
+  font-family: "Anybody";
+  font-weight: 800;
+  font-stretch: 50% 150%;
+  font-display: swap;
+  src: url("../fonts/anybody.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/schibsted-grotesk.woff2") format("woff2");
+}
+/* Names with letters like ł or ő; only fetched when a page has one. */
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/schibsted-grotesk-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F;
+}
+
 html {
   background: var(--floor);
   scroll-padding-top: 96px;
@@ -8,7 +33,7 @@ body {
   --page: var(--now, var(--floor));
   background: var(--page);
   color: var(--bone);
-  font: 400 17px/1.55 var(--font-sans);
+  font: 400 16px/1.55 var(--font-sans);
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   transition: background-color 0.9s var(--out);
@@ -84,7 +109,7 @@ img {
 
 /* Type */
 .display {
-  font: 800 clamp(44px, 7.4vw, 124px) / 0.94 var(--font-display);
+  font: 800 clamp(34px, 4.6vw, 76px) / 1 var(--font-display);
   font-stretch: 92%;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -92,7 +117,7 @@ img {
 .lead {
   max-width: 44ch;
   color: var(--dim);
-  font-size: clamp(17px, 1.4vw, 21px);
+  font-size: clamp(16px, 1.3vw, 20px);
   line-height: 1.45;
 }
 .meta {
@@ -130,7 +155,7 @@ img {
   gap: 24px clamp(32px, 5vw, 80px);
 }
 .tally dd {
-  font: 800 clamp(48px, 6vw, 96px) / 0.9 var(--font-display);
+  font: 800 clamp(40px, 4.6vw, 72px) / 0.9 var(--font-display);
   font-stretch: 118%;
   font-variant-numeric: tabular-nums;
 }
@@ -156,26 +181,12 @@ img {
   background: var(--bone);
   color: var(--ink);
   font-size: 16px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.2;
   white-space: nowrap;
-  overflow: hidden;
-  isolation: isolate;
   transition:
-    color 0.3s var(--out),
-    background-color 0.3s var(--out),
-    scale 0.2s var(--out);
-}
-/* A health bar's worth of accent fills the button from the left. */
-.btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--hit);
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.45s var(--out);
+    background-color 0.16s var(--out),
+    scale 0.16s var(--out);
 }
 .btn:active,
 .icon-btn:active {
@@ -185,14 +196,10 @@ img {
   background: var(--raise-2);
   color: var(--bone);
 }
-.btn.dark {
-  background: var(--ink);
-  color: var(--bone);
-}
 .btn.sm {
   min-height: 40px;
   padding: 0 16px;
-  font-size: 15px;
+  font-size: 14px;
 }
 .btn:disabled {
   opacity: 0.55;
@@ -211,9 +218,8 @@ img {
   background: var(--raise-2);
   color: var(--bone);
   transition:
-    background-color 0.25s var(--out),
-    color 0.25s var(--out),
-    scale 0.2s var(--out);
+    background-color 0.16s var(--out),
+    scale 0.16s var(--out);
 }
 .icon-btn.sm {
   width: 40px;
@@ -224,21 +230,11 @@ img {
 }
 @media (hover: hover) {
   .btn:hover:not(:disabled) {
-    color: var(--on-hit);
+    background: color-mix(in oklab, var(--bone) 84%, var(--floor));
   }
-  .btn:hover:not(:disabled)::before {
-    transform: scaleX(1);
-    transform-origin: left;
-  }
-  .btn.dark:hover:not(:disabled) {
-    color: var(--ink);
-  }
-  .btn.dark::before {
-    background: var(--bone);
-  }
+  .btn.ghost:hover:not(:disabled),
   .icon-btn:hover:not(:disabled) {
-    background: var(--bone);
-    color: var(--floor);
+    background: var(--raise-3);
   }
 }
 
@@ -313,7 +309,11 @@ option {
   display: grid;
   align-content: start;
   gap: 8px;
-  font-size: 15px;
+  font-size: 14px;
+}
+/* 16px, or phones zoom in on a field when it is tapped. */
+.fld :is(input, select, textarea) {
+  font-size: 16px;
 }
 .fld > span,
 .fld > label {
@@ -347,7 +347,7 @@ option {
   box-shadow: inset 3px 0 0 var(--bad);
 }
 .form-success {
-  box-shadow: inset 3px 0 0 var(--st-completed);
+  box-shadow: inset 3px 0 0 var(--good);
 }
 .form-end {
   display: flex;
@@ -363,9 +363,25 @@ option {
   cursor: pointer;
 }
 .chk input {
+  display: grid;
+  place-content: center;
+  appearance: none;
   width: 20px;
   height: 20px;
-  accent-color: var(--hit);
+  border: 1px solid var(--mute);
+  border-radius: 4px;
+  background: var(--field);
+}
+.chk input:checked {
+  border-color: var(--hit);
+  background: var(--hit);
+}
+.chk input:checked::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  background: var(--on-hit);
+  clip-path: polygon(14% 44%, 0 58%, 38% 92%, 100% 22%, 86% 8%, 38% 64%);
 }
 .field-icon {
   position: relative;
@@ -400,8 +416,9 @@ option {
   background: var(--bone);
   transform: translateX(var(--at, 0));
   transition:
-    transform 0.5s var(--out),
-    width 0.5s var(--out);
+    transform 0.4s var(--out),
+    width 0.4s var(--out),
+    background-color 0.16s var(--out);
 }
 .seg button {
   position: relative;
@@ -410,7 +427,7 @@ option {
   padding: 0 12px;
   border-radius: var(--r-s);
   color: var(--dim);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
   transition: color 0.25s var(--out);
 }
@@ -419,6 +436,12 @@ option {
 }
 .seg button[aria-pressed="true"] {
   color: var(--ink);
+}
+.seg.rest::before {
+  background: var(--raise-2);
+}
+.seg.rest button[aria-pressed="true"] {
+  color: var(--bone);
 }
 .n {
   margin-left: 4px;
@@ -507,7 +530,7 @@ option {
   height: 40px;
   padding: 0 12px;
   border-radius: var(--r-m);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
 }
 .nav-search kbd {
@@ -720,11 +743,11 @@ option {
   display: flex;
   align-items: center;
   gap: 16px;
-  border-bottom: 2px solid var(--bone);
+  border-bottom: 1px solid var(--bone);
 }
 .search-top svg {
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
 }
 .search-top input:not([type="checkbox"]),
 .big-search input:not([type="checkbox"]) {
@@ -732,9 +755,7 @@ option {
   padding: 12px 0;
   border: 0;
   background: none;
-  font: 800 clamp(28px, 5vw, 72px) / 1.1 var(--font-display);
-  font-stretch: 88%;
-  letter-spacing: -0.02em;
+  font: 500 clamp(20px, 1.9vw, 28px) / 1.3 var(--font-sans);
 }
 .search-top button {
   display: grid;
@@ -762,13 +783,13 @@ option {
   cursor: pointer;
 }
 .search-list b {
-  font: 800 clamp(22px, 2.6vw, 38px) / 1.05 var(--font-display);
+  font: 800 clamp(20px, 2vw, 30px) / 1.1 var(--font-display);
   font-stretch: 76%;
   transition: font-stretch 0.4s var(--out);
 }
 .search-list span:not(.pain) {
   color: var(--mute);
-  font-size: 15px;
+  font-size: 14px;
 }
 .search-list li[aria-selected="true"] {
   background: var(--raise-2);
@@ -779,7 +800,7 @@ option {
 .search-none {
   padding: 32px 0;
   color: var(--dim);
-  font-size: 21px;
+  font-size: 20px;
 }
 .search-art img {
   width: 100%;
@@ -798,7 +819,7 @@ option {
   border-radius: var(--r-l);
   background: var(--bone);
   color: var(--ink);
-  font: 500 15px/1.4 var(--font-sans);
+  font: 500 14px/1.4 var(--font-sans);
 }
 .toaster .gl-toast .gl-toast-action.gl-toast-action {
   height: 32px;
@@ -821,7 +842,7 @@ option {
   border-radius: var(--r-l);
   background: var(--bone);
   color: var(--ink);
-  font: 400 15px/1.4 var(--font-sans);
+  font: 400 14px/1.4 var(--font-sans);
 }
 .saved-toast img {
   width: 48px;
@@ -850,7 +871,7 @@ option {
   border-radius: var(--r-l);
   background: var(--solid);
   box-shadow: 0 24px 48px var(--shadow);
-  font-size: 15px;
+  font-size: 14px;
 }
 .notice p {
   flex: 1 1 240px;
@@ -872,7 +893,7 @@ option {
 }
 .empty.small h2,
 .empty.small h3 {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 600;
 }
 .ghost-box {
@@ -900,7 +921,7 @@ option {
 .badges > li {
   border-radius: var(--r-s);
   background: var(--raise-2);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
 }
 .badges > li,
@@ -916,14 +937,13 @@ option {
 }
 @media (hover: hover) {
   .badges a:hover {
-    background: var(--bone);
-    color: var(--floor);
+    background: var(--raise-3);
   }
 }
 
 /* Footer */
 .foot {
-  margin-top: 128px;
+  margin-top: var(--section);
   overflow: clip;
 }
 .foot-top {
@@ -933,14 +953,14 @@ option {
 }
 .foot-line {
   max-width: 24ch;
-  font-size: clamp(21px, 2vw, 30px);
+  font-size: 20px;
   font-weight: 500;
-  line-height: 1.25;
+  line-height: 1.3;
 }
 .foot h2 {
   margin-bottom: 12px;
   color: var(--mute);
-  font-size: 15px;
+  font-size: 14px;
 }
 .foot-top a {
   display: inline-block;
@@ -979,7 +999,7 @@ option {
   gap: 12px;
   height: 40px;
   color: var(--dim);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 500;
 }
 .switch i {
@@ -1055,9 +1075,6 @@ option {
     right: 16px;
     bottom: 16px;
   }
-  .foot {
-    margin-top: 80px;
-  }
   .foot-top {
     grid-template-columns: auto auto;
     justify-content: space-between;
@@ -1092,27 +1109,21 @@ option {
   transition-delay: 0ms !important;
 }
 
-/* Page changes: the old page sinks and dims while the new one rises over it, violet edge first. */
+/* Page changes: the old page fades out as the new one settles into place. */
 ::view-transition-group(*) {
-  animation-duration: 0.75s;
-  animation-timing-function: cubic-bezier(0.76, 0, 0.24, 1);
+  animation-duration: 0.6s;
+  animation-timing-function: var(--out);
 }
 ::view-transition-old(root) {
-  animation: page-sink 0.75s cubic-bezier(0.76, 0, 0.24, 1) both;
+  animation: page-fade 0.16s ease-out both;
 }
 ::view-transition-new(root) {
-  box-shadow: 0 -10px 0 var(--hit);
-  animation: page-rise 0.75s cubic-bezier(0.76, 0, 0.24, 1) both;
+  animation: page-in 0.4s var(--out) 0.08s both;
 }
-@keyframes page-sink {
-  to {
-    transform: translateY(-14vh) scale(0.96);
-    filter: brightness(0.25);
-  }
-}
-@keyframes page-rise {
+@keyframes page-in {
   from {
-    transform: translateY(100vh);
+    opacity: 0;
+    transform: translateY(12px);
   }
 }
 /* A card's art growing into the game page, or going back: the pages only cross-fade behind it. */
@@ -1120,7 +1131,6 @@ html:active-view-transition-type(art)::view-transition-old(root) {
   animation: page-fade 0.35s ease-out both;
 }
 html:active-view-transition-type(art)::view-transition-new(root) {
-  box-shadow: none;
   animation: page-fade 0.5s ease-out 0.2s both reverse;
 }
 @keyframes page-fade {

@@ -4,17 +4,16 @@ import {
   FreshDrops,
   Lanes,
   PainChart,
-  Pitch,
+  PainWall,
   QuickPicks,
   Spill,
-  TitleStrip,
-  Trending,
+  StartHere,
 } from "@/components/home/sections";
 import { Page } from "@/components/Page";
+import { GAMES } from "@/data/catalog";
 
 const TITLE = "GameLarp — Find Your Next Larp";
-const DESCRIPTION =
-  "Browse 60 legendary and hidden-gem games, check the pain level and drop your own review.";
+const DESCRIPTION = `${GAMES.length} games rated by how much they hurt. Check the pain level, the hours and real screenshots, then post your own review.`;
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -34,11 +33,10 @@ function HomePage() {
   return (
     <Page className="home">
       <FeaturedStage />
-      <Pitch />
+      <PainWall />
       <FreshDrops />
       <PainChart />
-      <TitleStrip />
-      <Trending />
+      <StartHere />
       <Lanes />
       <QuickPicks />
       <Spill />

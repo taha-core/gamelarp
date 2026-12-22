@@ -119,7 +119,7 @@ function Genre({ genre }: { genre: GenreInfo }) {
       <section className="wrap" aria-label={`${genre.name} games`}>
         <ul className="grid" ref={grid} data-cards="">
           {games.map((game) => (
-            <li key={game.slug} data-flip-id={game.slug}>
+            <li key={game.slug}>
               <GameCard game={game} />
             </li>
           ))}

@@ -87,60 +87,33 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.9s var(--out);
 }
-.gcard.wide {
-  height: 100%;
-  grid-template-rows: 1fr auto;
+/* Two columns wide and exactly as tall as the covers beside it, so the pain bars stay on one line. */
+.grid > .wide {
+  container-type: inline-size;
 }
 .gcard.wide .gcard-frame {
   aspect-ratio: auto;
+  height: calc((100cqi - var(--gap)) * 0.75);
 }
 .gcard.wide .gcard-frame img {
   position: absolute;
   inset: 0;
 }
-/* Light from the pointer, sliding over the cover like over a glossy box. */
-.gcard-light {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: radial-gradient(
-    circle at var(--lx, 50%) var(--ly, 0%),
-    oklch(1 0 0 / 34%),
-    transparent 46%
-  );
-  mix-blend-mode: soft-light;
-  transition: opacity 0.4s var(--out);
-  pointer-events: none;
-}
 .gcard-over {
   position: absolute;
   inset: auto 0 0;
   display: grid;
-  gap: 12px;
+  gap: 4px;
   padding: 16px;
   background: oklch(0.13 0.035 285 / 94%);
   transform: translateY(101%);
-  transition: transform 0.5s var(--out);
+  transition: transform 0.35s var(--out);
 }
-.gcard-over p {
+.gcard-over p:not(.meta) {
   font-size: 16px;
   font-weight: 500;
   line-height: 1.3;
-}
-.gcard-over ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.gcard-over li {
-  padding: 2px 8px;
-  border-radius: 4px;
-  background: var(--hit);
-  color: var(--on-hit);
-  font-size: 13px;
-  font-weight: 600;
 }
 /* The bar sits right under the cover, so bars line up however long the titles are. */
 .gcard-copy {
@@ -152,7 +125,7 @@
   margin-bottom: 12px;
 }
 .gcard-copy h3 {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   line-height: 1.25;
 }
@@ -178,7 +151,7 @@
   transform: none;
 }
 
-[data-carried] > :is(.gcard-over, .gcard-light) {
+[data-carried] > .gcard-over {
   display: none;
 }
 
@@ -212,9 +185,6 @@
   width: 16px;
   height: 16px;
   opacity: 0.7;
-}
-.btn.libctl:hover .libctl-icon {
-  color: inherit;
 }
 [data-motion="on"] .libctl-icon {
   animation: icon-in 0.5s var(--out);
@@ -254,12 +224,6 @@
 }
 
 @media (hover: hover) {
-  .gcard:hover .gcard-frame img {
-    transform: scale(1.07);
-  }
-  .gcard:hover .gcard-light {
-    opacity: 1;
-  }
   .gcard:hover .gcard-over {
     transform: none;
   }
@@ -289,13 +253,22 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(200px, 42vw), 1fr));
   grid-auto-flow: dense;
-  gap: 40px 20px;
+  --gap: 20px;
+  gap: 40px var(--gap);
 }
 .grid > .wide {
   grid-column: span 2;
 }
 .grid.four {
   grid-template-columns: repeat(4, 1fr);
+}
+.grid.six {
+  grid-template-columns: repeat(6, 1fr);
+}
+@media (max-width: 1180px) {
+  .grid.six {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }
 /* Touch screens always show the button, so it takes up less of the cover than it can be tapped on. */
 @media (hover: none) {
@@ -322,24 +295,14 @@
 }
 @media (max-width: 767px) {
   .grid {
-    gap: 28px 12px;
+    --gap: 12px;
+    row-gap: 28px;
   }
-  .grid.four {
+  .grid:is(.four, .six) {
     grid-template-columns: repeat(2, 1fr);
   }
   .grid > .wide .gcard-frame {
     aspect-ratio: 16 / 9;
-  }
-  /* The bar sits right under the cover, so bars line up however long the titles are. */
-  .gcard-copy {
-    display: flex;
-    flex-direction: column;
-  }
-  .gcard-copy .pain {
-    order: -1;
-    margin-bottom: 12px;
-  }
-  .gcard-copy h3 {
-    font-size: 16px;
+    height: auto;
   }
 }

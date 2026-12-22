@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useDeferredValue, useRef, useState } from "react";
 import { GameCard } from "@/components/GameCard";
 import { Page } from "@/components/Page";
 import { Segmented } from "@/components/Segmented";
@@ -26,8 +26,7 @@ interface LibrarySearch {
 }
 
 const TITLE = "Library — GameLarp";
-const DESCRIPTION =
-  "Filter all 60 GameLarp titles by genre, pain level, release year, or alphabetical order.";
+const DESCRIPTION = `Filter all ${GAMES.length} games by genre and pain level, or sort them by name or release year.`;
 
 export const Route = createFileRoute("/library")({
   validateSearch: (search: Record<string, unknown>): LibrarySearch => {
@@ -82,10 +81,11 @@ function LibraryPage() {
   const search = Route.useSearch();
   const navigate = useNavigate({ from: "/library" });
   const grid = useRef<HTMLUListElement>(null);
-  // Typing filters at once; the address bar follows.
+  // Letters show at once and the 300 cards follow; the address bar comes last.
   const [query, setQuery] = useState(search.q ?? "");
-  const results = filterAndSortGames({ ...search, q: query });
-  const filtered = search.genre !== "all" || search.pain !== "all" || query.trim() !== "";
+  const q = useDeferredValue(query);
+  const results = filterAndSortGames({ ...search, q });
+  const filtered = search.genre !== "all" || search.pain !== "all" || q.trim() !== "";
   const beforeChange = useFlip(grid, results.map((g) => g.slug).join());
 
   function updateSearch(patch: Partial<LibrarySearch>) {
@@ -106,7 +106,8 @@ function LibraryPage() {
           The library
         </h1>
         <p className="library-count" role="status">
-          <b key={results.length}>{results.length}</b> of {GAMES.length} games
+          <b key={results.length}>{results.length}</b>
+          {filtered ? ` of ${GAMES.length} games` : " games"}
         </p>
         <label className="big-search">
           <Search aria-hidden="true" />
@@ -169,7 +170,7 @@ function LibraryPage() {
             {results.map((game, i) => {
               const wide = !filtered && isWide(i);
               return (
-                <li key={game.slug} data-flip-id={game.slug} className={wide ? "wide" : undefined}>
+                <li key={game.slug} className={wide ? "wide" : undefined}>
                   <GameCard game={game} wide={wide} />
                 </li>
               );

@@ -55,7 +55,6 @@ export interface Game {
 }
 
 interface CatalogData {
-  ticker: string[];
   freshDrops: string[];
   trending: string[];
   quickPicks: QuickPickGroup[];
@@ -128,6 +127,11 @@ export function resolveGames(slugs: readonly string[]): Game[] {
 /** "~60h" as a number, for progress bars and the pain chart. */
 export function timeSinkHours(game: Game): number {
   return Number(/\d+/.exec(game.timeSink)?.[0] ?? 0);
+}
+
+/** All games in five groups, pain level 1 to 5. */
+export function gamesByPain(): Game[][] {
+  return [1, 2, 3, 4, 5].map((pain) => GAMES.filter((g) => g.pain === pain));
 }
 
 /** The hardest games: highest pain level first, and on a tie the one that keeps it up longest. */

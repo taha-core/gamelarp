@@ -7,22 +7,31 @@ import {
   CATALOG,
   GAMES,
   GENRES,
-  TOTAL_SCREENSHOTS,
   filterAndSortGames,
   getGameBySlug,
+  getGamesByGenre,
 } from "@/data/catalog";
 import { validateReviewInput } from "@/lib/reviews";
 import { routeTree } from "@/routeTree.gen";
 
 describe("GameLarp catalog & rules", () => {
-  it("preserves all 60 games, 8 genres, and full artwork + 389 screenshots", () => {
-    expect(GAMES).toHaveLength(60);
+  it("has 300 games in 8 genres, each complete, with its own address and real art", () => {
+    expect(GAMES).toHaveLength(300);
+    expect(new Set(GAMES.map((g) => g.slug)).size).toBe(300);
     expect(GENRES).toHaveLength(8);
-    expect(TOTAL_SCREENSHOTS).toBe(389);
+    for (const genre of GENRES) {
+      expect(genre.count, genre.slug).toBe(getGamesByGenre(genre.slug).length);
+    }
     for (const game of GAMES) {
       expect(game.coverUrl).toBeTruthy();
       expect(game.heroUrl).toBeTruthy();
-      expect(game.screenshots.length).toBeGreaterThanOrEqual(5);
+      expect(game.screenshots.length, game.slug).toBeGreaterThanOrEqual(4);
+      expect(game.tagline && game.description && game.developer, game.slug).toBeTruthy();
+      expect(game.pain, game.slug).toBeGreaterThanOrEqual(1);
+      expect(game.pain, game.slug).toBeLessThanOrEqual(5);
+      for (const slug of game.related) {
+        expect(getGameBySlug(slug), `${game.slug} → ${slug}`).toBeDefined();
+      }
     }
     for (const slug of [...CATALOG.freshDrops, ...CATALOG.trending]) {
       expect(getGameBySlug(slug)).toBeDefined();
@@ -38,7 +47,7 @@ describe("GameLarp catalog & rules", () => {
     const imagesRoot = path.resolve(__dirname, "../../backend/src/main/resources/public");
     for (const game of GAMES) {
       for (const url of [game.coverUrl, game.heroUrl, ...game.screenshots]) {
-        expect(url).toMatch(/^\/images\/[a-z0-9-]+\/[a-z0-9-]+\.jpg$/);
+        expect(url).toMatch(/^\/images\/[a-z0-9-]+\/[a-z0-9-]+\.(jpg|webp)$/);
         expect(existsSync(path.join(imagesRoot, url ?? "")), `${url} exists`).toBe(true);
       }
     }
@@ -46,7 +55,11 @@ describe("GameLarp catalog & rules", () => {
 
   it("filters by genre and pain level and sorts by A-Z, newest, and pain", () => {
     const racing = filterAndSortGames({ genre: "racing", pain: "all", sort: "featured" });
-    expect(racing.map((g) => g.slug)).toEqual(["forza-horizon-5", "mario-kart-8-deluxe"]);
+    expect(racing.slice(0, 2).map((g) => g.slug)).toEqual([
+      "forza-horizon-5",
+      "mario-kart-8-deluxe",
+    ]);
+    expect(racing.every((g) => g.genres.includes("racing"))).toBe(true);
 
     const hardcoreHorror = filterAndSortGames({ genre: "horror", pain: "hard", sort: "pain" });
     expect(

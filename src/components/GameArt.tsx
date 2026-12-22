@@ -3,24 +3,12 @@ import { heroWebp, type Game } from "@/data/catalog";
 import { fitTitle } from "@/lib/fit-title";
 
 const KINDS = {
-  cover: { url: (g: Game) => g.coverUrl, small: "-360.webp", at: 360, width: 600, height: 900 },
-  hero: {
-    url: heroWebp,
-    small: "-960.webp",
-    at: 960,
-    width: 1920,
-    height: 620,
-  },
-  shot: {
-    url: (g: Game) => g.screenshots[0] ?? null,
-    small: "-800.webp",
-    at: 800,
-    width: 1600,
-    height: 900,
-  },
+  cover: { url: (g: Game) => g.coverUrl, copies: [120, 360], width: 600, height: 900 },
+  hero: { url: heroWebp, copies: [960], width: 1920, height: 620 },
+  shot: { url: (g: Game) => g.screenshots[0] ?? null, copies: [800], width: 1600, height: 900 },
 };
 
-/** A game's art with its small WebP copy (scripts/make-art.mjs) for the browser to pick from. */
+/** A game's art with its small WebP copies (scripts/make-art.mjs) for the browser to pick from. */
 export function GameArt({
   game,
   kind,
@@ -34,13 +22,14 @@ export function GameArt({
   alt?: string;
   eager?: boolean;
 }) {
-  const { url, small, at, width, height } = KINDS[kind];
+  const { url, copies, width, height } = KINDS[kind];
   const src = url(game);
   if (!src) return <span className="art-missing">{game.title}</span>;
+  const base = src.replace(/(-1920)?\.\w+$/, "");
   return (
     <img
       src={src}
-      srcSet={`${src.replace(/(-1920\.webp|\.jpg)$/, small)} ${at}w, ${src} ${width}w`}
+      srcSet={[...copies.map((w) => `${base}-${w}.webp ${w}w`), `${src} ${width}w`].join(", ")}
       sizes={sizes}
       alt={alt}
       width={width}

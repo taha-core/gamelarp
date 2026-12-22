@@ -1,5 +1,6 @@
 // Makes the WebP copies of the game art and src/data/art.json (the page colour per game, taken
-// from its own banner). The original JPGs are only read. Needs ffmpeg on the PATH.
+// from its own banner). The original JPGs are only read; a game that
+// came as WebP already has its copies. Needs ffmpeg on the PATH.
 // Run it again after adding a game:  node scripts/make-art.mjs
 import { execFile } from "node:child_process";
 import { existsSync, readdirSync, writeFileSync } from "node:fs";
@@ -11,6 +12,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const images = path.join(root, "backend/src/main/resources/public/images");
 
 const COPIES = [
+  { from: "cover.jpg", to: "cover-120.webp", width: 120 },
   { from: "cover.jpg", to: "cover-360.webp", width: 360 },
   { from: "hero.jpg", to: "hero-960.webp", width: 960 },
   { from: "hero.jpg", to: "hero-1920.webp", width: 1920 },
@@ -43,7 +45,9 @@ function toHsl(r, g, b) {
  * the cooler the art, the bluer the page.
  */
 async function floor(dir) {
-  const px = await pixels(path.join(dir, "hero.jpg"), "crop=iw:ih/6:0:ih*5/6,scale=1:1:flags=area");
+  const jpg = path.join(dir, "hero.jpg");
+  const hero = existsSync(jpg) ? jpg : path.join(dir, "hero-1920.webp");
+  const px = await pixels(hero, "crop=iw:ih/6:0:ih*5/6,scale=1:1:flags=area");
   const [h, s] = toHsl(px[0], px[1], px[2]);
   const warmth = Math.abs(((h - 215 + 540) % 360) - 180) / 180;
   return `hsl(${Math.round(226 + warmth * 40)} ${Math.round(44 + Math.min(s, 0.5) * 28)}% 13%)`;

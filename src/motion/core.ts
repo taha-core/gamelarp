@@ -1,14 +1,13 @@
 import gsap from "gsap";
-import { Flip } from "gsap/Flip";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { useLayoutEffect, type DependencyList, type RefObject } from "react";
 import { motionOn } from "./prefs";
 
-gsap.registerPlugin(ScrollTrigger, SplitText, Flip);
-gsap.defaults({ ease: "expo.out", duration: 1 });
+gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.defaults({ ease: "expo.out", duration: 0.7 });
 
-export { Flip, ScrollTrigger, SplitText, gsap };
+export { ScrollTrigger, SplitText, gsap };
 
 /** Wide screens with a mouse: pinned and pointer-driven scenes only run here. */
 export const DESKTOP = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";

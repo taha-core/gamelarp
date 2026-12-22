@@ -7,71 +7,82 @@ import {
   CATALOG,
   GAMES,
   GENRES,
-  TOTAL_SCREENSHOTS,
+  gamesByPain,
   getFloor,
   getGenreFace,
   hardestGames,
   resolveGames,
+  timeSinkHours,
   withoutEmoji,
+  type Game,
 } from "@/data/catalog";
 import { carryArt } from "@/motion/carry-art";
-import { DESKTOP, ScrollTrigger, SplitText, gsap, setFloor, useMotion } from "@/motion/core";
+import { DESKTOP, ScrollTrigger, gsap, setFloor, useMotion } from "@/motion/core";
 
 const FRESH = resolveGames(CATALOG.freshDrops);
-const TRENDING = resolveGames(CATALOG.trending);
+const STARTERS = resolveGames(CATALOG.trending);
 const HARDEST = hardestGames(10);
+const LONGEST = Math.max(...HARDEST.map(timeSinkHours));
+const BY_PAIN = gamesByPain();
 
-/** The pitch, lit up word by word as it is read, with game art set into the sentences. */
-export function Pitch() {
-  const ref = useRef<HTMLElement>(null);
-  useMotion(ref, () => {
-    const text = ref.current!.querySelector(".pitch-text");
-    const split = SplitText.create(text, { type: "words" });
-    gsap.fromTo(
-      split.words,
-      { opacity: 0.16 },
-      {
-        opacity: 1,
-        stagger: 0.1,
-        duration: 0.4,
-        ease: "none",
-        scrollTrigger: { trigger: text, start: "top 78%", end: "bottom 45%", scrub: 0.4 },
-      },
-    );
-    gsap.from(".pitch-art", {
-      scaleX: 0,
-      stagger: 0.25,
-      scrollTrigger: { trigger: text, start: "top 70%", once: true },
-    });
-  });
-  const art = resolveGames(["ghost-of-tsushima", "cuphead", "cyberpunk"]);
-  const inline = (i: number) =>
-    art[i] && (
-      <span className="pitch-art" aria-hidden="true">
-        <GameArt game={art[i]} kind="hero" sizes="240px" />
-      </span>
-    );
+/** Every game as its cover, stacked by pain level: a chart of the catalog made of the catalog. */
+export function PainWall() {
+  const [held, setHeld] = useState<Game | null>(null);
+  const most = BY_PAIN.reduce((a, b) => (b.length > a.length ? b : a));
   return (
-    <section className="pitch wrap" ref={ref}>
-      <p className="pitch-text">
-        Legendary adventures, {inline(0)} hidden indie gems {inline(1)} and unforgettable worlds.
-        Browse real screenshots, check the pain level {inline(2)} before you commit, and drop your
-        own review.
+    <section className="pain-wall wrap" aria-labelledby="wall-title">
+      <header className="split-head">
+        <div>
+          <h2 id="wall-title" className="display" data-split="">
+            How much will it hurt
+          </h2>
+          <p className="lead">All {GAMES.length} games, stacked by pain level</p>
+        </div>
+        <Link
+          className="btn ghost"
+          to="/library"
+          search={{ genre: "all", pain: "all", sort: "pain" }}
+        >
+          See the hardest first
+          <ArrowRight aria-hidden="true" />
+        </Link>
+      </header>
+      <ol className="levels" data-rise="" onPointerLeave={() => setHeld(null)}>
+        {BY_PAIN.map((games, i) => (
+          <li key={i}>
+            {/* A shortcut for the pointer; the button above lists the same games for the keyboard. */}
+            <div className="level-covers" aria-hidden="true">
+              {games.map((game) => (
+                <Link
+                  key={game.slug}
+                  to="/games/$slug"
+                  params={{ slug: game.slug }}
+                  tabIndex={-1}
+                  onPointerEnter={() => setHeld(game)}
+                  onClick={(e) => carryArt(e.currentTarget, game.slug)}
+                >
+                  <span data-art={game.slug}>
+                    <GameArt game={game} kind="cover" sizes="28px" />
+                  </span>
+                </Link>
+              ))}
+            </div>
+            <PainBar pain={i + 1} />
+            <p>
+              <b>{games.length}</b> games
+            </p>
+          </li>
+        ))}
+      </ol>
+      <p className="hand-label" aria-hidden={held ? true : undefined}>
+        {held ? (
+          <>
+            <b>{held.title}</b> {held.timeSink}
+          </>
+        ) : (
+          `${most.length} sit at level ${most[0]!.pain}, and ${BY_PAIN[4]!.length} go all the way to 5`
+        )}
       </p>
-      <dl className="tally">
-        <div>
-          <dd data-count={GAMES.length}>{GAMES.length}</dd>
-          <dt>games</dt>
-        </div>
-        <div>
-          <dd data-count={GENRES.length}>{GENRES.length}</dd>
-          <dt>genres</dt>
-        </div>
-        <div>
-          <dd data-count={TOTAL_SCREENSHOTS}>{TOTAL_SCREENSHOTS}</dd>
-          <dt>screenshots</dt>
-        </div>
-      </dl>
     </section>
   );
 }
@@ -98,23 +109,6 @@ export function FreshDrops() {
           invalidateOnRefresh: true,
         },
       });
-      for (const drop of gsap.utils.toArray<HTMLElement>(".drop")) {
-        gsap.fromTo(
-          drop.querySelector("img"),
-          { xPercent: -7 },
-          {
-            xPercent: 7,
-            ease: "none",
-            scrollTrigger: {
-              trigger: drop,
-              containerAnimation: travel,
-              start: "left right",
-              end: "right left",
-              scrub: true,
-            },
-          },
-        );
-      }
       // Tabbing to a game that is off screen scrolls the page to where it comes into view.
       const onFocus = (e: FocusEvent) => {
         const drop = (e.target as Element).closest<HTMLElement>(".drop");
@@ -172,8 +166,8 @@ export function PainChart() {
   const [active, setActive] = useState(0);
   useMotion(ref, () => {
     gsap.utils.toArray<HTMLElement>(".rank").forEach((row, i) => {
-      gsap.from(row.querySelectorAll(".rank-n, .rank-title"), {
-        xPercent: (n: number) => (n ? 12 : -40),
+      gsap.from(row.firstElementChild, {
+        y: 16,
         autoAlpha: 0,
         scrollTrigger: { trigger: row, start: "top 92%", once: true },
       });
@@ -213,7 +207,9 @@ export function PainChart() {
         <h2 id="chart-title" className="display" data-split="">
           Top 10 that hurt
         </h2>
-        <p className="lead">Ranked by pain level, then by how many hours it lasts</p>
+        <p className="lead">
+          Ranked by pain level, then by hours. The longer the bar, the longer the fight
+        </p>
         <ol>
           {HARDEST.map((game, i) => (
             <li key={game.slug} className={i === active ? "rank on" : "rank"}>
@@ -229,7 +225,9 @@ export function PainChart() {
                 </span>
                 <span className="rank-title">{game.title}</span>
                 <span className="rank-end">
-                  <PainBar pain={game.pain} />
+                  <span style={{ width: `${(timeSinkHours(game) / LONGEST) * 100}%` }}>
+                    <PainBar pain={game.pain} />
+                  </span>
                   <span className="meta">{game.timeSink}</span>
                 </span>
               </Link>
@@ -241,39 +239,16 @@ export function PainChart() {
   );
 }
 
-/** Trending: five columns of covers that drift past each other. */
-export function Trending() {
-  const ref = useRef<HTMLElement>(null);
-  useMotion(ref, () => {
-    gsap.matchMedia().add("(min-width: 1024px)", () => {
-      gsap.utils.toArray<HTMLElement>(".drift-col").forEach((column, i) => {
-        gsap.fromTo(
-          column,
-          { y: i % 2 ? 120 : 0 },
-          {
-            y: i % 2 ? -40 : 80,
-            ease: "none",
-            scrollTrigger: {
-              trigger: ".drift",
-              start: "top bottom",
-              end: "bottom top",
-              scrub: 0.6,
-            },
-          },
-        );
-      });
-    });
-  });
-  const columns = [0, 1, 2, 3, 4].map((c) => TRENDING.filter((_, i) => i % 5 === c));
+/** Ten games to begin with. Two wide cards fill the grid to whole rows at 6, 4 and 2 columns. */
+export function StartHere() {
   return (
-    <section className="trending wrap" ref={ref} aria-labelledby="trending-title">
+    <section className="wrap" aria-labelledby="start-title">
       <header className="split-head">
-        <h2 id="trending-title" className="display" data-split="">
-          Trending now
+        <h2 id="start-title" className="display" data-split="">
+          Start here
         </h2>
         <Link
           className="btn ghost"
-          data-magnetic=""
           to="/library"
           search={{ genre: "all", pain: "all", sort: "featured" }}
         >
@@ -281,15 +256,16 @@ export function Trending() {
           <ArrowRight aria-hidden="true" />
         </Link>
       </header>
-      <div className="drift">
-        {columns.map((games, c) => (
-          <div className="drift-col" key={c}>
-            {games.map((game) => (
-              <GameCard key={game.slug} game={game} />
-            ))}
-          </div>
-        ))}
-      </div>
+      <ul className="grid six" data-cards="">
+        {STARTERS.map((game, i) => {
+          const wide = i === 0 || i === 7;
+          return (
+            <li key={game.slug} className={wide ? "wide" : undefined}>
+              <GameCard game={game} wide={wide} />
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }
@@ -401,43 +377,16 @@ export function QuickPicks() {
   );
 }
 
-/** Twenty titles in a strip that only moves while the page does. */
-export function TitleStrip() {
-  const ref = useRef<HTMLDivElement>(null);
-  useMotion(ref, () => {
-    gsap.fromTo(
-      ".strip-line",
-      { xPercent: 0 },
-      {
-        xPercent: -46,
-        ease: "none",
-        scrollTrigger: { trigger: ref.current, start: "top bottom", end: "bottom top", scrub: 0.5 },
-      },
-    );
-  });
-  return (
-    <div className="strip" ref={ref} aria-hidden="true">
-      <div className="strip-line">
-        {CATALOG.ticker.map((title) => (
-          <span key={title}>{title}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 export function Spill() {
   return (
-    <section className="spill" data-clip="">
-      <div className="wrap">
-        <h2 className="display">
-          Played something?
-          <br />
-          Spill
+    <section className="spill wrap">
+      <div>
+        <h2 className="display" data-split="">
+          Played something? Spill
         </h2>
         <div>
-          <p>Rate it, pick a vibe and tell everyone if it is peak or mid</p>
-          <Link className="btn dark" data-magnetic="" to="/review" search={{ game: undefined }}>
+          <p className="lead">Rate it, pick a vibe and tell everyone if it is peak or mid</p>
+          <Link className="btn" to="/review" search={{ game: undefined }}>
             Write a review
             <ArrowRight aria-hidden="true" />
           </Link>

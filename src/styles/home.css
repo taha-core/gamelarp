@@ -42,13 +42,14 @@
   height: 180px;
   background: linear-gradient(oklch(0.1 0.035 285 / 62%), transparent);
 }
-.stage-drift {
+/* Some banners are white, so the art is shaded where the title stands on it. */
+:is(.stage-art, .banner-art, .spot-art)::before {
+  content: "";
   position: absolute;
   inset: 0;
-}
-.stage-look {
-  position: absolute;
-  inset: -3%;
+  z-index: 1;
+  background: linear-gradient(#fff 34%, oklch(0.56 0.03 285) 62%);
+  mix-blend-mode: multiply;
 }
 .stage-img {
   position: absolute;
@@ -72,7 +73,7 @@
   padding-block: 96px 40px;
 }
 .stage-pitch {
-  font-size: 21px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.3;
 }
@@ -117,7 +118,7 @@
 .slide-row .meta {
   grid-row: 2;
   color: var(--dim);
-  font-size: 15px;
+  font-size: 14px;
 }
 .slide-row .boss {
   grid-area: 1 / 2 / span 2;
@@ -131,9 +132,9 @@
   position: absolute;
   right: var(--gutter);
   bottom: 40px;
-  display: grid;
-  justify-items: end;
-  gap: 12px;
+  display: flex;
+  align-items: end;
+  gap: 8px;
 }
 .thumbs {
   display: flex;
@@ -179,10 +180,6 @@
 [data-motion="off"] .thumb[aria-current] i {
   transform: none;
 }
-.stage-ctl {
-  display: flex;
-  gap: 8px;
-}
 @media (hover: hover) {
   .thumb:hover::before {
     opacity: 0;
@@ -194,8 +191,8 @@
   z-index: 60;
   display: grid;
   place-items: center;
-  background: var(--hit);
-  color: var(--on-hit);
+  background: var(--page);
+  color: var(--bone);
 }
 .intro span {
   --stretch: 50;
@@ -204,34 +201,61 @@
   letter-spacing: -0.03em;
 }
 
-/* 2. The pitch */
-.pitch {
-  padding-block: clamp(96px, 15vw, 208px) clamp(80px, 11vw, 160px);
+/* 2. The pain wall: every cover stacked over the pain bar it belongs to */
+.home > * + * {
+  margin-top: var(--section);
 }
-.pitch-text {
-  max-width: 21em;
-  font-size: clamp(30px, 4.9vw, 82px);
-  font-weight: 500;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+.pain-wall .lead {
+  margin-top: 12px;
 }
-.pitch-art {
-  display: inline-block;
-  width: 2.3em;
-  height: 0.78em;
-  border-radius: 0.14em;
+.levels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: clamp(8px, 2.4vw, 32px);
+}
+.level-covers {
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 3px;
+  /* Upside down and each cover turned back, so a level fills from the bar up. */
+  transform: scaleY(-1);
+}
+.level-covers a {
+  transform: scaleY(-1);
+  transition:
+    opacity 0.16s var(--out),
+    transform 0.16s var(--out);
+}
+.level-covers span {
+  display: block;
+  aspect-ratio: 2 / 3;
+  border-radius: 2px;
+  background: var(--raise);
   overflow: hidden;
-  vertical-align: -0.08em;
-  transform-origin: left;
 }
-.pitch-art img {
+.level-covers img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.pitch .tally {
-  justify-content: flex-end;
-  margin-top: clamp(56px, 8vw, 112px);
+.levels .pain {
+  height: 10px;
+  gap: 4px;
+  margin-top: 12px;
+}
+.levels p {
+  margin-top: 12px;
+  color: var(--mute);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.levels b {
+  color: var(--bone);
+  font: 800 clamp(20px, 2.2vw, 32px) / 1 var(--font-display);
+}
+.pain-wall .hand-label {
+  margin-top: 24px;
 }
 
 /* 3. Fresh drops */
@@ -259,11 +283,12 @@
 .drops-head {
   flex: none;
   align-self: center;
+  scroll-snap-align: start;
   padding-right: clamp(16px, 5vw, 96px);
 }
 .drops-head h2 {
-  font-size: clamp(56px, 11vw, 190px);
-  line-height: 0.84;
+  font-size: clamp(48px, 7vw, 112px);
+  line-height: 0.9;
 }
 .drops-head p {
   max-width: 26ch;
@@ -296,26 +321,22 @@
   aspect-ratio: 4 / 5;
 }
 .drop-art img {
-  width: 116%;
-  max-width: none;
+  width: 100%;
   height: 100%;
-  margin-left: -8%;
   object-fit: cover;
 }
 .drop-year {
-  position: relative;
   display: block;
-  margin-top: -0.3em;
-  margin-left: -0.04em;
-  font: 800 clamp(64px, 8vw, 136px) / 0.8 var(--font-display);
+  margin-top: 20px;
+  font: 800 clamp(36px, 4vw, 64px) / 1 var(--font-display);
   font-stretch: 74%;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   transition: font-stretch 0.6s var(--out);
 }
 .drop strong {
   display: block;
-  margin-top: 20px;
-  font-size: 21px;
+  margin-top: 8px;
+  font-size: 20px;
   font-weight: 600;
   line-height: 1.25;
 }
@@ -333,7 +354,6 @@
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   gap: clamp(32px, 6vw, 112px);
-  padding-block: clamp(96px, 13vw, 200px);
 }
 .chart-side {
   position: sticky;
@@ -363,16 +383,16 @@
   object-fit: cover;
 }
 .chart-main .lead {
-  margin-block: 16px 48px;
+  margin-block: 12px 32px;
 }
 .rank a {
   display: grid;
-  grid-template-columns: 1.35em minmax(0, 1fr) 160px;
+  grid-template-columns: 1.35em minmax(0, 1fr) clamp(200px, 22vw, 360px);
   align-items: center;
   gap: 20px;
   padding-block: 16px;
   border-top: 1px solid var(--line);
-  font-size: clamp(28px, 4vw, 64px);
+  font-size: clamp(28px, 3.2vw, 52px);
 }
 .rank-n {
   color: var(--mute);
@@ -393,12 +413,23 @@
     color 0.4s var(--out),
     font-stretch 0.6s var(--out);
 }
+/* A boss's health bar: the violet is how hard it hits, the length is how many hours it lasts. */
 .rank-end {
   display: grid;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 16px;
 }
 .rank-end .meta {
   justify-content: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.rank .pain {
+  min-width: 32px;
+  height: 10px;
+}
+.rank:not(.on) .pain {
+  --bar: var(--mute);
 }
 .rank.on .rank-n {
   color: var(--hit);
@@ -414,56 +445,15 @@
   animation: hit 0.26s cubic-bezier(0.3, 0, 0.2, 1) calc(0.14s + var(--n) * 0.09s) both;
 }
 
-/* The strip of titles */
-.strip {
-  padding-block: clamp(16px, 3vw, 40px);
-  overflow: clip;
-}
-.strip-line {
-  display: flex;
-  gap: 0.5em;
-  width: max-content;
-  font: 800 clamp(64px, 11vw, 190px) / 1 var(--font-display);
-  font-stretch: 80%;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
-}
-/* Outlines: the fill is the page colour and covers the inner half of the stroke, which would
-   otherwise show where the letter shapes overlap. */
-.strip-line span {
-  color: var(--page);
-  -webkit-text-stroke: 3px var(--mute);
-  paint-order: stroke fill;
-  transition: color 0.9s var(--out);
-}
-.strip-line span:nth-child(4n + 1) {
-  color: var(--bone);
-  -webkit-text-stroke: 0;
-}
-
-/* 5. Trending */
-.trending {
-  padding-block: clamp(80px, 10vw, 160px) clamp(112px, 14vw, 220px);
-}
+/* 5. Section heads */
 .split-head {
   display: flex;
   flex-wrap: wrap;
   align-items: end;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: clamp(32px, 5vw, 72px);
+  margin-bottom: clamp(32px, 4vw, 56px);
 }
-.drift {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 24px;
-}
-.drift-col {
-  display: grid;
-  align-content: start;
-  gap: 40px;
-}
-
 /* 6. Genres */
 .lanes .display {
   margin-bottom: clamp(32px, 4vw, 56px);
@@ -525,7 +515,7 @@
   top: 16px;
   left: 12px;
   z-index: 1;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
@@ -535,14 +525,13 @@
 
 /* 7. Quick picks */
 .picks {
-  padding-block: clamp(96px, 13vw, 200px) clamp(64px, 8vw, 128px);
   overflow-x: clip;
 }
 .moods {
   display: flex;
   flex-wrap: wrap;
   gap: 0 0.4em;
-  font-size: clamp(34px, 5.4vw, 92px);
+  font-size: clamp(34px, 4.6vw, 76px);
 }
 .mood {
   color: var(--mute);
@@ -560,7 +549,7 @@
 .hand {
   display: flex;
   justify-content: center;
-  margin-top: clamp(48px, 7vw, 104px);
+  margin-top: clamp(40px, 5vw, 72px);
   padding-bottom: 40px;
 }
 .held {
@@ -594,7 +583,7 @@
 .hand-label {
   min-height: 28px;
   color: var(--dim);
-  font-size: 19px;
+  font-size: 18px;
   text-align: center;
 }
 .hand-label b {
@@ -603,27 +592,17 @@
 }
 
 /* 8. Reviews */
-.spill {
-  background: var(--hit);
-  color: var(--on-hit);
-}
-.spill .wrap {
+.spill > div {
   display: grid;
   grid-template-columns: 1fr auto;
   align-items: end;
-  gap: 40px;
-  padding-block: clamp(64px, 9vw, 144px);
+  gap: 24px 64px;
+  padding-top: clamp(40px, 5vw, 72px);
+  border-top: 1px solid var(--line);
 }
-.spill h2 {
-  font-size: clamp(44px, 9.4vw, 160px);
-  line-height: 0.88;
-}
-.spill p {
-  max-width: 26ch;
+.spill .lead {
+  max-width: 30ch;
   margin-bottom: 20px;
-  font-size: 21px;
-  font-weight: 500;
-  line-height: 1.3;
 }
 
 @media (hover: hover) {
@@ -643,6 +622,14 @@
   .mood:hover {
     color: var(--bone);
   }
+  /* The covers are stamp-sized, so the one under the pointer comes up close. */
+  .level-covers a:hover {
+    z-index: 1;
+    transform: scale(2.6, -2.6);
+  }
+  .level-covers:has(a:hover) a:not(:hover) {
+    opacity: 0.45;
+  }
   .held:hover {
     z-index: 1;
     translate: 0 -28px;
@@ -661,9 +648,6 @@
   .stage-nav {
     position: static;
     grid-row: 3;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    justify-items: start;
     margin-top: 40px;
   }
 }
@@ -675,7 +659,7 @@
     display: none;
   }
   .rank a {
-    grid-template-columns: 1.1em 48px minmax(0, 1fr) 88px;
+    grid-template-columns: 1.1em 48px minmax(0, 1fr) clamp(88px, 26vw, 240px);
     gap: 16px;
     padding-block: 12px;
   }
@@ -689,12 +673,6 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-  }
-  .drift {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .drift-col {
-    display: contents;
   }
   .slats {
     flex-direction: column;
@@ -751,10 +729,10 @@
     padding-block: 80px 24px;
   }
   .stage-pitch {
-    font-size: 19px;
+    font-size: 18px;
   }
   .stage-pitch span {
-    font-size: 15px;
+    font-size: 14px;
   }
   .slide-row {
     display: flex;
@@ -775,20 +753,22 @@
     margin-top: 24px;
   }
   .thumbs {
+    flex: 1;
     gap: 4px;
   }
   .thumb {
-    width: 40px;
-    height: 58px;
+    flex: 1;
+    width: auto;
+    height: auto;
+    aspect-ratio: 2 / 3;
   }
-  .stage-ctl .icon-btn:not(:last-child) {
-    display: none;
-  }
-  .pitch .tally {
-    justify-content: flex-start;
+  .level-covers {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 2px;
+    pointer-events: none; /* far too small to tap */
   }
   .rank a {
-    grid-template-columns: 1.1em 48px minmax(0, 1fr) 52px;
+    grid-template-columns: 1.1em 48px minmax(0, 1fr) 88px;
     gap: 12px;
     font-size: 26px;
   }
@@ -797,10 +777,14 @@
     font-size: 20px;
     font-stretch: 84%;
   }
-  .drift {
-    gap: 28px 12px;
+  .rank-end {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
   }
-  .spill .wrap {
+  .rank-end .meta {
+    justify-content: flex-start;
+  }
+  .spill > div {
     grid-template-columns: 1fr;
   }
 }

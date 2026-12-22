@@ -5,8 +5,7 @@ import { Page } from "@/components/Page";
 import { GAMES, GENRES, getGamesByGenre, getGenreFace } from "@/data/catalog";
 
 const TITLE = "Categories — GameLarp";
-const DESCRIPTION =
-  "Pick from 8 curated gaming genres across 60 legendary and hidden-gem titles on GameLarp.";
+const DESCRIPTION = `${GAMES.length} games in 8 genres, each with a pain level, real screenshots and player reviews.`;
 
 export const Route = createFileRoute("/categories")({
   head: () => ({
@@ -35,8 +34,9 @@ function CategoriesPage() {
       <ul className="genre-rows" data-rise="">
         {GENRES.map((genre) => {
           const face = getGenreFace(genre.slug);
+          // Only games that are this genre first, so no two rows show the same covers.
           const covers = getGamesByGenre(genre.slug)
-            .filter((g) => g !== face)
+            .filter((g) => g !== face && g.genres[0] === genre.slug)
             .slice(0, 3);
           return (
             <li key={genre.slug}>

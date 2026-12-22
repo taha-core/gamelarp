@@ -68,7 +68,7 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
       <div className="search-body">
         <div>
           <p className="meta" role="status">
-            {typed ? `${found.length} ${found.length === 1 ? "game" : "games"}` : "Trending now"}
+            {typed ? `${found.length} ${found.length === 1 ? "game" : "games"}` : "Start here"}
           </p>
           {results.length > 0 ? (
             <ul id={`${id}-list`} role="listbox" aria-label="Games" className="search-list">

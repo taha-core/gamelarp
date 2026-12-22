@@ -13,7 +13,7 @@ import { getFloor, getGameBySlug, getGenreLabel, resolveGames, type Game } from 
 import { compareRequirements } from "@/lib/requirements";
 import { gameReviewsQueryOptions } from "@/lib/reviews";
 import { receiveArt } from "@/motion/carry-art";
-import { DESKTOP, SplitText, gsap, useMotion } from "@/motion/core";
+import { SplitText, gsap, useMotion } from "@/motion/core";
 import { motionOn } from "@/motion/prefs";
 
 export const Route = createFileRoute("/games/$slug")({
@@ -82,7 +82,6 @@ function GameDetailPage() {
                 alt={`${game.title} cover art`}
               />
             </div>
-            <span className="gcard-light" aria-hidden="true" />
           </div>
           <div>
             <h2 className="sr-only">About the game</h2>
@@ -100,7 +99,7 @@ function GameDetailPage() {
           </div>
         </section>
         {game.screenshots.length > 0 && <Film game={game} />}
-        {game.reqMin && game.reqRec && <Requirements min={game.reqMin} rec={game.reqRec} />}
+        {game.reqMin && <Requirements min={game.reqMin} rec={game.reqRec ?? []} />}
         <section className="wrap game-reviews" id="review">
           <div>
             <h2 className="display" data-split="">
@@ -165,24 +164,19 @@ function Banner({ game }: { game: Game }) {
     });
     const start = received.current ? 0.35 : 0.2;
     // When the art has just grown out of a card it is already in place and must not jump.
-    if (!received.current) gsap.from(".banner-art img", { scale: 1.2, duration: 1.6 });
+    if (!received.current) gsap.from(".banner-art img", { scale: 1.06, duration: 1.2 });
     gsap
       .timeline({ delay: start })
       .fromTo(fit, { "--grow": 0.45 }, { "--grow": 1, duration: 1.1 }, 0)
       .from(chars, { yPercent: 150, stagger: 0.018, duration: 0.9 }, 0)
       .from(".banner-row > *", { y: 28, autoAlpha: 0, stagger: 0.07 }, 0.3)
       .from(".banner-boss", { autoAlpha: 0, y: 16 }, 0.5);
-    const scrub = { trigger: ref.current, start: "top top", end: "bottom top", scrub: true };
-    gsap.to(".banner-drift", { yPercent: 18, ease: "none", scrollTrigger: scrub });
-    gsap.to(".banner-title", { yPercent: -30, ease: "none", scrollTrigger: scrub });
   });
 
   return (
     <header className="banner" ref={ref}>
       <div className="banner-art" data-banner="">
-        <div className="banner-drift">
-          <GameArt game={game} kind="hero" sizes="140vh" eager />
-        </div>
+        <GameArt game={game} kind="hero" sizes="140vh" eager />
       </div>
       <div className="wrap banner-copy">
         <h1 className="banner-title">
@@ -230,20 +224,8 @@ function Banner({ game }: { game: Game }) {
 
 /** Screenshots as a strip of film: swipe, scroll or use the arrows; a click opens one full size. */
 function Film({ game }: { game: Game }) {
-  const ref = useRef<HTMLElement>(null);
   const strip = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState<{ index: number; from: DOMRect } | null>(null);
-
-  useMotion(ref, () => {
-    gsap.matchMedia().add(DESKTOP, () => {
-      gsap.from(".film-strip > li", {
-        x: 260,
-        stagger: 0.08,
-        ease: "none",
-        scrollTrigger: { trigger: ref.current, start: "top bottom", end: "top 25%", scrub: 0.6 },
-      });
-    });
-  });
 
   function slide(step: number) {
     const el = strip.current;
@@ -254,7 +236,7 @@ function Film({ game }: { game: Game }) {
   }
 
   return (
-    <section className="film" ref={ref} aria-labelledby="film-title">
+    <section className="film" aria-labelledby="film-title">
       <header className="wrap split-head">
         <h2 id="film-title" className="display" data-split="">
           Screenshots
@@ -330,7 +312,7 @@ function Requirements({ min, rec }: { min: string[]; rec: string[] }) {
             <tr>
               <th scope="col">PC</th>
               <th scope="col">Minimum</th>
-              <th scope="col">Recommended</th>
+              {rec.length > 0 && <th scope="col">Recommended</th>}
             </tr>
           </thead>
           <tbody>
@@ -338,7 +320,7 @@ function Requirements({ min, rec }: { min: string[]; rec: string[] }) {
               <tr key={row.label}>
                 <th scope="row">{row.label}</th>
                 <td>{row.min || "–"}</td>
-                <td>{row.rec || "–"}</td>
+                {rec.length > 0 && <td>{row.rec || "–"}</td>}
               </tr>
             ))}
           </tbody>

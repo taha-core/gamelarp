@@ -297,9 +297,7 @@ function SiteFooter() {
   return (
     <footer className="foot">
       <div className="wrap foot-top">
-        <p className="foot-line">
-          {GAMES.length} games. Zero skill issues (okay, some). Your next larp is one click away.
-        </p>
+        <p className="foot-line">{GAMES.length} games. Zero skill issues (okay, some)</p>
         <nav aria-label="Pages">
           <h2>Explore</h2>
           <ul>

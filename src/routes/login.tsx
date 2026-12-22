@@ -18,7 +18,6 @@ import {
   type User,
 } from "@/lib/auth";
 import { notify } from "@/lib/notify";
-import { gsap, useMotion } from "@/motion/core";
 
 const TITLE = "Log in — GameLarp";
 const DESCRIPTION = "Log in or create a free GameLarp account to keep your own game library.";
@@ -105,22 +104,11 @@ function LoginPage() {
   );
 }
 
-/** Columns of covers sliding past each other beside the form. */
+/** Staggered columns of covers beside the form. */
 function CoverWall() {
-  const ref = useRef<HTMLDivElement>(null);
-  useMotion(ref, () => {
-    gsap.utils.toArray<HTMLElement>(".wall-col").forEach((column, i) => {
-      gsap.fromTo(
-        column,
-        { yPercent: i % 2 ? -50 : 0 },
-        { yPercent: i % 2 ? 0 : -50, duration: 90 + i * 14, ease: "none", repeat: -1 },
-      );
-    });
-    gsap.from(".wall-col", { autoAlpha: 0, stagger: 0.12, duration: 1.2 });
-  });
   const columns = [0, 1, 2, 3].map((c) => GAMES.filter((_, i) => i % 9 === c * 2).slice(0, 6));
   return (
-    <div className="wall" ref={ref} aria-hidden="true">
+    <div className="wall" aria-hidden="true">
       {columns.map((games, c) => (
         <div className="wall-col" key={c}>
           {[...games, ...games].map((game, i) => (

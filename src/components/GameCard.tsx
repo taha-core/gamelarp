@@ -7,8 +7,8 @@ import { STATUS_INFO, type LibraryStatus } from "@/lib/library";
 import { carryArt } from "@/motion/carry-art";
 
 /**
- * A game on a shelf: its cover, which leans toward the pointer and slides up the essentials on
- * hover or focus, with the library menu in the corner. `wide` shows a screenshot instead.
+ * A game on a shelf: its cover, which leans a little toward the pointer and slides up the
+ * essentials on hover or focus, with the library menu in the corner. `wide` shows a screenshot instead.
  */
 export const GameCard = memo(function GameCard({
   game,
@@ -26,14 +26,9 @@ export const GameCard = memo(function GameCard({
           kind={wide ? "shot" : "cover"}
           sizes={wide ? "(max-width: 640px) 92vw, 480px" : "(max-width: 640px) 46vw, 240px"}
         />
-        <span className="gcard-light" aria-hidden="true" />
         <div className="gcard-over">
           <p>{game.tagline}</p>
-          <ul>
-            {game.genres.map((genre) => (
-              <li key={genre}>{getGenreLabel(genre)}</li>
-            ))}
-          </ul>
+          <p className="meta">{game.genres.map(getGenreLabel).join(", ")}</p>
         </div>
         {stamp && (
           <span className="stamp" aria-hidden="true" onAnimationEnd={() => setStamp(null)}>

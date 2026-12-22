@@ -199,7 +199,7 @@ function MyLibraryPage() {
         ) : (
           <ul className="shelf" ref={list}>
             {items.map((item) => (
-              <li key={item.entry.gameSlug} data-flip-id={item.entry.gameSlug}>
+              <li key={item.entry.gameSlug}>
                 <ShelfRow
                   item={item}
                   onHours={(hours) => setHours(item, hours)}

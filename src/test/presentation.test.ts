@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GAMES, getFloor, hardestGames, searchGames } from "@/data/catalog";
+import { GAMES, gamesByPain, getFloor, hardestGames, searchGames } from "@/data/catalog";
 import { fitTitle } from "@/lib/fit-title";
 import { compareRequirements } from "@/lib/requirements";
 
@@ -19,7 +19,7 @@ describe("how games are shown", () => {
   it("has the WebP copies and colours of every game (scripts/make-art.mjs)", () => {
     const images = path.resolve(__dirname, "../../backend/src/main/resources/public/images");
     for (const { slug } of GAMES) {
-      for (const file of ["cover-360", "hero-960", "hero-1920", "screenshot-01-800"]) {
+      for (const file of ["cover-120", "cover-360", "hero-960", "hero-1920", "screenshot-01-800"]) {
         expect(existsSync(path.join(images, slug, `${file}.webp`)), `${slug}/${file}`).toBe(true);
       }
       expect(getFloor(slug), slug).toMatch(/^hsl\(/);
@@ -33,6 +33,13 @@ describe("how games are shown", () => {
     const pain = hardestGames(10).map((g) => g.pain);
     expect(pain).toHaveLength(10);
     expect(pain).toEqual([...pain].sort((a, b) => b - a));
+  });
+
+  it("puts every game on the pain wall once, under its own level", () => {
+    const levels = gamesByPain();
+    expect(levels).toHaveLength(5);
+    expect(levels.flat()).toHaveLength(GAMES.length);
+    levels.forEach((games, i) => expect(games.every((g) => g.pain === i + 1)).toBe(true));
   });
 
   it("lines up minimum and recommended specs by name", () => {

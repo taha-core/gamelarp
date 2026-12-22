@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FitTitle, GameArt, PainBar } from "@/components/GameArt";
 import { LibraryControl } from "@/components/LibraryControl";
 import { GAMES, getFloor, getGenreLabel, resolveGames } from "@/data/catalog";
 import { carryArt } from "@/motion/carry-art";
 import { ScrollTrigger, SplitText, gsap, setFloor, useMotion } from "@/motion/core";
-import { finePointer, motionOn } from "@/motion/prefs";
+import { motionOn } from "@/motion/prefs";
 
 const FEATURED = resolveGames([
   "elden-ring",
@@ -150,14 +150,10 @@ export function FeaturedStage() {
         .to(curtain, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.8, ease: "expo.inOut" }, 0.75);
     }
     const start = curtain ? 1 : 0.05;
-    gsap.from(q(".stage-art"), { scale: 1.2, duration: 1.8, delay: start - 0.05 });
+    gsap.from(q(".stage-art"), { scale: 1.06, duration: 1.2, delay: start - 0.05 });
     gsap.from(q(".stage-pitch, .stage-nav"), { autoAlpha: 0, y: 20, delay: start + 0.5 });
     enter(at.current, start);
 
-    // Depth: the art sinks and the title climbs as the stage scrolls away.
-    const scrub = { trigger: el, start: "top top", end: "bottom top", scrub: true };
-    gsap.to(q(".stage-drift"), { yPercent: 16, ease: "none", scrollTrigger: scrub });
-    gsap.to(q(".stage-slides"), { yPercent: -18, ease: "none", scrollTrigger: scrub });
     ScrollTrigger.create({
       trigger: el,
       start: "top top",
@@ -165,20 +161,6 @@ export function FeaturedStage() {
       onLeave: () => setFloor(null),
       onEnterBack: () => setFloor(getFloor(FEATURED[at.current]!.slug)),
     });
-
-    if (!finePointer) return;
-    const artX = gsap.quickTo(q(".stage-look"), "xPercent", { duration: 1.2, ease: "power3.out" });
-    const artY = gsap.quickTo(q(".stage-look"), "yPercent", { duration: 1.2, ease: "power3.out" });
-    const titleX = gsap.quickTo(q(".stage-slides"), "x", { duration: 1, ease: "power3.out" });
-    const onMove = (e: PointerEvent) => {
-      const x = e.clientX / window.innerWidth - 0.5;
-      const y = e.clientY / window.innerHeight - 0.5;
-      artX(x * -2.4);
-      artY(y * -2.4);
-      titleX(x * 18);
-    };
-    el.addEventListener("pointermove", onMove, { passive: true });
-    return () => el.removeEventListener("pointermove", onMove);
   });
 
   // The bar in the current thumbnail is the clock: when it is full, the next game comes on.
@@ -245,19 +227,15 @@ export function FeaturedStage() {
         </div>
       )}
       <div className="stage-art" aria-hidden="true">
-        <div className="stage-drift">
-          <div className="stage-look">
-            {FEATURED.map((game, i) => (
-              <div
-                key={game.slug}
-                className={i === index ? "stage-img on" : "stage-img"}
-                data-art={i === index ? game.slug : undefined}
-              >
-                {(allArt || i === 0) && <GameArt game={game} kind="hero" sizes="165vh" eager />}
-              </div>
-            ))}
+        {FEATURED.map((game, i) => (
+          <div
+            key={game.slug}
+            className={i === index ? "stage-img on" : "stage-img"}
+            data-art={i === index ? game.slug : undefined}
+          >
+            {(allArt || i === 0) && <GameArt game={game} kind="hero" sizes="165vh" eager />}
           </div>
-        </div>
+        ))}
       </div>
 
       <div className="wrap stage-body">
@@ -291,7 +269,6 @@ export function FeaturedStage() {
                 <div className="btns">
                   <Link
                     className="btn"
-                    data-magnetic=""
                     to="/games/$slug"
                     params={{ slug: game.slug }}
                     onClick={(e) =>
@@ -324,34 +301,16 @@ export function FeaturedStage() {
               </button>
             ))}
           </div>
-          <div className="stage-ctl">
+          {motionOn && (
             <button
               type="button"
               className="icon-btn"
-              aria-label="Previous game"
-              onClick={() => go(index - 1, false)}
+              aria-label={playing ? "Stop changing games" : "Keep changing games"}
+              onClick={() => setPlaying((p) => !p)}
             >
-              <ArrowLeft aria-hidden="true" />
+              {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
             </button>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label="Next game"
-              onClick={() => go(index + 1)}
-            >
-              <ArrowRight aria-hidden="true" />
-            </button>
-            {motionOn && (
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label={playing ? "Stop changing games" : "Keep changing games"}
-                onClick={() => setPlaying((p) => !p)}
-              >
-                {playing ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}
-              </button>
-            )}
-          </div>
+          )}
         </div>
       </div>
     </section>

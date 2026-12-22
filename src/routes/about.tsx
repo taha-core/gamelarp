@@ -4,8 +4,7 @@ import { Page } from "@/components/Page";
 import { GAMES, GENRES, TOTAL_SCREENSHOTS, resolveGames } from "@/data/catalog";
 
 const TITLE = "About — GameLarp";
-const DESCRIPTION =
-  "Find your next larp: 60 legendary worlds, tough bosses and indie gems worth losing sleep over. Built with React, Spring Boot and MySQL.";
+const DESCRIPTION = `${GAMES.length} games, each with a pain level, real screenshots and player reviews. Built with React, Spring Boot and MySQL.`;
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -28,7 +27,7 @@ const FEATURES = [
   },
   {
     title: "Real art",
-    text: "Every game ships with official cover art, a spotlight hero banner and a screenshot gallery you can zoom full screen.",
+    text: "Every game has its official cover, a full-width banner and a screenshot gallery that opens full screen.",
   },
   {
     title: "Live reviews",
@@ -49,7 +48,7 @@ const STACK = [
   {
     title: "Animations",
     text: "Titles that stretch to fit, card art that grows into the game page, and page colours sampled from each game's own artwork. Switched off for anyone whose system asks for less motion, with a switch in the footer.",
-    tools: ["GSAP 3", "ScrollTrigger", "SplitText", "Flip", "View Transitions"],
+    tools: ["GSAP 3", "ScrollTrigger", "SplitText", "View Transitions"],
   },
   {
     title: "Back end",
@@ -63,7 +62,7 @@ const STACK = [
   },
 ];
 
-const COLLAGE = resolveGames(["red-dead-redemption-2", "hollow-knight", "ghost-of-tsushima"]);
+const COLLAGE = resolveGames(["elden-ring", "hollow-knight", "stray"]);
 
 function AboutPage() {
   return (
@@ -73,11 +72,11 @@ function AboutPage() {
           Worth losing sleep over
         </h1>
         <p className="lead">
-          Legendary worlds, tough bosses and indie gems, in one place to find your next larp
+          {GAMES.length} games, each with a pain level, real screenshots and player reviews
         </p>
         <div className="about-art" aria-hidden="true">
           {COLLAGE.map((game, i) => (
-            <div key={game.slug} data-drift={[-6, 10, -14][i]}>
+            <div key={game.slug}>
               <div data-clip="">
                 <GameArt game={game} kind={i === 1 ? "cover" : "shot"} sizes="50vw" eager />
               </div>

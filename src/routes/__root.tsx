@@ -9,6 +9,7 @@ import {
 import { Suspense, lazy } from "react";
 import { LostPage } from "@/components/LostPage";
 import { SiteLayout } from "@/components/SiteLayout";
+import { GAMES } from "@/data/catalog";
 
 // Toasts only appear after a form is sent, so the toast library loads after the page instead
 // of with it (see src/lib/notify.ts).
@@ -33,6 +34,8 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   );
 }
 
+const DESCRIPTION = `${GAMES.length} games rated by how much they hurt. Check the pain level, the hours and real screenshots, then post your own review.`;
+
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   // The fixed tags (charset, viewport, fonts, favicon) are in index.html. These are the defaults
   // each page can override; <HeadContent /> keeps them up to date as you move between pages.
@@ -41,14 +44,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "GameLarp — Find Your Next Larp" },
       {
         name: "description",
-        content:
-          "Browse 60 legendary and hidden-gem games, check the pain level and drop your own review.",
+        content: DESCRIPTION,
       },
       { property: "og:title", content: "GameLarp — Find Your Next Larp" },
       {
         property: "og:description",
-        content:
-          "Browse 60 legendary and hidden-gem games, check the pain level and drop your own review.",
+        content: DESCRIPTION,
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

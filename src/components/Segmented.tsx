@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
-/** One choice out of a few, with a marker that slides to the chosen one. */
+/**
+ * One choice out of a few, with a marker that slides to the chosen one. The first option is the
+ * default: the marker stays quiet on it and only turns solid once something has been picked.
+ */
 export function Segmented<T extends string>({
   label,
   options,
@@ -30,7 +33,12 @@ export function Segmented<T extends string>({
   }, [value, options.length]);
 
   return (
-    <div className="seg" role="group" aria-label={label} ref={ref}>
+    <div
+      className={value === options[0]?.value ? "seg rest" : "seg"}
+      role="group"
+      aria-label={label}
+      ref={ref}
+    >
       {options.map((option) => (
         <button
           key={option.value}

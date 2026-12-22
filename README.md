@@ -1,6 +1,6 @@
 # GameLarp
 
-A game discovery site: 60 games across 8 genres, with pain levels, screenshots, player reviews and a
+A game discovery site: 300 games across 8 genres, with pain levels, screenshots, player reviews and a
 contact form. Players can create an account and keep their own library of the games they're playing,
 have finished, plan to play, put on hold or dropped.
 
@@ -31,24 +31,25 @@ have finished, plan to play, put on hold or dropped.
 The site is purple and blue. Each page shifts with the game on screen: `src/data/art.json` holds one
 page colour per game, bluer for cool art and more purple for warm art. The pain bar runs from blue
 (chill) to violet (hardcore). Titles are set in Anybody, a typeface that can be any width, and stretched
-to fill their space (`src/lib/fit-title.ts`). The styles are in `src/styles.css` (colours and sizes)
-and `src/styles/`.
+to fill their space (`src/lib/fit-title.ts`). The fonts are files in `src/fonts`. The styles are in
+`src/styles.css` (colours and sizes) and `src/styles/`.
 
 There is a light and a dark theme. The site follows the system until someone uses the sun or moon button
 in the header (in the menu on phones), then remembers their choice. Text on game art is light on dark in
 both. Add a new colour to both themes in `src/styles.css`.
 
-The animations are in `src/motion` and use GSAP 3 (ScrollTrigger, SplitText and Flip) with the
+The animations are in `src/motion` and use GSAP 3 (ScrollTrigger and SplitText) with the
 browser's view transitions. A clicked card's art grows into the game page's banner, and shrinks back
-into the card on the way out. Pinned scenes, card tilt and other pointer effects only run on wide
-screens with a mouse.
+into the card on the way out. The sideways gallery on the home page and the slight card tilt only run
+on wide screens with a mouse.
 
 Animations start switched off when the system asks for reduced motion. On Windows that is
 **Settings → Accessibility → Visual effects → Animation effects**. The site then says so and offers
 to turn them on, and the **Motion** switch in the footer changes it at any time.
 
 After adding a game's `cover.jpg`, `hero.jpg` and screenshots, run `node scripts/make-art.mjs` (needs
-ffmpeg). It makes the smaller WebP copies the pages load and updates `art.json`.
+ffmpeg). It makes the smaller WebP copies the pages load and updates `art.json`. Most games only have
+the WebP files (`cover.webp`, `hero-1920.webp`, `screenshot-01.webp`, ...), to keep the project small.
 
 ## Run it
 
