@@ -1,4 +1,6 @@
--- GameLarp database schema (MySQL 8). Runs on every start; IF NOT EXISTS keeps existing data.
+-- The tables GameLarp had before versioned migrations. A database from that time already has them:
+-- IF NOT EXISTS leaves it as it is, and a new database gets them here. Don't edit this file; add
+-- the next V<number>__<name>.sql instead (docs/gamelarp-expansion.md, "Database changes").
 -- The CHECK constraints repeat the API's validation rules, so bad rows are refused even when
 -- they are inserted by hand (for example from MySQL Workbench).
 

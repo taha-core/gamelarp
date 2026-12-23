@@ -13,8 +13,12 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -42,6 +46,17 @@ public class ApiExceptionHandler {
             return reply(HttpStatus.BAD_REQUEST, "Pick one of the listed options.");
         }
         return reply(HttpStatus.BAD_REQUEST, "The request body is not valid JSON for this form.");
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    ResponseEntity<MessageResponse> tooLarge(MaxUploadSizeExceededException e) {
+        return reply(HttpStatus.PAYLOAD_TOO_LARGE, "That file is too large. The limit is 8 MB.");
+    }
+
+    @ExceptionHandler({MissingServletRequestPartException.class, MissingServletRequestParameterException.class,
+            MethodArgumentTypeMismatchException.class})
+    ResponseEntity<MessageResponse> incomplete(Exception e) {
+        return reply(HttpStatus.BAD_REQUEST, "Something is missing or not valid in that request.");
     }
 
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)

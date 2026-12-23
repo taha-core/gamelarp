@@ -1,6 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
-import { Star, TriangleAlert } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { MessageSquare, Star } from "lucide-react";
 import { useState } from "react";
+import { PlayerName } from "@/components/community/PlayerName";
+import { PostMenu, Reactions, Spoilable } from "@/components/community/PostTools";
+import { Replies } from "@/components/community/Replies";
 import { gameReviewsQueryOptions, type ReviewRow } from "@/lib/reviews";
 import { VIBES, getVibe } from "@/lib/vibes";
 
@@ -21,7 +24,16 @@ export function Stars({ value }: { value: number }) {
 }
 
 /** A game's published reviews with their average, or whatever is standing in for them. */
-export function Reviews({ gameSlug, title }: { gameSlug: string; title: string }) {
+export function Reviews({
+  gameSlug,
+  title,
+  onEdit,
+}: {
+  gameSlug: string;
+  title: string;
+  /** Puts the player's own review back into the form. */
+  onEdit?: (review: ReviewRow) => void;
+}) {
   const query = useQuery(gameReviewsQueryOptions(gameSlug));
 
   if (query.isPending) {
@@ -80,7 +92,7 @@ export function Reviews({ gameSlug, title }: { gameSlug: string; title: string }
       <ul className="review-list">
         {reviews.map((review) => (
           <li key={review.id}>
-            <ReviewItem review={review} />
+            <ReviewItem review={review} onEdit={onEdit} />
           </li>
         ))}
       </ul>
@@ -88,14 +100,24 @@ export function Reviews({ gameSlug, title }: { gameSlug: string; title: string }
   );
 }
 
-function ReviewItem({ review }: { review: ReviewRow }) {
-  const [revealed, setRevealed] = useState(!review.containsSpoilers);
+function ReviewItem({
+  review,
+  onEdit,
+}: {
+  review: ReviewRow;
+  onEdit: ((review: ReviewRow) => void) | undefined;
+}) {
+  const queryClient = useQueryClient();
+  const [answers, setAnswers] = useState(false);
   const vibe = getVibe(review.vibe);
   const Icon = vibe?.icon;
+  const { community } = review;
+  const reload = () =>
+    void queryClient.invalidateQueries({ queryKey: ["reviews", review.gameSlug] });
   return (
     <article className="rev">
       <header>
-        <b>{review.authorName}</b>
+        {community?.player ? <PlayerName player={community.player} /> : <b>{review.authorName}</b>}
         <Stars value={review.rating} />
         <p className="meta">
           <span className="rev-vibe">
@@ -104,16 +126,40 @@ function ReviewItem({ review }: { review: ReviewRow }) {
           </span>
           {review.hoursPlayed !== null && <span>{review.hoursPlayed}h played</span>}
           <span>{DATE.format(new Date(review.createdAt))}</span>
+          {community?.editedAt && <span>Changed since</span>}
         </p>
       </header>
-      {revealed ? (
-        <p className="rev-body">{review.body}</p>
-      ) : (
-        <button type="button" className="spoiler" onClick={() => setRevealed(true)}>
-          <TriangleAlert aria-hidden="true" />
-          This one has spoilers. Show it anyway
-        </button>
+      <Spoilable key={String(review.containsSpoilers)} spoilers={review.containsSpoilers}>
+        {review.body}
+      </Spoilable>
+      {community && (
+        <div className="post-tools">
+          <Reactions type="REVIEW" id={review.id} mine={community.mine} received={community} />
+          <button
+            type="button"
+            className="chip"
+            aria-expanded={answers}
+            onClick={() => setAnswers(!answers)}
+          >
+            <MessageSquare aria-hidden="true" />
+            {community.replies === 0
+              ? "Answer"
+              : community.replies === 1
+                ? "1 answer"
+                : `${community.replies} answers`}
+          </button>
+          <PostMenu
+            type="REVIEW"
+            target={String(review.id)}
+            what="review"
+            mine={community.mine}
+            player={community.player}
+            {...(onEdit ? { onEdit: () => onEdit(review) } : {})}
+            onDeleted={reload}
+          />
+        </div>
       )}
+      {answers && <Replies type="REVIEW" id={review.id} onChanged={reload} />}
     </article>
   );
 }

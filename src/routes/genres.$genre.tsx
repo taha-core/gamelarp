@@ -2,7 +2,7 @@ import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useRef, useState } from "react";
 import { FitTitle } from "@/components/GameArt";
-import { GameCard } from "@/components/GameCard";
+import { GameGrid } from "@/components/GameGrid";
 import { Page } from "@/components/Page";
 import { Segmented } from "@/components/Segmented";
 import {
@@ -117,13 +117,7 @@ function Genre({ genre }: { genre: GenreInfo }) {
         </div>
       </header>
       <section className="wrap" aria-label={`${genre.name} games`}>
-        <ul className="grid" ref={grid} data-cards="">
-          {games.map((game) => (
-            <li key={game.slug}>
-              <GameCard game={game} />
-            </li>
-          ))}
-        </ul>
+        <GameGrid games={games} list={grid} />
       </section>
       <nav className="genre-next wrap" aria-label="More genres">
         <Link to="/genres/$genre" params={{ genre: previous.slug }}>

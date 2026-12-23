@@ -17,6 +17,10 @@ dist
 backend/target/
 backend/src/main/resources/static/
 
+# Uploads and test emails, when the server is started without start.cmd
+/data/
+backend/data/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

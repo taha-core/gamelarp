@@ -10,6 +10,12 @@ function savedChoice(): string | null {
   }
 }
 
+/** What the visitor picked in this browser, or null when it follows the system. */
+export function motionChoice(): "on" | "off" | null {
+  const saved = savedChoice();
+  return saved === "on" || saved === "off" ? saved : null;
+}
+
 const choice = savedChoice();
 const systemReduces = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 

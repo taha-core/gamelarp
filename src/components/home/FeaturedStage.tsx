@@ -3,19 +3,16 @@ import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FitTitle, GameArt, PainBar } from "@/components/GameArt";
 import { LibraryControl } from "@/components/LibraryControl";
-import { GAMES, getFloor, getGenreLabel, resolveGames } from "@/data/catalog";
+import { CATALOG, GAMES, getFloor, getGenreLabel, resolveGames } from "@/data/catalog";
+import { LINEUP } from "@/data/lineup";
 import { carryArt } from "@/motion/carry-art";
 import { ScrollTrigger, SplitText, gsap, setFloor, useMotion } from "@/motion/core";
 import { motionOn } from "@/motion/prefs";
 
-const FEATURED = resolveGames([
-  "elden-ring",
-  "silksong",
-  "baldurs-gate-3",
-  "red-dead-redemption-2",
-  "dragon-ball-sparking-zero",
-  "stray",
-]);
+const live = new Set(GAMES.map((game) => game.slug));
+const picked = resolveGames(CATALOG.featured ?? LINEUP).filter((game) => live.has(game.slug));
+// The scene can't be empty, even when somebody archived all of its games.
+const FEATURED = picked.length > 0 ? picked : GAMES.slice(0, 1);
 const SECONDS_PER_GAME = 7;
 const INTRO_KEY = "gamelarp.intro";
 

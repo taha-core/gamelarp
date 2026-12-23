@@ -1,37 +1,64 @@
 import { Link, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, Minus, Pencil, Plus, Search } from "lucide-react";
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { FitTitle, GameArt, PainBar } from "@/components/GameArt";
-import { LibraryControl } from "@/components/LibraryControl";
+import { Suspense, lazy, useEffect, type ReactNode } from "react";
+import { GamesTab, type GamesFilter } from "@/components/library/GamesTab";
+import { Spotlight } from "@/components/library/Spotlight";
 import { Page } from "@/components/Page";
-import { getFloor, getGenreLabel, timeSinkHours } from "@/data/catalog";
-import { useAccountCache, useLibrary, useLibraryActions, useSession } from "@/hooks/use-account";
+import { Tabs, ViewLink } from "@/components/Tabs";
+import { GENRES, getFloor } from "@/data/catalog";
+import { useAccountCache, useLibrary, useSession, useShelf } from "@/hooks/use-account";
+import { useFeature } from "@/hooks/use-features";
 import { ApiError } from "@/lib/api";
 import { ANONYMOUS, sessionQueryOptions } from "@/lib/auth";
-import {
-  LIBRARY_STATUSES,
-  STATUS_INFO,
-  libraryQueryOptions,
-  libraryStats,
-  viewLibrary,
-  type LibraryItem,
-  type LibrarySort,
-  type LibraryStatus,
-  type LibraryView,
-} from "@/lib/library";
+import { LIBRARY_STATUSES, libraryQueryOptions, libraryStats, viewLibrary } from "@/lib/library";
 import { notify } from "@/lib/notify";
-import { carryArt } from "@/motion/carry-art";
-import { useFlip } from "@/motion/use-flip";
 
 const TITLE = "My Library — GameLarp";
 
+const CollectionsTab = lazy(() => import("@/components/library/CollectionsTab"));
+const OverviewTab = lazy(() => import("@/components/library/OverviewTab"));
+const RecapTab = lazy(() => import("@/components/library/RecapTab"));
+const AchievementsTab = lazy(() => import("@/components/library/AchievementsTab"));
+const FilesTab = lazy(() => import("@/components/library/FilesTab"));
+
+const VIEWS = ["collections", "overview", "recap", "achievements", "files"] as const;
+type View = (typeof VIEWS)[number];
+const SHELVES = [
+  "favourites",
+  "wishlist",
+  "owned",
+  "backlog",
+  "replaying",
+  "full",
+  "finished",
+] as const;
+export type Shelf = (typeof SHELVES)[number];
+
+export interface MyLibrarySearch extends GamesFilter {
+  view?: View | undefined;
+}
+
+const oneOf = <T extends string>(options: readonly T[], value: unknown): T | undefined =>
+  options.find((option) => option === value);
+const id = (value: unknown) => (Number.isInteger(Number(value)) && Number(value)) || undefined;
+
 export const Route = createFileRoute("/my-library")({
+  // Filters are in the address so totals can link to the games behind them. What is typed in the
+  // search box isn't: it stays on this page.
+  validateSearch: (search: Record<string, unknown>): MyLibrarySearch => ({
+    view: oneOf(VIEWS, search["view"]),
+    status: oneOf(LIBRARY_STATUSES, search["status"]),
+    shelf: oneOf(SHELVES, search["shelf"]),
+    sort: oneOf(["hours", "played"], search["sort"]),
+    genre: GENRES.find((g) => g.slug === search["genre"])?.slug,
+    tag: id(search["tag"]),
+    collection: id(search["collection"]),
+  }),
   beforeLoad: async ({ context, location }) => {
     const session = await context.queryClient
       .ensureQueryData(sessionQueryOptions)
       .catch(() => ANONYMOUS);
     if (!session.authenticated) {
-      throw redirect({ to: "/login", search: { next: location.pathname } });
+      throw redirect({ to: "/login", search: { next: location.href } });
     }
   },
   loader: ({ context }) => {
@@ -47,34 +74,17 @@ export const Route = createFileRoute("/my-library")({
   component: MyLibraryPage,
 });
 
-/** The direction each sort starts in: newest, A to Z, most hours, most pain. */
-const SORTS: { value: LibrarySort; label: string; descending: boolean }[] = [
-  { value: "added", label: "Date added", descending: true },
-  { value: "title", label: "Title", descending: false },
-  { value: "year", label: "Release year", descending: true },
-  { value: "hours", label: "Hours played", descending: true },
-  { value: "pain", label: "Pain level", descending: true },
-];
-
-const DATE = new Intl.DateTimeFormat(undefined, {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
-
 function MyLibraryPage() {
+  const search = Route.useSearch();
   const { user } = useSession();
   const library = useLibrary();
-  const actions = useLibraryActions();
+  const shelf = useShelf();
   const cache = useAccountCache();
   const navigate = useNavigate();
-  const [view, setView] = useState<LibraryView>({
-    status: "ALL",
-    query: "",
-    sort: "added",
-    descending: true,
-  });
-  const [editing, setEditing] = useState<LibraryItem | null>(null);
+  const more = useFeature("library");
+  const history = useFeature("history");
+  const awards = useFeature("achievements");
+  const view = search.view;
 
   // The login ran out (for example the server restarted): log in again and come back.
   const expired = library.error instanceof ApiError && library.error.status === 401;
@@ -87,13 +97,6 @@ function MyLibraryPage() {
 
   const entries = library.data ?? [];
   const stats = libraryStats(entries);
-  const items = viewLibrary(entries, view);
-  const list = useRef<HTMLUListElement>(null);
-  const beforeChange = useFlip(list, items.map((item) => item.entry.gameSlug).join());
-  const change = (changes: Partial<LibraryView>) => {
-    beforeChange();
-    setView((v) => ({ ...v, ...changes }));
-  };
   // The spotlight is whatever is being played and was touched last.
   const spotlight = viewLibrary(entries, {
     status: "CURRENTLY_PLAYING",
@@ -101,9 +104,6 @@ function MyLibraryPage() {
     sort: "added",
     descending: true,
   }).sort((a, b) => b.entry.updatedAt.localeCompare(a.entry.updatedAt))[0];
-
-  const setHours = (item: LibraryItem, hoursPlayed: number) =>
-    actions.update(item.entry.gameSlug, { hoursPlayed });
 
   let body: ReactNode;
   if (library.isPending) {
@@ -124,97 +124,43 @@ function MyLibraryPage() {
         </button>
       </div>
     );
-  } else if (entries.length === 0) {
+  } else if (view === "collections" && more) {
+    body = <CollectionsTab open={search.collection} />;
+  } else if (view === "overview" && history) {
+    body = <OverviewTab />;
+  } else if (view === "recap" && history) {
+    body = <RecapTab />;
+  } else if (view === "achievements" && awards) {
+    body = <AchievementsTab />;
+  } else if (view === "files" && more) {
+    body = <FilesTab />;
+  } else if (entries.length === 0 && shelf.marks.length === 0) {
     body = (
       <div className="empty">
         <h2 className="display">Nothing here yet</h2>
         <p>Hit the plus on any game to start tracking it</p>
-        <Link
-          className="btn"
-          to="/library"
-          search={{ genre: "all", pain: "all", sort: "featured" }}
-        >
-          Browse the library
-        </Link>
+        <div className="btns">
+          <Link
+            className="btn"
+            to="/library"
+            search={{ genre: "all", pain: "all", sort: "featured" }}
+          >
+            Browse the library
+          </Link>
+          {more && (
+            <Link className="btn ghost" to="/my-library" search={{ view: "files" }}>
+              Bring a list from elsewhere
+            </Link>
+          )}
+        </div>
       </div>
     );
   } else {
-    body = (
-      <>
-        <StatusBar stats={stats} value={view.status} onChange={(status) => change({ status })} />
-        <div className="shelf-tools" role="search">
-          <label className="field-icon">
-            <Search aria-hidden="true" />
-            <input
-              type="search"
-              placeholder="Title, studio or genre"
-              aria-label="Search your library"
-              value={view.query}
-              onChange={(e) => change({ query: e.target.value })}
-            />
-          </label>
-          <select
-            aria-label="Sort by"
-            value={view.sort}
-            onChange={(e) => {
-              const sort = SORTS.find((s) => s.value === e.target.value) ?? SORTS[0]!;
-              change({ sort: sort.value, descending: sort.descending });
-            }}
-          >
-            {SORTS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => change({ descending: !view.descending })}
-            aria-label={
-              view.descending ? "Sorted high to low. Reverse" : "Sorted low to high. Reverse"
-            }
-          >
-            {view.descending ? (
-              <ArrowDownWideNarrow aria-hidden="true" />
-            ) : (
-              <ArrowUpNarrowWide aria-hidden="true" />
-            )}
-          </button>
-          <p className="meta" role="status">
-            {items.length} of {entries.length}
-          </p>
-        </div>
-        {items.length === 0 ? (
-          <div className="empty small">
-            <h2>No games match</h2>
-            <button
-              type="button"
-              className="btn sm ghost"
-              onClick={() => change({ status: "ALL", query: "" })}
-            >
-              Show all games
-            </button>
-          </div>
-        ) : (
-          <ul className="shelf" ref={list}>
-            {items.map((item) => (
-              <li key={item.entry.gameSlug}>
-                <ShelfRow
-                  item={item}
-                  onHours={(hours) => setHours(item, hours)}
-                  onEdit={() => setEditing(item)}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </>
-    );
+    body = <GamesTab entries={entries} stats={stats} filter={search} />;
   }
 
   return (
-    <Page className="mylib" floor={spotlight ? getFloor(spotlight.game.slug) : null}>
+    <Page className="mylib" floor={spotlight && !view ? getFloor(spotlight.game.slug) : null}>
       <header className="wrap mylib-head">
         <h1 className="display">My library</h1>
         <dl className="tally">
@@ -223,7 +169,7 @@ function MyLibraryPage() {
             <dt>{stats.total === 1 ? "game" : "games"}</dt>
           </div>
           <div>
-            <dd>{stats.byStatus.COMPLETED}</dd>
+            <dd>{stats.finished}</dd>
             <dt>finished</dt>
           </div>
           <div>
@@ -233,309 +179,40 @@ function MyLibraryPage() {
         </dl>
         <p className="lead">{user?.username}</p>
       </header>
-      {spotlight && (
-        <Spotlight
-          key={spotlight.entry.gameSlug}
-          item={spotlight}
-          onHours={(hours) => setHours(spotlight, hours)}
-          onEdit={() => setEditing(spotlight)}
-        />
+      {(more || history || awards) && (
+        <div className="wrap">
+          <Tabs label="My library">
+            <Link
+              to="/my-library"
+              search={{}}
+              activeOptions={{ exact: true, includeSearch: true }}
+              aria-current={view ? undefined : "page"}
+            >
+              Games
+            </Link>
+            {more && (
+              <ViewLink
+                to="/my-library"
+                view="collections"
+                now={view}
+                label="Collections and tags"
+              />
+            )}
+            {history && <ViewLink to="/my-library" view="overview" now={view} label="Overview" />}
+            {history && <ViewLink to="/my-library" view="recap" now={view} label="Your year" />}
+            {awards && (
+              <ViewLink to="/my-library" view="achievements" now={view} label="Achievements" />
+            )}
+            {more && (
+              <ViewLink to="/my-library" view="files" now={view} label="Import and export" />
+            )}
+          </Tabs>
+        </div>
       )}
+      {spotlight && !view && <Spotlight key={spotlight.entry.gameSlug} item={spotlight} />}
       <section className="wrap" aria-label="Your games">
-        {body}
+        <Suspense fallback={<div className="ghost-box" />}>{body}</Suspense>
       </section>
-
-      {editing && (
-        <EditDialog
-          key={`edit-${editing.entry.gameSlug}`}
-          item={editing}
-          onSave={async (changes) => {
-            const saved = await actions.update(editing.entry.gameSlug, changes);
-            if (saved) notify.success(`Saved ${editing.game.title}`);
-            return saved !== null;
-          }}
-          onClose={() => setEditing(null)}
-        />
-      )}
     </Page>
-  );
-}
-
-/** One bar split by status. Its legend is the filter. */
-function StatusBar({
-  stats,
-  value,
-  onChange,
-}: {
-  stats: ReturnType<typeof libraryStats>;
-  value: LibraryView["status"];
-  onChange: (status: LibraryView["status"]) => void;
-}) {
-  return (
-    <div className="status">
-      <div className="status-bar" aria-hidden="true">
-        {LIBRARY_STATUSES.map((status) => (
-          <i
-            key={status}
-            className={`${STATUS_INFO[status].className}${value === "ALL" || value === status ? "" : " off"}`}
-            style={{ flexGrow: stats.byStatus[status] }}
-          />
-        ))}
-      </div>
-      <div className="status-keys" role="group" aria-label="Filter by status">
-        <button type="button" aria-pressed={value === "ALL"} onClick={() => onChange("ALL")}>
-          All
-          <span className="n">{stats.total}</span>
-        </button>
-        {LIBRARY_STATUSES.map((status) => (
-          <button
-            key={status}
-            type="button"
-            className={STATUS_INFO[status].className}
-            aria-pressed={value === status}
-            onClick={() => onChange(status)}
-          >
-            <i aria-hidden="true" />
-            {STATUS_INFO[status].label}
-            <span className="n">{stats.byStatus[status]}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** Hours against the catalog's estimate for the game, with buttons to log one more or less. */
-function Hours({ item, onHours }: { item: LibraryItem; onHours: (h: number) => Promise<unknown> }) {
-  const [busy, setBusy] = useState(false);
-  const { entry, game } = item;
-  const estimate = timeSinkHours(game);
-  const done = estimate ? Math.min(1, entry.hoursPlayed / estimate) : 0;
-  async function log(hours: number) {
-    setBusy(true);
-    await onHours(hours);
-    setBusy(false);
-  }
-  return (
-    <div className="hours">
-      <div className="hours-line">
-        <button
-          type="button"
-          className="icon-btn sm"
-          aria-label={`Take an hour off ${game.title}`}
-          disabled={busy || entry.hoursPlayed <= 0}
-          onClick={() => void log(entry.hoursPlayed - 1)}
-        >
-          <Minus aria-hidden="true" />
-        </button>
-        <p>
-          <b>{entry.hoursPlayed}h</b> of {game.timeSink}
-        </p>
-        <button
-          type="button"
-          className="icon-btn sm"
-          aria-label={`Log another hour of ${game.title}`}
-          disabled={busy || entry.hoursPlayed >= 9999}
-          onClick={() => void log(entry.hoursPlayed + 1)}
-        >
-          <Plus aria-hidden="true" />
-        </button>
-      </div>
-      <i className="meter" aria-hidden="true">
-        <i style={{ transform: `scaleX(${done})` }} />
-      </i>
-    </div>
-  );
-}
-
-/** The game being played right now, across the page. */
-function Spotlight({
-  item,
-  onHours,
-  onEdit,
-}: {
-  item: LibraryItem;
-  onHours: (h: number) => Promise<unknown>;
-  onEdit: () => void;
-}) {
-  const { entry, game } = item;
-  return (
-    <section className="spot" aria-label="Now playing" data-art-holder="">
-      <div className="spot-art" data-art={game.slug} data-clip="">
-        <GameArt game={game} kind="hero" sizes="100vw" eager />
-      </div>
-      <div className="wrap spot-copy">
-        <h2>
-          <span className="spot-now">Now playing</span>
-          <Link
-            to="/games/$slug"
-            params={{ slug: game.slug }}
-            onClick={(e) => carryArt(e.currentTarget, game.slug)}
-          >
-            <FitTitle>{game.title}</FitTitle>
-          </Link>
-        </h2>
-        <Hours item={item} onHours={onHours} />
-        <div className="spot-note">
-          {entry.notes ? <p>{entry.notes}</p> : <p className="meta">No notes yet</p>}
-          <button type="button" className="btn sm ghost" onClick={onEdit}>
-            <Pencil aria-hidden="true" />
-            Hours and notes
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ShelfRow({
-  item,
-  onHours,
-  onEdit,
-}: {
-  item: LibraryItem;
-  onHours: (h: number) => Promise<unknown>;
-  onEdit: () => void;
-}) {
-  const { entry, game } = item;
-  return (
-    <article className="shelf-row" data-art-holder="">
-      <div className="shelf-cover" data-art={game.slug}>
-        <GameArt game={game} kind="cover" sizes="96px" />
-      </div>
-      <div className="shelf-title">
-        <h3>
-          <Link
-            to="/games/$slug"
-            params={{ slug: game.slug }}
-            onClick={(e) => carryArt(e.currentTarget, game.slug)}
-          >
-            {game.title}
-          </Link>
-        </h3>
-        <p className="meta">
-          <span>{game.genres.map(getGenreLabel).join(", ")}</span>
-          <span>Added {DATE.format(new Date(entry.addedAt))}</span>
-        </p>
-        <PainBar pain={game.pain} />
-        {entry.notes && <p className="shelf-note">{entry.notes}</p>}
-      </div>
-      <Hours item={item} onHours={onHours} />
-      <LibraryControl gameSlug={game.slug} title={game.title} />
-      <button
-        type="button"
-        className="icon-btn"
-        onClick={onEdit}
-        aria-label={`Edit hours and notes for ${game.title}`}
-      >
-        <Pencil aria-hidden="true" />
-      </button>
-    </article>
-  );
-}
-
-const HOURS_ERROR = "Hours played must be a whole number between 0 and 9999.";
-
-function EditDialog({
-  item,
-  onSave,
-  onClose,
-}: {
-  item: LibraryItem;
-  onSave: (changes: {
-    status: LibraryStatus;
-    hoursPlayed: number;
-    notes: string;
-  }) => Promise<boolean>;
-  onClose: () => void;
-}) {
-  const { entry, game } = item;
-  const ref = useRef<HTMLDialogElement>(null);
-  const [status, setStatus] = useState<LibraryStatus>(entry.status);
-  const [hours, setHours] = useState(String(entry.hoursPlayed));
-  const [notes, setNotes] = useState(entry.notes ?? "");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  const id = useId();
-
-  // No cleanup: an open dialog that leaves the page leaves the top layer with it. Calling
-  // close() here would fire "close" again when StrictMode re-runs this effect in development.
-  useEffect(() => {
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-  }, []);
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
-    const hoursPlayed = Number(hours.trim());
-    if (
-      hours.trim() === "" ||
-      !Number.isInteger(hoursPlayed) ||
-      hoursPlayed < 0 ||
-      hoursPlayed > 9999
-    ) {
-      setError(HOURS_ERROR);
-      return;
-    }
-    setError(null);
-    setBusy(true);
-    const saved = await onSave({ status, hoursPlayed, notes });
-    setBusy(false);
-    if (saved) ref.current?.close();
-  }
-
-  return (
-    <dialog ref={ref} className="sheet" aria-labelledby={`${id}-title`} onClose={onClose}>
-      <h2 id={`${id}-title`}>{game.title}</h2>
-      <form className="form" onSubmit={handleSubmit} noValidate>
-        <label className="fld">
-          <span>Status</span>
-          <select value={status} onChange={(e) => setStatus(e.target.value as LibraryStatus)}>
-            {LIBRARY_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_INFO[s].label}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={error ? "fld bad" : "fld"}>
-          <span>Hours played</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={0}
-            max={9999}
-            step={1}
-            value={hours}
-            onChange={(e) => setHours(e.target.value)}
-            aria-invalid={error ? true : undefined}
-          />
-        </label>
-        <label className="fld wide">
-          <span>Notes</span>
-          <textarea
-            rows={5}
-            maxLength={2000}
-            value={notes}
-            onChange={(e) => setNotes(e.target.value)}
-            placeholder="Builds, boss grudges, where you left off"
-          />
-          <small className="fld-count">{notes.length} / 2000</small>
-        </label>
-        {error && (
-          <div className="form-error wide" role="alert">
-            {error}
-          </div>
-        )}
-        <div className="wide form-end">
-          <button type="submit" className="btn" disabled={busy} aria-busy={busy}>
-            {busy ? "Saving" : "Save"}
-          </button>
-          <button type="button" className="btn ghost" onClick={() => ref.current?.close()}>
-            Cancel
-          </button>
-        </div>
-      </form>
-    </dialog>
   );
 }

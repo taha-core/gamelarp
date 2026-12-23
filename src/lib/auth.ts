@@ -6,6 +6,9 @@ export interface User {
   username: string;
   email: string;
   createdAt: string;
+  displayName: string | null;
+  role: "PLAYER" | "MODERATOR" | "ADMIN";
+  emailVerified: boolean;
 }
 
 export interface Session {
@@ -73,10 +76,10 @@ export function validateRegister(input: {
   return errors;
 }
 
-export function login(email: string, password: string): Promise<User> {
+export function login(email: string, password: string, code?: string): Promise<User> {
   return api<User>("/auth/login", {
     method: "POST",
-    body: { form: { email: email.trim(), password } },
+    body: { form: { email: email.trim(), password, ...(code ? { code } : {}) } },
   });
 }
 

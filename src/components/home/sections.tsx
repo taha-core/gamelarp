@@ -16,6 +16,7 @@ import {
   withoutEmoji,
   type Game,
 } from "@/data/catalog";
+import { useFeature } from "@/hooks/use-features";
 import { carryArt } from "@/motion/carry-art";
 import { DESKTOP, ScrollTrigger, gsap, setFloor, useMotion } from "@/motion/core";
 
@@ -305,6 +306,7 @@ export function Lanes() {
 /** Quick picks: choose a mood and get dealt six covers. */
 export function QuickPicks() {
   const ref = useRef<HTMLElement>(null);
+  const more = useFeature("picks");
   const [pick, setPick] = useState(0);
   const [held, setHeld] = useState<string | null>(null);
   const group = CATALOG.quickPicks[pick]!;
@@ -373,6 +375,12 @@ export function QuickPicks() {
           group.subtitle
         )}
       </p>
+      {more && (
+        <Link className="btn ghost picks-more" to="/next">
+          What should I play next
+          <ArrowRight aria-hidden="true" />
+        </Link>
+      )}
     </section>
   );
 }

@@ -4,6 +4,7 @@ import { FitTitle, GameArt, PainBar } from "@/components/GameArt";
 import { Page } from "@/components/Page";
 import { ReviewForm } from "@/components/ReviewForm";
 import { getFloor, getGameBySlug } from "@/data/catalog";
+import { PREVIEW } from "@/lib/mode";
 
 const TITLE = "Write a Review — GameLarp";
 const DESCRIPTION =
@@ -51,7 +52,7 @@ function ReviewPage() {
                 </figcaption>
               </figure>
             ) : (
-              <p className="review-blank">Your game shows up here</p>
+              !PREVIEW && <p className="review-blank">Your game shows up here</p>
             )}
           </div>
         </div>

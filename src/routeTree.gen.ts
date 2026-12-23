@@ -11,14 +11,24 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AccountRouteImport } from './routes/account'
+import { Route as AdminRouteImport } from './routes/admin'
 import { Route as CategoriesRouteImport } from './routes/categories'
+import { Route as CompareRouteImport } from './routes/compare'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as LibraryRouteImport } from './routes/library'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MyLibraryRouteImport } from './routes/my-library'
+import { Route as NextRouteImport } from './routes/next'
+import { Route as ResetRouteImport } from './routes/reset'
 import { Route as ReviewRouteImport } from './routes/review'
+import { Route as VerifyRouteImport } from './routes/verify'
+import { Route as CommunityIndexRouteImport } from './routes/community.index'
+import { Route as CommunityIdRouteImport } from './routes/community.$id'
 import { Route as GamesSlugRouteImport } from './routes/games.$slug'
 import { Route as GenresGenreRouteImport } from './routes/genres.$genre'
+import { Route as PlayersUsernameRouteImport } from './routes/players.$username'
+import { Route as SharedTokenRouteImport } from './routes/shared.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -30,9 +40,24 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountRoute = AccountRouteImport.update({
+  id: '/account',
+  path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRoute = AdminRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CategoriesRoute = CategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareRoute = CompareRouteImport.update({
+  id: '/compare',
+  path: '/compare',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -55,9 +80,34 @@ const MyLibraryRoute = MyLibraryRouteImport.update({
   path: '/my-library',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NextRoute = NextRouteImport.update({
+  id: '/next',
+  path: '/next',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResetRoute = ResetRouteImport.update({
+  id: '/reset',
+  path: '/reset',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReviewRoute = ReviewRouteImport.update({
   id: '/review',
   path: '/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VerifyRoute = VerifyRouteImport.update({
+  id: '/verify',
+  path: '/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityIndexRoute = CommunityIndexRouteImport.update({
+  id: '/community/',
+  path: '/community/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommunityIdRoute = CommunityIdRouteImport.update({
+  id: '/community/$id',
+  path: '/community/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GamesSlugRoute = GamesSlugRouteImport.update({
@@ -70,94 +120,174 @@ const GenresGenreRoute = GenresGenreRouteImport.update({
   path: '/genres/$genre',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PlayersUsernameRoute = PlayersUsernameRouteImport.update({
+  id: '/players/$username',
+  path: '/players/$username',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SharedTokenRoute = SharedTokenRouteImport.update({
+  id: '/shared/$token',
+  path: '/shared/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
   '/categories': typeof CategoriesRoute
+  '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/library': typeof LibraryRoute
   '/login': typeof LoginRoute
   '/my-library': typeof MyLibraryRoute
+  '/next': typeof NextRoute
+  '/reset': typeof ResetRoute
   '/review': typeof ReviewRoute
+  '/verify': typeof VerifyRoute
+  '/community/$id': typeof CommunityIdRoute
   '/games/$slug': typeof GamesSlugRoute
   '/genres/$genre': typeof GenresGenreRoute
+  '/players/$username': typeof PlayersUsernameRoute
+  '/shared/$token': typeof SharedTokenRoute
+  '/community/': typeof CommunityIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
   '/categories': typeof CategoriesRoute
+  '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/library': typeof LibraryRoute
   '/login': typeof LoginRoute
   '/my-library': typeof MyLibraryRoute
+  '/next': typeof NextRoute
+  '/reset': typeof ResetRoute
   '/review': typeof ReviewRoute
+  '/verify': typeof VerifyRoute
+  '/community/$id': typeof CommunityIdRoute
   '/games/$slug': typeof GamesSlugRoute
   '/genres/$genre': typeof GenresGenreRoute
+  '/players/$username': typeof PlayersUsernameRoute
+  '/shared/$token': typeof SharedTokenRoute
+  '/community': typeof CommunityIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/account': typeof AccountRoute
+  '/admin': typeof AdminRoute
   '/categories': typeof CategoriesRoute
+  '/compare': typeof CompareRoute
   '/contact': typeof ContactRoute
   '/library': typeof LibraryRoute
   '/login': typeof LoginRoute
   '/my-library': typeof MyLibraryRoute
+  '/next': typeof NextRoute
+  '/reset': typeof ResetRoute
   '/review': typeof ReviewRoute
+  '/verify': typeof VerifyRoute
+  '/community/$id': typeof CommunityIdRoute
   '/games/$slug': typeof GamesSlugRoute
   '/genres/$genre': typeof GenresGenreRoute
+  '/players/$username': typeof PlayersUsernameRoute
+  '/shared/$token': typeof SharedTokenRoute
+  '/community/': typeof CommunityIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/about'
+    | '/account'
+    | '/admin'
     | '/categories'
+    | '/compare'
     | '/contact'
     | '/library'
     | '/login'
     | '/my-library'
+    | '/next'
+    | '/reset'
     | '/review'
+    | '/verify'
+    | '/community/$id'
     | '/games/$slug'
     | '/genres/$genre'
+    | '/players/$username'
+    | '/shared/$token'
+    | '/community/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/account'
+    | '/admin'
     | '/categories'
+    | '/compare'
     | '/contact'
     | '/library'
     | '/login'
     | '/my-library'
+    | '/next'
+    | '/reset'
     | '/review'
+    | '/verify'
+    | '/community/$id'
     | '/games/$slug'
     | '/genres/$genre'
+    | '/players/$username'
+    | '/shared/$token'
+    | '/community'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/account'
+    | '/admin'
     | '/categories'
+    | '/compare'
     | '/contact'
     | '/library'
     | '/login'
     | '/my-library'
+    | '/next'
+    | '/reset'
     | '/review'
+    | '/verify'
+    | '/community/$id'
     | '/games/$slug'
     | '/genres/$genre'
+    | '/players/$username'
+    | '/shared/$token'
+    | '/community/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AccountRoute: typeof AccountRoute
+  AdminRoute: typeof AdminRoute
   CategoriesRoute: typeof CategoriesRoute
+  CompareRoute: typeof CompareRoute
   ContactRoute: typeof ContactRoute
   LibraryRoute: typeof LibraryRoute
   LoginRoute: typeof LoginRoute
   MyLibraryRoute: typeof MyLibraryRoute
+  NextRoute: typeof NextRoute
+  ResetRoute: typeof ResetRoute
   ReviewRoute: typeof ReviewRoute
+  VerifyRoute: typeof VerifyRoute
+  CommunityIdRoute: typeof CommunityIdRoute
   GamesSlugRoute: typeof GamesSlugRoute
   GenresGenreRoute: typeof GenresGenreRoute
+  PlayersUsernameRoute: typeof PlayersUsernameRoute
+  SharedTokenRoute: typeof SharedTokenRoute
+  CommunityIndexRoute: typeof CommunityIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -176,11 +306,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/categories': {
       id: '/categories'
       path: '/categories'
       fullPath: '/categories'
       preLoaderRoute: typeof CategoriesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare': {
+      id: '/compare'
+      path: '/compare'
+      fullPath: '/compare'
+      preLoaderRoute: typeof CompareRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -211,11 +362,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyLibraryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/next': {
+      id: '/next'
+      path: '/next'
+      fullPath: '/next'
+      preLoaderRoute: typeof NextRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reset': {
+      id: '/reset'
+      path: '/reset'
+      fullPath: '/reset'
+      preLoaderRoute: typeof ResetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/review': {
       id: '/review'
       path: '/review'
       fullPath: '/review'
       preLoaderRoute: typeof ReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/verify': {
+      id: '/verify'
+      path: '/verify'
+      fullPath: '/verify'
+      preLoaderRoute: typeof VerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community/': {
+      id: '/community/'
+      path: '/community'
+      fullPath: '/community/'
+      preLoaderRoute: typeof CommunityIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/community/$id': {
+      id: '/community/$id'
+      path: '/community/$id'
+      fullPath: '/community/$id'
+      preLoaderRoute: typeof CommunityIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/games/$slug': {
@@ -232,20 +418,44 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GenresGenreRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/players/$username': {
+      id: '/players/$username'
+      path: '/players/$username'
+      fullPath: '/players/$username'
+      preLoaderRoute: typeof PlayersUsernameRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shared/$token': {
+      id: '/shared/$token'
+      path: '/shared/$token'
+      fullPath: '/shared/$token'
+      preLoaderRoute: typeof SharedTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AccountRoute: AccountRoute,
+  AdminRoute: AdminRoute,
   CategoriesRoute: CategoriesRoute,
+  CompareRoute: CompareRoute,
   ContactRoute: ContactRoute,
   LibraryRoute: LibraryRoute,
   LoginRoute: LoginRoute,
   MyLibraryRoute: MyLibraryRoute,
+  NextRoute: NextRoute,
+  ResetRoute: ResetRoute,
   ReviewRoute: ReviewRoute,
+  VerifyRoute: VerifyRoute,
+  CommunityIdRoute: CommunityIdRoute,
   GamesSlugRoute: GamesSlugRoute,
   GenresGenreRoute: GenresGenreRoute,
+  PlayersUsernameRoute: PlayersUsernameRoute,
+  SharedTokenRoute: SharedTokenRoute,
+  CommunityIndexRoute: CommunityIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

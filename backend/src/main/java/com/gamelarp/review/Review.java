@@ -9,7 +9,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
-/** A player's review of one game. Table definition: src/main/resources/schema.sql. */
+/** A player's review of one game. Table definition: src/main/resources/db/migration. */
 @Entity
 @Table(name = "reviews")
 public class Review {

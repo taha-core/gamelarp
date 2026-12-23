@@ -11,6 +11,8 @@
 @import "./styles/games.css";
 @import "./styles/home.css";
 @import "./styles/pages.css";
+@import "./styles/tools.css";
+@import "./styles/community.css";
 
 @custom-variant dark (&:is(.dark *));
 

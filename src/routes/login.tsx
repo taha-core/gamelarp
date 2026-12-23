@@ -1,14 +1,15 @@
 import { Link, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { Check } from "lucide-react";
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { CodeField, Field, PasswordField, PasswordRules } from "@/components/Field";
 import { GameArt } from "@/components/GameArt";
 import { Page } from "@/components/Page";
 import { GAMES } from "@/data/catalog";
 import { useAccountCache } from "@/hooks/use-account";
+import { useFeature } from "@/hooks/use-features";
+import { forgotPassword, needsCode } from "@/lib/account";
 import {
   ANONYMOUS,
   login,
-  passwordChecks,
   register,
   safeNextPath,
   sessionQueryOptions,
@@ -17,19 +18,20 @@ import {
   type FieldErrors,
   type User,
 } from "@/lib/auth";
+import { PREVIEW, PREVIEW_MESSAGE } from "@/lib/mode";
 import { notify } from "@/lib/notify";
 
 const TITLE = "Log in — GameLarp";
 const DESCRIPTION = "Log in or create a free GameLarp account to keep your own game library.";
 
 interface LoginSearch {
-  tab?: "register" | undefined;
+  tab?: "register" | "forgot" | undefined;
   next?: string | undefined;
 }
 
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): LoginSearch => ({
-    tab: search["tab"] === "register" ? "register" : undefined,
+    tab: search["tab"] === "register" || search["tab"] === "forgot" ? search["tab"] : undefined,
     next: safeNextPath(search["next"]),
   }),
   // Already logged in: go straight on.
@@ -94,7 +96,11 @@ function LoginPage() {
             Create account
           </Link>
         </nav>
-        {isRegister ? (
+        {PREVIEW ? (
+          <p className="form-note">{PREVIEW_MESSAGE}</p>
+        ) : tab === "forgot" ? (
+          <ForgotForm />
+        ) : isRegister ? (
           <RegisterForm onDone={(user) => onLoggedIn(user, true)} />
         ) : (
           <LoginForm onDone={(user) => onLoggedIn(user, false)} />
@@ -123,10 +129,13 @@ function CoverWall() {
 function LoginForm({ onDone }: { onDone: (user: User) => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // Null until the server asks for a code: only accounts with two-factor login need one.
+  const [code, setCode] = useState<string | null>(null);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const recovery = useFeature("account");
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -136,8 +145,14 @@ function LoginForm({ onDone }: { onDone: (user: User) => void }) {
     if (focusFirstError(formRef.current, found)) return;
     setBusy(true);
     try {
-      onDone(await login(email, password));
+      onDone(await login(email, password, code ?? undefined));
     } catch (err) {
+      if (needsCode(err)) {
+        // The first time it's a question, not a mistake.
+        setFormError(code === null ? null : err.message);
+        setCode("");
+        return;
+      }
       setFormError(err instanceof Error ? err.message : "Could not log in.");
       setPassword("");
     } finally {
@@ -173,6 +188,7 @@ function LoginForm({ onDone }: { onDone: (user: User) => void }) {
         onChange={setPassword}
         error={errors["password"]}
       />
+      {code !== null && <CodeField value={code} onChange={setCode} autoFocus />}
       {formError && (
         <div className="form-error" role="alert">
           {formError}
@@ -180,6 +196,65 @@ function LoginForm({ onDone }: { onDone: (user: User) => void }) {
       )}
       <button className="btn" type="submit" disabled={busy} aria-busy={busy}>
         {busy ? "Logging in" : "Log in"}
+      </button>
+      {recovery && (
+        <Link className="text-link" to="/login" search={(prev) => ({ ...prev, tab: "forgot" })}>
+          Forgot your password
+        </Link>
+      )}
+    </form>
+  );
+}
+
+/** Says the same whether or not the address has an account. */
+function ForgotForm() {
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [answer, setAnswer] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      setAnswer((await forgotPassword(email)).message);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not send the link.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (answer) {
+    return (
+      <div className="form-success" role="status">
+        {answer}
+      </div>
+    );
+  }
+  return (
+    <form className="form one" onSubmit={handleSubmit}>
+      <Field label="Email" name="email" hint="We'll send a link to pick a new password">
+        {(props) => (
+          <input
+            {...props}
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            maxLength={120}
+          />
+        )}
+      </Field>
+      {error && (
+        <div className="form-error" role="alert">
+          {error}
+        </div>
+      )}
+      <button className="btn" type="submit" disabled={busy} aria-busy={busy}>
+        {busy ? "Sending" : "Send the link"}
       </button>
     </form>
   );
@@ -191,7 +266,6 @@ function RegisterForm({ onDone }: { onDone: (user: User) => void }) {
   const [formError, setFormError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
-  const checks = passwordChecks(form.password, form.confirmPassword);
   const set = (field: keyof typeof form) => (value: string) =>
     setForm((prev) => ({ ...prev, [field]: value }));
 
@@ -210,14 +284,6 @@ function RegisterForm({ onDone }: { onDone: (user: User) => void }) {
       setBusy(false);
     }
   }
-
-  const rules: [boolean, string][] = [
-    [checks.length, "8 to 72 characters"],
-    [checks.upper, "An uppercase letter"],
-    [checks.lower, "A lowercase letter"],
-    [checks.digit, "A number"],
-    [checks.match, "Both passwords match"],
-  ];
 
   return (
     <form
@@ -271,15 +337,7 @@ function RegisterForm({ onDone }: { onDone: (user: User) => void }) {
         onChange={set("confirmPassword")}
         error={errors["confirmPassword"]}
       />
-      <ul className="rules" aria-label="Password rules">
-        {rules.map(([ok, text]) => (
-          <li key={text} className={ok ? "ok" : undefined}>
-            <Check aria-hidden="true" />
-            {text}
-            <span className="sr-only">{ok ? " (done)" : " (not yet)"}</span>
-          </li>
-        ))}
-      </ul>
+      <PasswordRules password={form.password} confirm={form.confirmPassword} />
       {formError && (
         <div className="form-error" role="alert">
           {formError}
@@ -289,92 +347,6 @@ function RegisterForm({ onDone }: { onDone: (user: User) => void }) {
         {busy ? "Creating account" : "Create account"}
       </button>
     </form>
-  );
-}
-
-interface InputProps {
-  id: string;
-  name: string;
-  "aria-invalid": boolean | undefined;
-  "aria-describedby": string | undefined;
-}
-
-function Field({
-  label,
-  name,
-  error,
-  hint,
-  children,
-}: {
-  label: string;
-  name: string;
-  error?: string | undefined;
-  hint?: string;
-  children: (props: InputProps) => ReactNode;
-}) {
-  const id = useId();
-  const describedBy = [error && `${id}-err`, hint && `${id}-hint`].filter(Boolean).join(" ");
-  return (
-    <div className={error ? "fld bad" : "fld"}>
-      <label htmlFor={id}>
-        <span>{label}</span>
-      </label>
-      {children({
-        id,
-        name,
-        "aria-invalid": error ? true : undefined,
-        "aria-describedby": describedBy || undefined,
-      })}
-      {hint && !error && <small id={`${id}-hint`}>{hint}</small>}
-      {error && (
-        <small id={`${id}-err`} className="fld-err">
-          {error}
-        </small>
-      )}
-    </div>
-  );
-}
-
-function PasswordField({
-  label,
-  name,
-  autoComplete,
-  value,
-  onChange,
-  error,
-}: {
-  label: string;
-  name: string;
-  autoComplete: string;
-  value: string;
-  onChange: (value: string) => void;
-  error?: string | undefined;
-}) {
-  const [shown, setShown] = useState(false);
-  return (
-    <Field label={label} name={name} error={error}>
-      {(props) => (
-        <div className="pw">
-          <input
-            {...props}
-            type={shown ? "text" : "password"}
-            autoComplete={autoComplete}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            maxLength={128}
-          />
-          <button
-            type="button"
-            className="pw-eye"
-            aria-pressed={shown}
-            aria-label={shown ? `Hide ${label.toLowerCase()}` : `Show ${label.toLowerCase()}`}
-            onClick={() => setShown((prev) => !prev)}
-          >
-            {shown ? "Hide" : "Show"}
-          </button>
-        </div>
-      )}
-    </Field>
   );
 }
 

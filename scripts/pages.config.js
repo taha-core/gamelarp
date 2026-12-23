@@ -13,16 +13,16 @@ const outDir = path.resolve(root, "../pages-preview");
 const edits = {
   "src/router.tsx": ["createRouter({", `createRouter({ basepath: "${base}",`],
   "src/data/catalog.json": ['"/images/', `"${base}images/`],
-  "src/lib/api.ts": [
-    'const method = options.method ?? "GET";',
-    `if (path) throw new ApiError("This is a preview. Accounts, reviews and messages are switched off here.", 0);
-     const method = options.method ?? "GET";`,
-  ],
 };
+
+// This site has no server to ask.
+site.plugins = site.plugins.filter((plugin) => plugin.name !== "early-answers");
 
 export default mergeConfig(site, {
   root,
   base,
+  // Switches off everything that needs the server (src/lib/mode.ts).
+  define: { "import.meta.env.VITE_PREVIEW": JSON.stringify("1") },
   build: { outDir, emptyOutDir: true },
   plugins: [
     {

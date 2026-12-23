@@ -36,7 +36,7 @@ echo "Database: $(sql -e 'SELECT VERSION()')"
 # The same kind of address the README gives for TiDB Cloud, minus TLS (this database is local).
 url="jdbc:mysql://127.0.0.1:$port/gamelarp?createDatabaseIfNotExist=true&sslMode=DISABLED&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8"
 docker run -d --name app --network host --memory 512m \
-  -e PORT=8090 -e DB_URL="$url" -e DB_USERNAME="$user" -e DB_PASSWORD="$pass" gamelarp >/dev/null
+  -e PORT=8090 -e DB_URL="$url" -e DB_USERNAME="$user" -e DB_PASSWORD="$pass" -e FEATURES=true gamelarp >/dev/null
 
 wait_for_app() {
   local start; start=$(date +%s)

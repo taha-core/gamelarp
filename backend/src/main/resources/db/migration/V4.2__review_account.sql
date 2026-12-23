@@ -1,0 +1,1 @@
+ALTER TABLE reviews ADD CONSTRAINT fk_review_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL;

@@ -23,4 +23,9 @@ public class AppUserDetailsService implements UserDetailsService {
                 .map(AppUserDetails::new)
                 .orElseThrow(() -> new UsernameNotFoundException("No account for that email"));
     }
+
+    /** The account as it is now, or null when it is gone. */
+    public AppUserDetails current(long userId) {
+        return users.findById(userId).map(AppUserDetails::new).orElse(null);
+    }
 }

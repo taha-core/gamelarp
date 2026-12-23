@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
 import {
   Suspense,
   lazy,
@@ -7,17 +7,26 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { GAMES, GENRES } from "@/data/catalog";
-import { useLogout, useSession } from "@/hooks/use-account";
-import { currentTheme, saveTheme, type Theme } from "@/lib/theme";
+import { SiteNotice } from "@/components/SiteNotice";
+import { GAMES, GENRES, getGameBySlug } from "@/data/catalog";
+import { useAccountCache, useLogout, useSession } from "@/hooks/use-account";
+import { useFeature } from "@/hooks/use-features";
+import { useNotices, usePreferenceSync, useSaveSettings } from "@/hooks/use-settings";
+import { openGameDialog, useGameDialog } from "@/lib/game-dialog";
+import { currentTheme, saveTheme, watchTheme, type Theme } from "@/lib/theme";
 import { gsap, useMotion } from "@/motion/core";
 import { finePointer, keepMotionOff, motionOn, offBySystem, setMotion } from "@/motion/prefs";
 
 const SearchOverlay = lazy(() =>
   import("@/components/SearchOverlay").then((m) => ({ default: m.SearchOverlay })),
+);
+
+const GameDialog = lazy(() =>
+  import("@/components/library/GameDialog").then((m) => ({ default: m.GameDialog })),
 );
 
 const ALL_GAMES = { genre: "all", pain: "all", sort: "featured" } as const;
@@ -51,9 +60,41 @@ export function SiteLayout({ children }: { children: ReactNode }) {
           <SearchOverlay onClose={() => setSearching(false)} />
         </Suspense>
       )}
+      <OpenGameDialog />
+      <AccountWatcher />
+      <PreferenceSync />
       <MotionNotice />
+      <SiteNotice />
     </>
   );
+}
+
+function OpenGameDialog() {
+  const slug = useGameDialog();
+  const game = slug ? getGameBySlug(slug) : undefined;
+  if (!game) return null;
+  return (
+    <Suspense fallback={null}>
+      <GameDialog key={game.slug} game={game} onClose={() => openGameDialog(null)} />
+    </Suspense>
+  );
+}
+
+/** Someone else logged in from another tab: drop what this tab loaded for the last player. */
+function AccountWatcher() {
+  const { user } = useSession();
+  const { forget } = useAccountCache();
+  const last = useRef(user?.id);
+  useEffect(() => {
+    if (last.current !== undefined && user && user.id !== last.current) forget();
+    if (user) last.current = user.id;
+  }, [user, forget]);
+  return null;
+}
+
+function PreferenceSync() {
+  usePreferenceSync();
+  return null;
 }
 
 /** Which nav item a path belongs to, for the moving underline. */
@@ -80,12 +121,17 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
   const header = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState(currentTheme);
+  const theme = useSyncExternalStore(watchTheme, currentTheme);
   const otherTheme = theme === "light" ? "dark" : "light";
+  const synced = useFeature("account");
+  const community = useFeature("community");
+  const admin = useFeature("admin");
+  const save = useSaveSettings();
   const switchTheme = () => {
     saveTheme(otherTheme);
-    setTheme(otherTheme);
+    if (user && synced) void save({ theme: otherTheme });
   };
+  const unread = useNotices().data?.unread ?? 0;
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
@@ -159,7 +205,8 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
         </ul>
       </nav>
       <div className="nav-side">
-        <button type="button" className="nav-search" onClick={onSearch}>
+        {/* The word is hidden on phones, so the button carries its name itself. */}
+        <button type="button" className="nav-search" aria-label="Search" onClick={onSearch}>
           <Search aria-hidden="true" />
           <span>Search</span>
           <kbd aria-hidden="true">/</kbd>
@@ -172,6 +219,17 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
         >
           <ThemeIcon theme={otherTheme} />
         </button>
+        {user && synced && (
+          <Link
+            to="/account"
+            search={{ view: "notifications" }}
+            className="nav-theme nav-bell"
+            aria-label={unread > 0 ? `Notifications, ${unread} new` : "Notifications"}
+          >
+            <Bell aria-hidden="true" />
+            {unread > 0 && <b aria-hidden="true">{unread > 9 ? "9+" : unread}</b>}
+          </Link>
+        )}
         {user ? (
           <div className="nav-user has-sub">
             <Link to="/my-library" className="btn sm ghost">
@@ -181,6 +239,28 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
               <li>
                 <Link to="/my-library">My library</Link>
               </li>
+              {community && (
+                <>
+                  <li>
+                    <Link to="/community">Community</Link>
+                  </li>
+                  <li>
+                    <Link to="/players/$username" params={{ username: user.username }}>
+                      Profile
+                    </Link>
+                  </li>
+                </>
+              )}
+              {synced && (
+                <li>
+                  <Link to="/account">Account</Link>
+                </li>
+              )}
+              {admin && user.role !== "PLAYER" && (
+                <li>
+                  <Link to="/admin">Admin</Link>
+                </li>
+              )}
               <li>
                 <button type="button" onClick={() => void logout()}>
                   Log out
@@ -216,6 +296,7 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
           onLogout={logout}
           otherTheme={otherTheme}
           onSwitchTheme={switchTheme}
+          unread={unread}
         />
       )}
     </header>
@@ -231,14 +312,19 @@ function MobileMenu({
   onLogout,
   otherTheme,
   onSwitchTheme,
+  unread,
 }: {
   onClose: () => void;
   onLogout: () => Promise<void>;
   otherTheme: Theme;
   onSwitchTheme: () => void;
+  unread: number;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const { user } = useSession();
+  const account = useFeature("account");
+  const community = useFeature("community");
+  const admin = useFeature("admin");
   useEffect(() => {
     if (ref.current && !ref.current.open) ref.current.showModal();
   }, []);
@@ -260,6 +346,16 @@ function MobileMenu({
         Log in
       </Link>
     ),
+    ...(community ? [<Link to="/community">Community</Link>] : []),
+    ...(admin && user && user.role !== "PLAYER" ? [<Link to="/admin">Admin</Link>] : []),
+    ...(user && account
+      ? [
+          <Link to="/account" search={unread > 0 ? { view: "notifications" } : {}}>
+            Account
+            {unread > 0 && <span className="n">{unread} new</span>}
+          </Link>,
+        ]
+      : []),
   ];
   return (
     <dialog ref={ref} className="menu-screen" aria-label="Menu" onClose={onClose}>
@@ -294,6 +390,18 @@ function MobileMenu({
 }
 
 function SiteFooter() {
+  const { user } = useSession();
+  const synced = useFeature("account");
+  const community = useFeature("community");
+  const save = useSaveSettings();
+  const switchMotion = async () => {
+    // Before the page reloads, but not for long.
+    if (user && synced) {
+      const wait = new Promise((resolve) => setTimeout(resolve, 1000));
+      await Promise.race([save({ motion: motionOn ? "off" : "on" }), wait]);
+    }
+    setMotion(!motionOn);
+  };
   return (
     <footer className="foot">
       <div className="wrap foot-top">
@@ -317,6 +425,11 @@ function SiteFooter() {
                 Review
               </Link>
             </li>
+            {community && (
+              <li>
+                <Link to="/community">Community</Link>
+              </li>
+            )}
             <li>
               <Link to="/about">About</Link>
             </li>
@@ -346,7 +459,7 @@ function SiteFooter() {
           role="switch"
           aria-checked={motionOn}
           className="switch"
-          onClick={() => setMotion(!motionOn)}
+          onClick={() => void switchMotion()}
         >
           Motion
           <i aria-hidden="true" />
@@ -396,7 +509,7 @@ function MotionNotice() {
   if (!open) return null;
   return (
     <div className="notice" role="status">
-      <p>Animations are off because your system asks for less motion</p>
+      <p>Your system settings turned animations off</p>
       <button type="button" className="btn sm" onClick={() => setMotion(true)}>
         Turn on
       </button>

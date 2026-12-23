@@ -70,7 +70,7 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   grid-template-columns: minmax(0, 1fr);
-  padding-block: 96px 40px;
+  padding-block: 96px calc(40px + var(--notice, 0px));
 }
 .stage-pitch {
   font-size: 20px;
@@ -131,7 +131,7 @@
 .stage-nav {
   position: absolute;
   right: var(--gutter);
-  bottom: 40px;
+  bottom: calc(40px + var(--notice, 0px));
   display: flex;
   align-items: end;
   gap: 8px;
@@ -643,7 +643,7 @@
     min-height: 0;
   }
   .stage-body {
-    padding-bottom: 32px;
+    padding-bottom: calc(32px + var(--notice, 0px));
   }
   .stage-nav {
     position: static;
@@ -726,7 +726,7 @@
     background: linear-gradient(oklch(0.1 0.035 285 / 62%) 50%, transparent);
   }
   .stage-body {
-    padding-block: 80px 24px;
+    padding-block: 80px calc(24px + var(--notice, 0px));
   }
   .stage-pitch {
     font-size: 18px;

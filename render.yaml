@@ -29,3 +29,8 @@ services:
         value: "300000"
       - key: SERVER_TOMCAT_THREADS_MAX
         value: "40"
+      # The newer parts of the site (community, achievements, admin and so on; see
+      # docs/gamelarp-expansion.md). "true" turns them on. Uploaded pictures need a disk mounted at
+      # /data, which the free plan doesn't have: there they are gone after each deploy.
+      - key: FEATURES
+        value: "false"

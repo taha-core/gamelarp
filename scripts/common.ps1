@@ -26,6 +26,11 @@ $RootCnf = Join-Path $Tools "mysql-root.cnf"
 # The app's database login, passed to Spring Boot with --spring.config.additional-location.
 $DbProperties = Join-Path $Tools "gamelarp-db.properties"
 
+# The newer parts of the site on this computer: switches, keys, where uploads are kept.
+$LocalProperties = Join-Path $Tools "gamelarp-local.properties"
+$DataDir = Join-Path $Tools "gamelarp-data"
+$Backups = Join-Path $Tools "backups"
+
 $MySqlPort = 3306
 $AppPort = if ($env:PORT) { [int]$env:PORT } else { 8090 }
 $AppUrl = "http://localhost:$AppPort"
@@ -56,6 +61,21 @@ function New-Password {
     $rng.GetBytes($bytes)
     $rng.Dispose()
     return -join ($bytes | ForEach-Object { $alphabet[$_ % $alphabet.Length] })
+}
+
+# Copies the whole database into a file that mysql.exe can read back (see restore in the docs).
+function Backup-Database {
+    New-Item -ItemType Directory -Force $Backups | Out-Null
+    $file = Join-Path $Backups ("gamelarp-{0}.sql" -f (Get-Date -Format "yyyyMMdd-HHmmss"))
+    Invoke-Native {
+        & (Join-Path $MySqlBin "mysqldump.exe") "--defaults-extra-file=$RootCnf" --single-transaction --routines --hex-blob `
+            --default-character-set=utf8mb4 "--result-file=$file" gamelarp
+    }
+    if ($LASTEXITCODE -ne 0) {
+        Remove-Item $file -ErrorAction SilentlyContinue
+        throw "The database could not be copied to $file. Is the disk full?"
+    }
+    return $file
 }
 
 function Test-MySqlReady {

@@ -8,11 +8,15 @@ import com.gamelarp.web.MessageResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.DisabledException;
+import org.springframework.security.authentication.LockedException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.csrf.CsrfException;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.stereotype.Component;
 
@@ -42,7 +46,13 @@ public class JsonSecurityHandlers {
     }
 
     void loginFailure(HttpServletRequest request, HttpServletResponse response, AuthenticationException e) throws IOException {
-        write(response, HttpStatus.UNAUTHORIZED, new MessageResponse("Incorrect email or password."));
+        switch (e) {
+            case LoginProvider.CodeNeeded code -> write(response, HttpStatus.UNAUTHORIZED,
+                    Map.of("message", code.getMessage(), "twoFactorRequired", true));
+            case LockedException tooMany -> write(response, HttpStatus.TOO_MANY_REQUESTS, new MessageResponse(tooMany.getMessage()));
+            case DisabledException suspended -> write(response, HttpStatus.FORBIDDEN, new MessageResponse(suspended.getMessage()));
+            default -> write(response, HttpStatus.UNAUTHORIZED, new MessageResponse("Incorrect email or password."));
+        }
     }
 
     void logoutSuccess(HttpServletRequest request, HttpServletResponse response, Authentication auth) throws IOException {
@@ -56,8 +66,15 @@ public class JsonSecurityHandlers {
 
     /** Mostly a missing or outdated CSRF token, e.g. a tab left open across a restart. */
     void accessDenied(HttpServletRequest request, HttpServletResponse response, AccessDeniedException e) throws IOException {
-        write(response, HttpStatus.FORBIDDEN,
-                new MessageResponse("Your session expired. Refresh the page and try again."));
+        // With a good token it is the role that is missing.
+        boolean role = !(e instanceof CsrfException);
+        write(response, HttpStatus.FORBIDDEN, new MessageResponse(role ? "Your account isn't allowed to do that."
+                : "Your session expired. Refresh the page and try again."));
+    }
+
+    /** The database didn't answer, so nobody's login can be checked. */
+    void unavailable(HttpServletResponse response) throws IOException {
+        write(response, HttpStatus.INTERNAL_SERVER_ERROR, new MessageResponse("Something went wrong on the server. Please try again."));
     }
 
     private void write(HttpServletResponse response, HttpStatus status, Object body) throws IOException {

@@ -1,30 +1,45 @@
 # GameLarp
 
-A game discovery site: 300 games across 8 genres, with pain levels, screenshots, player reviews and a
-contact form. Players can create an account and keep their own library of the games they're playing,
-have finished, plan to play, put on hold or dropped.
+A game discovery site: 300 games across 8 genres, with pain levels, screenshots, trailers, player reviews
+and a contact form. Players can create an account, keep track of what they play and for how long, get
+suggestions for what to play next, and, if they want, share it with friends.
 
 - **Frontend:** React 19, TanStack Router and React Query, Tailwind CSS v4, built with Vite. GSAP 3
   animations.
 - **Backend:** Spring Boot 3.5 (Java 21) with Spring Data JPA and Spring Security, serving the
   site, the game images and a small JSON API.
-- **Database:** MySQL 8.4, holding accounts, libraries, reviews and contact messages.
+- **Database:** MySQL 8.4, holding everything players and administrators save.
 
-## Accounts and My Library
+[docs/gamelarp-expansion.md](docs/gamelarp-expansion.md) is the reference: how things are counted, who may
+do what, every setting, the connections to Steam and others, backups and going back to an older version.
+
+## Where things are
+
+| Page                        | What is there                                                                                                                           |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Library (`/library`)        | All games. Genre, pain and sort as before; more under **More filters** (platform, year, studio, time, controller, your PC, price)       |
+| A game (`/games/...`)       | Save it, screenshots, trailer, facts, prices, "Can you run it" with a check of your PC, achievements, reviews, discussions, Same energy |
+| Compare (`/compare`)        | Two to four games side by side, from the **Compare** button on a game                                                                   |
+| What to play next (`/next`) | Suggestions with the reason for each, and a random pick                                                                                 |
+| My Library (`/my-library`)  | Your games, wishlist, collections and tags, overview and calendar, year in review, import and export                                    |
+| Community (`/community`)    | Feed, friends, discussions, people to play with, leaderboard                                                                            |
+| Account (`/account`)        | Profile, settings, notifications, price alerts, achievements, security, connections, your data                                          |
+| Admin (`/admin`)            | Staff only: games, home page, messages, reports, players, numbers, log                                                                  |
 
 - **Log in / Create account** is at the right of the menu, or at `/login`. Accounts need a
   username, an email and a password of 8 to 72 characters with an uppercase letter, a lowercase
-  letter and a number. Passwords are stored only as bcrypt hashes.
+  letter and a number. Passwords are stored only as bcrypt hashes. An authenticator app can be added.
 - On any game page, pick a status (Playing, Completed, Plan to play, On hold, Dropped) to add the
-  game to your library, or use the button in the corner of any game card. Your status then shows on
-  that game's card everywhere on the site.
-- Search from any page with **/** or **Ctrl+K**.
-- **My Library** (`/my-library`, or your name in the menu) lists your games with counts per status
-  and hours logged. Click a status to filter by it, search by title, developer or genre,
-  sort five ways, change a game's status, edit hours and notes, or remove a game (with Undo).
+  game to your library, or use the button in the corner of any game card. The same menu has the heart,
+  the wishlist and "I own it".
+- Search from any page with **/** or **Ctrl+K**. It knows short names like "rdr2" and forgives typos.
 - A login lasts until the browser closes or after 12 hours without use. Logins are kept in the
-  server's memory, so restarting the server logs everyone out; libraries are kept in MySQL.
-- Reviews stay anonymous: anyone can post one, logged in or not.
+  server's memory, so restarting the server logs everyone out; everything else is kept in MySQL.
+- Anyone can post a review as a guest. Logged in, it can carry your name, and then you can change it.
+- Everything about other people is off until somebody switches it on: profiles start private.
+
+Everything that came after the first version can be switched off, all at once or piece by piece. See
+[Switches](docs/gamelarp-expansion.md#switches).
 
 ## Look and animations
 
@@ -69,7 +84,15 @@ The first run takes a few minutes. It:
    checksum. Nothing is installed system-wide, nothing needs admin rights, and deleting `..\tools`
    removes all of it.
 2. Creates the MySQL database `gamelarp` with random passwords (see [Database](#database)).
-3. Builds the React site and the Spring Boot server.
+3. Writes `..\tools\gamelarp-local.properties`: the switches (all on), where uploads go, and empty lines for
+   the keys of Steam and others. It is yours to edit, and isn't part of the project.
+4. Builds the React site and the Spring Boot server.
+
+The first run after an update from the first version also copies the database to `..\tools\backups`, before
+the new tables are added.
+
+**The first administrator:** create an account on the site, stop the server, then run
+`start.cmd -Admin yourname` once. More are made on the site, under Admin, Players.
 
 Later runs only rebuild what changed. The server then needs 10 to 60 seconds to start, depending
 on how busy the computer is. Add `-Rebuild` to force a full
@@ -98,6 +121,8 @@ Open http://localhost:5173. Vite forwards `/api` and `/images` to Spring Boot on
 | `npm run build`          | Builds the site into `backend/src/main/resources/static`                |
 | `npm test`               | Frontend unit tests (Vitest)                                            |
 | `npm run lint`           | ESLint                                                                  |
+| `npx prettier --check .` | Formatting                                                              |
+| `npx tsc --noEmit`       | Types                                                                   |
 | `mvn test` in `backend/` | Backend tests, against an in-memory database, so no MySQL is needed     |
 
 To run Maven yourself with the portable tools:
@@ -107,33 +132,76 @@ set JAVA_HOME=%CD%\..\tools\jdk-21.0.13.1+2
 ..\tools\apache-maven-3.9.16\bin\mvn -Dmaven.repo.local=..\tools\m2 -f backend\pom.xml test
 ```
 
+In PowerShell:
+
+```powershell
+$env:JAVA_HOME = "$PWD\..\tools\jdk-21.0.13.1+2"
+..\tools\apache-maven-3.9.16\bin\mvn.cmd "-Dmaven.repo.local=..\tools\m2" -f backend\pom.xml test
+```
+
+### The site without a server
+
+`scripts/pages.config.js` builds the browse-only copy for GitHub Pages into `..\pages-preview`. It has the
+library, search, comparison, the PC check and suggestions; accounts, reviews and messages say that they are
+off. To look at it the way it is published, under `/gamelarp/`:
+
+```
+npx vite build --config scripts/pages.config.js
+npx vite preview --config scripts/pages.config.js --port 4173 --host 127.0.0.1
+```
+
+Then open http://127.0.0.1:4173/gamelarp/. Neither command publishes anything.
+
+### Browser tests
+
+`e2e/` clicks through the site in an installed Chrome or Edge. The tests register players and write
+reviews, so point them at a server with a throwaway database, never at your own.
+
+```
+node e2e/run.mjs http://127.0.0.1:8090                      all journeys
+node e2e/run.mjs http://127.0.0.1:8090 guest tracking       some of them
+node e2e/run.mjs http://127.0.0.1:4173/gamelarp preview     the site without a server
+```
+
+A few need more than an address; [the reference](docs/gamelarp-expansion.md#browser-tests) lists it.
+
 ## How it fits together
 
 ```
-src/                  React app (pages in src/routes, game data in src/data/catalog.json)
+src/                  React app (pages in src/routes, game data in src/data)
 index.html            The page shell Vite builds from
 backend/
   pom.xml
   src/main/java/com/gamelarp/
-    account/          Accounts: register, current user (/api/auth/...)
-    library/          Each player's library (/api/library)
-    security/         Spring Security: logins, CSRF protection, security headers
-    review/           GET and POST /api/games/{slug}/reviews
+    account/          Accounts, settings, two-factor login, your data (/api/auth, /api/me)
+    library/          Each player's library, collections, tags, files (/api/library, /api/me)
+    history/, picks/  Overview, year in review, what to play next
+    community/        Profiles, friends, feed, discussions, reports
+    achievement/      Points, badges, challenges, leaderboard
+    review/           Reviews, ratings
     contact/          POST /api/contact
-    catalog/          Reads src/data/catalog.json, so the API knows which games exist
+    connect/          Steam, Discord, Epic, IGDB
+    price/            Prices, their history, alerts
+    admin/, media/    Staff pages and uploads
+    notice/           Notifications and email
+    catalog/          The games: src/data/catalog.json with what administrators changed on top
+    feature/          The switches
+    security/, setup/ Logins, CSRF protection, security headers, database start
     web/              Serves the site and images; turns errors into {"message": "..."}
   src/main/resources/
     application.properties
-    schema.sql        The MySQL tables, created on start if missing
+    db/migration/     The MySQL tables, in numbered steps that run once each (Flyway)
     public/images/    The game art (cover, hero and screenshots per game, plus WebP copies)
     static/           The built React site (generated by `npm run build`; not edited by hand)
-scripts/              start, stop and tool setup (PowerShell); make-art.mjs for the WebP copies
+e2e/                  Browser tests
+scripts/              start, stop, backup and tool setup (PowerShell); make-art.mjs for the WebP copies;
+                      catalog-manifest.mjs checks the games and their pictures
 ```
 
 Spring Boot serves everything from one address:
 
 - `/api/...` is the JSON API.
-- `/images/...` is the game art, cached by browsers for 7 days.
+- `/images/...` is the game art, cached by browsers for 7 days. `/media/...` is what was uploaded.
 - `/assets/...` holds the site's JavaScript and CSS. File names change on every build, so browsers
   cache them for a year.
 - Any other address, such as `/games/elden-ring`, returns the React app. React then shows the right
@@ -155,6 +223,17 @@ Spring Boot serves everything from one address:
 | `PATCH /api/library/{slug}`      | Any of `{status, hoursPlayed, notes}`                                             |
 | `DELETE /api/library/{slug}`     | Removes the game; returns 204                                                     |
 
+Those are the original ones, and they still work the same way. What came later:
+
+| Addresses                                                          | For                                                          |
+| ------------------------------------------------------------------ | ------------------------------------------------------------ |
+| `/api/features`, `/api/catalog`, `/api/ratings`, `/api/prices/...` | Anyone: switches, changed games, average ratings, prices     |
+| `/api/players/...`, `/api/threads/...`, `/api/shared/{token}`      | Anyone, as far as the owner allows                           |
+| `/api/library/{slug}/sessions`, `.../runs`, `.../restore`          | The player's own library                                     |
+| `/api/me/...`                                                      | The logged-in player: settings, collections, friends, alerts |
+| `/api/staff/...`                                                   | Moderators and administrators                                |
+| `/api/admin/...`                                                   | Administrators                                               |
+
 Invalid input gets `400 {"message": "..."}`, with the same wording the forms show. The library
 needs a login (`401` without one), and each player only ever sees their own.
 
@@ -170,6 +249,14 @@ accepts connections from this computer (127.0.0.1, port 3306).
 - **App login** (user `gamelarp`, access to the `gamelarp` database only):
   `..\tools\gamelarp-db.properties`
 - **Root login:** `..\tools\mysql-root.cnf`
+
+To copy it, with the uploads, to `..\tools\backups` while it runs:
+
+```
+powershell -ExecutionPolicy Bypass -File scripts\backup.ps1
+```
+
+[The reference](docs/gamelarp-expansion.md#restore) says how to put a copy back.
 
 To open a MySQL prompt:
 
@@ -187,6 +274,8 @@ SELECT * FROM contact_messages ORDER BY created_at DESC;
 SELECT game_slug, author_name, rating, body FROM reviews ORDER BY created_at DESC;
 UPDATE reviews SET is_published = FALSE WHERE id = 42;   -- hide a review without deleting it
 ```
+
+Reviews, messages, players and games can also be managed on the site, under Admin.
 
 To start over with an empty database, run `stop.cmd`, delete `..\tools\mysql-data`, and run
 `start.cmd` again.
@@ -243,12 +332,16 @@ deploys again.
 To read contact messages or manage accounts online, open **SQL Editor** in TiDB Cloud and use the
 queries from [Database](#database), for example `SELECT * FROM gamelarp.contact_messages;`.
 
+**Newer parts:** online they are off until you set `FEATURES` to `true` in Render. Uploaded pictures need a
+disk mounted at `/data`, which Render's free plan doesn't have. Email needs `MAIL_MODE=smtp` and a mail
+service. [The reference](docs/gamelarp-expansion.md#other-services) has every setting.
+
 **Other regions:** pick a TiDB region (for example Singapore, Oregon or N. Virginia), and set
 `region:` in `render.yaml` to the nearest Render region (`singapore`, `oregon` or `virginia`) before
 creating the Blueprint.
 
 **Differences from MySQL:** TiDB compares text case-sensitively by default and doesn't enforce the
-`CHECK` constraints in `schema.sql`. The API checks every value first and compares usernames and
+`CHECK` constraints in `db/migration`. The API checks every value first and compares usernames and
 emails ignoring case, so the site behaves the same. CI tests the Docker image against TiDB to keep
 it that way.
 
@@ -269,6 +362,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main`:
   pre-rendered HTML. Search engines that don't run JavaScript only see the page shell. The earlier
   hosted version rendered pages on the server; the trade-off is a much simpler setup that needs
   nothing but Java and MySQL.
-- Fonts load from Google Fonts. Everything else, images included, is served by Spring Boot.
-- There is no password reset: the site sends no email. To reset a password, delete the account in
-  MySQL (see above) and register again.
+- Everything the pages need comes from this server, fonts included. Only trailers play from Steam, once
+  somebody clicks play.
+- A password reset needs email. On your own computer nothing is sent: the emails are files in
+  `..\tools\gamelarp-data\mail`.

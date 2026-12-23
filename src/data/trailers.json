@@ -1,0 +1,1182 @@
+{
+  "elden-ring": {
+    "name": "ELDEN RING - Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1245620/468143/7a6be00f78fb0fd8b419e92cea72cc4a19ec45f8/1750650501/hls_264_master.m3u8"
+  },
+  "elden-ring-nightreign": {
+    "name": "ELDEN RING NIGHTREIGN The Forsaken Hollows - Official Gameplay Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2622380/2145248185/0188086733118d0a25281444c072fc11d7d9f4ab/1764807393/hls_264_master.m3u8"
+  },
+  "black-myth-wukong": {
+    "name": "Black Myth: Wukong - Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2358720/743632/6acf4311bb6a59d300b902ab6a3f445215089d9c/1750812851/hls_264_master.m3u8"
+  },
+  "sekiro": {
+    "name": "Sekiro™: Shadows Die Twice - Game of the Year Edition",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/814380/322401/63cf1fdf9c16536f04b08a5b1939909f7a99a340/1750586450/hls_264_master.m3u8"
+  },
+  "dark-souls": {
+    "name": "DARK SOULS: REMASTERED - Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/570940/630464638/1e50fce9cb5c144f01d5ca9ba26f67edd159ee69/1764973946/hls_264_master.m3u8"
+  },
+  "dark-souls-2": {
+    "name": "DARK SOULS™ II Scholar of the First Sin - Launch Trailer - ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/335300/33751/7a8e1d6308ff52d37af1e4bcc3d6747de2bd9cc8/1750510549/hls_264_master.m3u8"
+  },
+  "dark-souls-3": {
+    "name": "Dark Souls III - Pre-Order trailer (EN-ESRB)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/374320/48797/e6075d14ad252fe2660a62e7c8b7eaf0afa64096/1750520094/hls_264_master.m3u8"
+  },
+  "lies-of-p": {
+    "name": "Accolates Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1627720/614254/a2464aab03521fe2627046afc34a74067cca84fc/1750713680/hls_264_master.m3u8"
+  },
+  "dragon-ball-sparking-zero": {
+    "name": "DBSZ_NEO Launch Trailer _US",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1790600/1030873392/a6e35b3378c2b7f3e71cc5df4a4011760e8451d9/1785470010/hls_264_master.m3u8"
+  },
+  "dispatch": {
+    "name": "Reveal Trailer | Extended Cut",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2592160/785131/02f08f87bb165f1791b6b248e0fbc62f39754716/1750934476/hls_264_master.m3u8"
+  },
+  "undertale": {
+    "name": "UNDERTALE Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/391540/41087/3b1b45530651299a05801d7b2bdb0cae8f077bb0/1750524170/hls_264_master.m3u8"
+  },
+  "cyberpunk": {
+    "name": "Cyberpunk 2077 | Broken Dreams | Edgerunners 2 Update Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1091500/319068602/a0e7ceceecf759bf446feac0658b6fe58a970b94/1792676918/hls_264_master.m3u8"
+  },
+  "witcher-3": {
+    "name": "The Witcher 3: Wild Hunt — Remastered | Official Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/292030/511051216/5bbe135e5caf9dce45b1fb09a9d76373fb8977b8/1790683068/hls_264_master.m3u8"
+  },
+  "hollow-knight": {
+    "name": "Release Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/367520/89922/b71b6a50e9aa2334fddca8fa2197cb26a3640832/1750517691/hls_264_master.m3u8"
+  },
+  "silksong": {
+    "name": "Release Trailer English",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1030300/970174968/f2c514c96548048dd1dca6ef500877916b75fe5a/1755841475/hls_264_master.m3u8"
+  },
+  "assassins-creed-black-flag": {
+    "name": "Pirate Heist Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/242050/15752/d570d0efdda4600f0ba6cb47bb86cb612bcfcb89/1750486283/hls_264_master.m3u8"
+  },
+  "batman-arkham-knight": {
+    "name": "Updated Gotham is Mine Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/208650/33605/48fb1c9f09bee1d57ac8d8a29236ed26b07f9e19/1750493315/hls_264_master.m3u8"
+  },
+  "dead-space": {
+    "name": "Dead Space | Official Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1693980/536887/4bc39903cb1de775b3a2a9bc3b536f54da93ba32/1750726170/hls_264_master.m3u8"
+  },
+  "death-stranding": {
+    "name": "DS CP Hacking Trailer ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1190460/334753/d9bfdcb0a2d7c7340371a24d357a84018ef1caf8/1751201507/hls_264_master.m3u8"
+  },
+  "dying-light": {
+    "name": "DL SE Rework",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/239140/698096/dd7e6951d39ca12b2704b24e370e01e2efec03cf/1750483635/hls_264_master.m3u8"
+  },
+  "god-of-war": {
+    "name": "Features Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1593500/423179/503f509cd6c9964f790867e6cda8542789136b85/1750704708/hls_264_master.m3u8"
+  },
+  "metal-gear-rising": {
+    "name": "Launch Trailer (ESRB)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/235460/16286/206e789961508e887fd78cff091e0f569a65a0da/1750496629/hls_264_master.m3u8"
+  },
+  "metal-gear-solid-3": {
+    "name": "METAL GEAR SOLID Legacy Series Part 1 | ft. David Hayter",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2131650/674040/e32d88ab245ec92659ef0a6f8e1a692d76c11245/1750837083/hls_264_master.m3u8"
+  },
+  "nier-automata": {
+    "name": "ESRB EN Nier GOTY",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/524220/210992/beb9864ce143b699a3a117658413ac6b38451902/1750543704/hls_264_master.m3u8"
+  },
+  "phantom-blade": {
+    "name": "Phantom Blade Zero - Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/4115450/664334575/770d51a385d199e86d14445dfe938539582b6603/1792600747/hls_264_master.m3u8"
+  },
+  "resident-evil-4": {
+    "name": "07【RE4】_GELaunchPV_Multi_US_FullHD_ESRB_好評発売中.mp4",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2050650/657549/cb3c3f74c8ef584d34401e5786b1858845df8fbe/1750745214/hls_264_master.m3u8"
+  },
+  "resident-evil-village": {
+    "name": "Village_PV3_Multi_01_ESRB-EN_NoSub_FullHD.mp4",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1196590/353095/251a8a0976b88674e212a1502e7a37a50b3c1991/1750637451/hls_264_master.m3u8"
+  },
+  "risk-of-rain-2": {
+    "name": "CU6 - English - No Rating",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/632360/83804956/1baf9dbc3089c707258f7084315f4467e7fb3040/1750564385/hls_264_master.m3u8"
+  },
+  "sifu": {
+    "name": "Sifu Reveal Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2138710/524145/a30b31ec75a620d35da820e9ef3101ffbf42aedd/1750837290/hls_264_master.m3u8"
+  },
+  "spider-man-remastered": {
+    "name": "Launch Trailer (US-EN)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1817070/486856/c8923f57eef7c9e2b21688918ebe0054e76030f9/1750737947/hls_264_master.m3u8"
+  },
+  "stray": {
+    "name": "STRAY | Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1332010/480740/52e229bcff026b75925b610c8304660aba39c33a/1750673003/hls_264_master.m3u8"
+  },
+  "titanfall-2": {
+    "name": "Ultimate Edition Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1237970/292237/0984f8bd2d62e190c763cef85a909e030afd1b88/1750647686/hls_264_master.m3u8"
+  },
+  "hades": {
+    "name": "Hades - v1.0 Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1145360/312686/b0312c49135823cc34946e98148abfb8da71f0fb/1750627549/hls_264_master.m3u8"
+  },
+  "celeste": {
+    "name": "Launch",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/504230/143846/608cb7d60c10278f3107baf57a528e483a7cbc7b/1750539057/hls_264_master.m3u8"
+  },
+  "persona-5-royal": {
+    "name": "Launch Trailer (Unrated)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1687950/506609/4ee1371464ce2149f69f89c36b9f906e369db2f1/1750725763/hls_264_master.m3u8"
+  },
+  "red-dead-redemption-2": {
+    "name": "RDR2 Launch Trailer (US)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1174180/254050/b2cc520c692391e65f2d09067f95001dcf4b434d/1750634049/hls_264_master.m3u8"
+  },
+  "baldurs-gate-3": {
+    "name": "Baldur's Gate 3 - Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1086940/637951/59ca25b847b0e471638d1e2474acf71b068d57f0/1750615003/hls_264_master.m3u8"
+  },
+  "disco-elysium": {
+    "name": "Disco Elysium - The Final Cut - Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/632470/357391/40d4d0a212158209daf4efe0c8d98f90c1322e1b/1750564395/hls_264_master.m3u8"
+  },
+  "cuphead": {
+    "name": "Cuphead: The Delicious Last Course - Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/268910/476013/2be829e20a796ed2e0e707fb1c747e1d15f6fb25/1750499396/hls_264_master.m3u8"
+  },
+  "stardew-valley": {
+    "name": "Stardew Valley Trailer 1080p",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/413150/336433/0058de516bf7c46986ba1e81172ffd3c2ca6cad7/1750527541/hls_264_master.m3u8"
+  },
+  "ghost-of-tsushima": {
+    "name": "Launch Trailer (EN-US)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2215430/698141/03040bb2f64897340d437089399b9815d399e2e2/1750809557/hls_264_master.m3u8"
+  },
+  "armored-core-vi": {
+    "name": "ARMORED CORE VI FIRES OF RUBICON - Story Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1888160/601222/3676f0a33eab9d520ebd3e4d61ba0c7bf62a8062/1750739939/hls_264_master.m3u8"
+  },
+  "devil-may-cry-5": {
+    "name": "01-DMC5_DLC-PV_Steam_ESRB_EN.mp4",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/601150/334696/83816cc00a1f3b4b5af9f6ea31f9f5c7a7832429/1750560156/hls_264_master.m3u8"
+  },
+  "resident-evil-2": {
+    "name": "01-RE2_LaunchTrailer_Steam_ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/883710/207142/d7a83bb3e6664cc95d2e661679eb6a7ff5b7f538/1750593004/hls_264_master.m3u8"
+  },
+  "silent-hill-2": {
+    "name": "SH2_Launch",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2124490/768821/b4cc65bd4a85849c5cc8f4cd65bbb1974cdce0f3/1750837073/hls_264_master.m3u8"
+  },
+  "doom-eternal": {
+    "name": "Mods Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/782330/1058653592/9f0464e095deedf33609b7717ae0390d6fa20ffb/1755007462/hls_264_master.m3u8"
+  },
+  "hi-fi-rush": {
+    "name": "Hi-Fi RUSH | Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1817230/1666817001/b4923fadd44dd5642228e85bc522ac6f739a781e/1762755913/hls_264_master.m3u8"
+  },
+  "outer-wilds": {
+    "name": "Outer Wilds | Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/753640/273682/2f2fdd9086d95ee6dde3cd4dc7d70975d6c6bc81/1750579139/hls_264_master.m3u8"
+  },
+  "clair-obscur-expedition-33": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1903340/876247/5c4709c3a98d932003a6b85bd5e4bfcd6a777e7a/1748581603/hls_264_master.m3u8"
+  },
+  "blasphemous": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/774361/242748/21bde5fcd291918c3914272179bab4cc4715a91c/1750582360/hls_264_master.m3u8"
+  },
+  "balatro": {
+    "name": "Accolades Gameplay Video",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2379780/581550014/e9a47276c1efe4165c2e25e35a06d417d78e1724/1758033766/hls_264_master.m3u8"
+  },
+  "forza-horizon-5": {
+    "name": "Forza Horizon 5 Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1551360/442268/66eddb8cdf196bf7c8d9bb8e8895bd7f60133cc1/1750700745/hls_264_master.m3u8"
+  },
+  "civilization-vi": {
+    "name": "Civilization VI Launch Trailer - ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/289070/76616/f09b19535e8ceef09ce6548300cd27f949b52678/1750500599/hls_264_master.m3u8"
+  },
+  "xcom-2": {
+    "name": "XCOM 2 - Launch Trailer - ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/268500/51671/7f347059cb4a0a9fa2d45369a8391397e51fad67/1750499227/hls_264_master.m3u8"
+  },
+  "slay-the-spire": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/646570/205320/640196deb3169b2a1667340ab45f229af73caba7/1750566635/hls_264_master.m3u8"
+  },
+  "portal-2": {
+    "name": "Portal 2 E3 Demo (Excursion Funnels)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/620/3746/0f4bee66d490b637707ac4fca3e850f2cc2d3b2a/1750108721/hls_264_master.m3u8"
+  },
+  "nioh-2": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1325200/346472/4d5f1d1a09b82c85f3c27946ccdfe3bda2d837a9/1750672524/hls_264_master.m3u8"
+  },
+  "wolfenstein-ii-the-new-colossus": {
+    "name": "Accolade TV Spot",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/612880/131488/add14f80e826a1b2e752ae8a2df6e5327a37ac6c/1750562487/hls_264_master.m3u8"
+  },
+  "ori-and-the-will-of-the-wisps": {
+    "name": "Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1057090/275562/d5ae82dcc0983c4d675ca617dc205a8d444d4f44/1750610401/hls_264_master.m3u8"
+  },
+  "dragon-quest-xi-s": {
+    "name": "ESRB EN DQXI S Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1295510/328574/d2fd3aecce09d0fdcea77b97dda112a623b3fc9e/1750670060/hls_264_master.m3u8"
+  },
+  "outlast-2": {
+    "name": "Outlast II Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/414700/99408/45f688d84470172955e8fbe0c06121287a642db1/1750527673/hls_264_master.m3u8"
+  },
+  "tunic": {
+    "name": "Tunic Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/553420/1799901029/e20fb5fc701a9f120e06959a878badca28cc96c4/1781189643/hls_264_master.m3u8"
+  },
+  "grand-theft-auto-v": {
+    "name": "A Safehouse in the Hills - ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/3240220/208073939/d61bc1dd4d822b890ff453501daf280979a71ed8/1765478586/hls_264_master.m3u8"
+  },
+  "euro-truck-simulator-2": {
+    "name": "Euro Truck Simulator 2 2022 Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/227300/455253/f717b44f949ed6c824778b30d516147bdaaad95a/1750482436/hls_264_master.m3u8"
+  },
+  "pizza-tower": {
+    "name": "Pizza Tower Steam Page",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2231450/517891/08c0a6646ad445b14df533372fc734491bdfecfd/1750809568/hls_264_master.m3u8"
+  },
+  "mortal-kombat-11": {
+    "name": "New Era",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/976310/332672/8f6e1b6366ce432e28d6e3df6d5b97e09a0a0a44/1750603056/hls_264_master.m3u8"
+  },
+  "mewgenics": {
+    "name": "Mewgenics launch trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/686060/2144328071/998e2b4aa9b4bc2bfbb56b778251afe3eb18fb8a/1770732828/hls_264_master.m3u8"
+  },
+  "divinity-original-sin-2": {
+    "name": "Divinity: Original Sin 2 - Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/435150/121883/ccbcafb42a53360716b3c81a97ef8398bb580cc0/1750530604/hls_264_master.m3u8"
+  },
+  "superhot": {
+    "name": "SUPERHOT is the most innovative FPS I've played in years",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/322500/95873/ec0a2a897a1ee7eadb94d930eede6fbf9737c5d1/1750508348/hls_264_master.m3u8"
+  },
+  "gris": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/683320/200460/29cbf23d07e46655693d40aed594510666e087e6/1750570724/hls_264_master.m3u8"
+  },
+  "the-last-of-us-part-ii": {
+    "name": "Launch Trailer (US-EN)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2531310/861867/c3dedb932f9954828dc34ded348a15bcdbe22d79/1750816628/hls_264_master.m3u8"
+  },
+  "need-for-speed-heat": {
+    "name": "GamePlay Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1222680/350097/52436a04d54fe16910f5bf8530e26b203f8b53f8/1750644723/hls_264_master.m3u8"
+  },
+  "overcooked-2": {
+    "name": "Moon Harvest Update",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/728880/316103/1b19211ee13dc4881fae850c036de885578dc15c/1750576130/hls_264_master.m3u8"
+  },
+  "hitman-world-of-assassination": {
+    "name": "Bawma",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1659040/1469813333/1fcb22a466fe8163faca2eed4d5fdff7c1381d30/1795536906/hls_264_master.m3u8"
+  },
+  "dwarf-fortress": {
+    "name": "Siege Update Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/975370/1146459700/e5104bcd6cee734f4767df96b1c464f07642f3b0/1762193742/hls_264_master.m3u8"
+  },
+  "the-elder-scrolls-v-skyrim": {
+    "name": "Skyrim Special Edition Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/489830/77128/20c56f14e492b05846f7262a246b4e4f0d455f7f/1750536877/hls_264_master.m3u8"
+  },
+  "borderlands-3": {
+    "name": "Launch Trailer - EN - ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/397540/435191/8e6ee7ba16b96004a7b685c465f461d586073a0e/1750525728/hls_264_master.m3u8"
+  },
+  "spelunky-2": {
+    "name": "Spelunky 2 Gameplay Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/418530/304044/9ec6d8fef069689016e89d867cedbf4fbd2318fc/1750528176/hls_264_master.m3u8"
+  },
+  "deus-ex-human-revolution": {
+    "name": "DXHRDC Trailer ESRB EN",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/238010/58531/179b2c577020c09e4aaeddd60aaba3ef049efb13/1750483257/hls_264_master.m3u8"
+  },
+  "silent-hill-f": {
+    "name": "SILENT HILL f_Accolade Trailer (ESRB)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2947440/879956746/0d766e66fdf2ebd6284b1d7ed9e783de14e2ce40/1762933806/hls_264_master.m3u8"
+  },
+  "it-takes-two": {
+    "name": "Official Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1426210/356092/0165ad2494097e40af29c015e8948175c3fb97a8/1750688156/hls_264_master.m3u8"
+  },
+  "tomb-raider": {
+    "name": "TR- Launch and Accolades ESRB ENG",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/203160/57098/4bcab49b1ca8854f48021efbdbf1ea4e18d78c7a/1750498846/hls_264_master.m3u8"
+  },
+  "stellaris": {
+    "name": "Anniversary Trailer 2024",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/281990/697519/ffaae49b5a49dfc92b227718ab057d321e644404/1750489080/hls_264_master.m3u8"
+  },
+  "lords-of-the-fallen": {
+    "name": "Version 2.5 Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1501750/170487388/1b8a50508c583d875392102479968527163a79ca/1765529793/hls_264_master.m3u8"
+  },
+  "half-life-2": {
+    "name": "Half-Life 2 Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/220/786885/faaab313be3601c35e8790f0eb2f6b32e5eda63b/1749861546/hls_264_master.m3u8"
+  },
+  "shovel-knight-treasure-trove": {
+    "name": "Shovel Knight: Treasure Trove",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/250760/256788/c08f88e39c2f3c44191ccd8d83890f90e1f79fd1/1750497094/hls_264_master.m3u8"
+  },
+  "persona-3-reload": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2161700/656756/9fed076b451856cfc15554fc6717dc9c600298f8/1750777513/hls_264_master.m3u8"
+  },
+  "phasmophobia": {
+    "name": "Edgefield Rework",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/739630/1507179280/d2fca297b11588416ed76b058ef91b8c9d44fe70/1796732427/hls_264_master.m3u8"
+  },
+  "bastion": {
+    "name": "Bastion Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/107100/5553/65889a52860043dc6d95ed434f355583c9d77804/1750498453/hls_264_master.m3u8"
+  },
+  "sleeping-dogs": {
+    "name": "Sleeping Dogs Definitive Edition 101 ESRB EN",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/307690/25935/fa2e106a2c27d0e440a90603431ee6ca79d98ffb/1750504530/hls_264_master.m3u8"
+  },
+  "sid-meiers-civilization-v": {
+    "name": "Civ V - Launch - ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/8930/1316803383/46d613e3c03ec165f10b48b48539d7a59734382b/1797462555/hls_264_master.m3u8"
+  },
+  "indiana-jones-and-the-great-circle": {
+    "name": "Launch Trailer EN",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2677660/791012/102dce50e8b41d127d2c45878d8e6edef2dd85b3/1750818456/hls_264_master.m3u8"
+  },
+  "helldivers-2": {
+    "name": "Devoid of Liberty",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/553850/97059895/43cbd15ee5e1bd1be5aef57dd4a093d448e2d7f5/1788431043/hls_264_master.m3u8"
+  },
+  "satisfactory": {
+    "name": "1.2 Update",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/526870/462238411/2d668f54a6bd38f6653385c250d3050f98b1d684/1780411278/hls_264_master.m3u8"
+  },
+  "star-wars-knights-of-the-old-republic": {
+    "name": "KOTOR Opening Crawl",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/32370/67706/67e888c01cfec7cd9a28aa4658f9cb16dee9a4fd/1750485028/hls_264_master.m3u8"
+  },
+  "resident-evil-requiem": {
+    "name": "07_RE9_LaunchPV_Multi_US_FullHD_ESRB.mp4",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/3764200/348509258/64a7996bdd071550d0ca81f57b6474e3e6c954e1/1771907913/hls_264_master.m3u8"
+  },
+  "return-of-the-obra-dinn": {
+    "name": "Announcement",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/653530/183863/74b83c24f842bfa11fd5e45b0a8322446c9fd813/1750567368/hls_264_master.m3u8"
+  },
+  "marvels-spider-man-miles-morales": {
+    "name": "Launch Trailer (US-EN)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1817190/511935/1557888f7cb7bf7f56fb3b43c00daf9537f374ca/1750737979/hls_264_master.m3u8"
+  },
+  "trackmania": {
+    "name": "Welcome to the Club Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2225070/1852860059/9963274c34a18abed6e15c98fa4fd48153473c30/1768945479/hls_264_master.m3u8"
+  },
+  "a-plague-tale-requiem": {
+    "name": "A Plague Tale: Requiem - Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1182900/511732/2f9fb439ffce76b95396f9902ebcfb2c7bd7e1c6/1750635289/hls_264_master.m3u8"
+  },
+  "katana-zero": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/460950/218947/bba8c4e016866bae99d0059e424a63997092ec6d/1750533916/hls_264_master.m3u8"
+  },
+  "against-the-storm": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1336490/660550/41641960e08bbf11c6208f797d2e982c4cc3d89d/1750673929/hls_264_master.m3u8"
+  },
+  "fallout-4": {
+    "name": "Creations Bundle Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/377160/1672571219/644e16118aab9bd7107055611003b0383f459b6a/1762791676/hls_264_master.m3u8"
+  },
+  "deep-rock-galactic": {
+    "name": "Season 07 - Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/548430/278524883/2538d0edf6fded7b789e214b8bd1c86cce530512/1796293639/hls_264_master.m3u8"
+  },
+  "limbo": {
+    "name": "LIMBO-30sek",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/48000/357935/8d388f19ab7f4f7526b49e98d473dc832b6dda87/1750480954/hls_264_master.m3u8"
+  },
+  "the-outer-worlds": {
+    "name": "The Outer Worlds - Come to Halcyon Trailer ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/578650/321019/f7e90ddf16316c4f4e85e5855092ff97159d7051/1750552975/hls_264_master.m3u8"
+  },
+  "assetto-corsa": {
+    "name": "Assetto Corsa Bonus Pack",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/244210/138815/a371766cd8ea993e8a1046624d56227f427d6a3d/1750487015/hls_264_master.m3u8"
+  },
+  "unpacking": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1135690/412839/1c63f1d588a1925cc567070e0cc1b8ab51943bf3/1750625906/hls_264_master.m3u8"
+  },
+  "star-wars-jedi-survivor": {
+    "name": "Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1774580/586184/f723655828cd2d57318ebe145cc974c851241494/1750734365/hls_264_master.m3u8"
+  },
+  "ftl-faster-than-light": {
+    "name": "FTL Faster Than Light Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/212680/9010/3b8455f5c0716335bcf4719fcbe479b01da86a82/1750480987/hls_264_master.m3u8"
+  },
+  "monster-hunter-world": {
+    "name": "191128_防衛隊派生武器_English_US_STEAM版",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/582010/255950/5dffee8057c4005eb9c3f7c6443b16a42b58f208/1750555191/hls_264_master.m3u8"
+  },
+  "left-4-dead-2": {
+    "name": "Left 4 Dead - The Sacrifice Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/550/4183/7fdfab73a52d6b4e69a693f77c66620c53086cbd/1749861554/hls_264_master.m3u8"
+  },
+  "subnautica": {
+    "name": "Subnautica Gameplay Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/264710/143519/33594902d34e588ce90d9905c30aa902198fea59/1750490623/hls_264_master.m3u8"
+  },
+  "yakuza-0": {
+    "name": "Launch Trailer ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/638970/175711/f9953ae4abf48489ce71ba89ac93d602601cfc47/1750565386/hls_264_master.m3u8"
+  },
+  "until-dawn": {
+    "name": "Launch",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2172010/760742/35c094b8e4b0a4dfca40d451b6b7a0830d4796a9/1750791789/hls_264_master.m3u8"
+  },
+  "to-the-moon": {
+    "name": "To the Moon - Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/206440/171680/f0baf6d86a109b64afa2b67a6e75464d0363ee93/1751249066/hls_264_master.m3u8"
+  },
+  "assassins-creed-ii": {
+    "name": "Assassins Creed 2 Developer Diary 2",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/33230/2418/5dc59bbf901f7b3f7d4ae07e9fbd6b33ddeffb11/1750485094/hls_264_master.m3u8"
+  },
+  "age-of-empires-iv": {
+    "name": "Age IV Anniversary Launch Trailer (10/2022)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1466860/508877/3b34a780bf9c93550bcbdb69b2c251f2445497b0/1750692421/hls_264_master.m3u8"
+  },
+  "peak": {
+    "name": "The Final Ascent Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/3527290/1585242327/11b9dd1a0e2f05f7ed3e22255990a2293bacb8b9/1786469033/hls_264_master.m3u8"
+  },
+  "doom": {
+    "name": "DOOM Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/379720/58691/954a3b4e4cfc0e0015a79e5316b66f49a82edd83/1750521227/hls_264_master.m3u8"
+  },
+  "dead-cells": {
+    "name": "Dead Cells - Accolade Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/588650/231061/8fe407db503493211097e9898f58ae600559a2a3/1750557235/hls_264_master.m3u8"
+  },
+  "final-fantasy-x-x-2-hd-remaster": {
+    "name": "FINAL FANTASY X / X-2 OUT NOW ESRB EN",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/359870/58596/beed8ecae6fb3a3fffe93e6a7ad1dfd12bd3227f/1750515690/hls_264_master.m3u8"
+  },
+  "soma": {
+    "name": "Safe Mode trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/282140/135981/736c3004f24ebe33781b0a0479d5045708150f04/1750489206/hls_264_master.m3u8"
+  },
+  "blue-prince": {
+    "name": "Blue Price mac release trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1569580/1697677063/cde24ad38dd96c64bda898184bc9dab9f72281f1/1758811464/hls_264_master.m3u8"
+  },
+  "days-gone": {
+    "name": "Launch US EN",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1259420/370276/27a06e5be3593d3a9a4a3283b47756076674c254/1750655944/hls_264_master.m3u8"
+  },
+  "hot-wheels-unleashed-2": {
+    "name": "HOT WHEELS UNLEASHED™ 2 - Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2051120/620020/3e61309fef7e4f9b8517898d91afc616cc08f985/1750745322/hls_264_master.m3u8"
+  },
+  "dave-the-diver": {
+    "name": "DAVE THE DIVER_DIVE IN NOW Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1868140/581787/bef9ffd11e17bcfa42e6609682e42cc296264c3f/1750739131/hls_264_master.m3u8"
+  },
+  "street-fighter-6": {
+    "name": "SF6_TIFA_Gameplaytrailer_Multi_EN_ESRB_HD_Steam",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1364780/685887845/290142c2b93f6a0ac3ca2cc736c4e54186016ac1/1796950813/hls_264_master.m3u8"
+  },
+  "plants-vs-zombies": {
+    "name": "Plants vs. Zombies Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/3590/1872/82d45bb1a27d4352d0d0dc2c360c790e6d396b1e/1750483994/hls_264_master.m3u8"
+  },
+  "dragon-age-origins": {
+    "name": "Sacred Ashes",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/47810/350137/cd160b04f45c6191dc8962a6771998e89e22c4c1/1750480954/hls_264_master.m3u8"
+  },
+  "battlefield-1": {
+    "name": "EA Play Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1238840/303583/a81d74a5289ae78f6e410c785363ddb176f7ccb3/1750647980/hls_264_master.m3u8"
+  },
+  "fez": {
+    "name": "Fez Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/224760/10766/ffa296a8dc18b1a7143e3e56751531c4f883173b/1750481971/hls_264_master.m3u8"
+  },
+  "horizon-forbidden-west": {
+    "name": "full launch trailer EN_US",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2420110/673729/da330af842f0deee5a8b1b84a79c0f1cd24f68df/1750814445/hls_264_master.m3u8"
+  },
+  "ea-sports-wrc": {
+    "name": "WRC 24 - Hard Chargers Reveal Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1849250/857532/560cc3226fd43b061462d8b6b7b22d8dbf896d92/1750738556/hls_264_master.m3u8"
+  },
+  "untitled-goose-game": {
+    "name": "Untitled Goose Game - Sept 2020 Update",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/837470/311344/eb35b8e069dc278470b128249ce0a7a6399cd8a5/1750587884/hls_264_master.m3u8"
+  },
+  "dishonored-2": {
+    "name": "Live Action",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/403640/77527/742d9071b812781ceb251d2731d09d4684a362e1/1750526206/hls_264_master.m3u8"
+  },
+  "factorio": {
+    "name": "Trailer 2026",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/427520/1108091343/7da3382612e9e73087314dfcc36ec9e6843d8866/1792744359/hls_264_master.m3u8"
+  },
+  "kingdom-come-deliverance": {
+    "name": "Kingdom Come: Deliverance – Rex, Familia et Ultio",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/379430/106515/7ebae3c59dd8f446e0baefcdf61ecc9278223ca1/1750521127/hls_264_master.m3u8"
+  },
+  "halo-the-master-chief-collection": {
+    "name": "Accolades",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/976730/343221/c4201ae2b2ab5907068af2bb2c909610f7a173bb/1750603089/hls_264_master.m3u8"
+  },
+  "the-binding-of-isaac-rebirth": {
+    "name": "The Binding of Isaac: Rebirth teaser",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/250900/24525/9792b630ba0f19aae9c9a814b16b15b4e04ef2dc/1750497097/hls_264_master.m3u8"
+  },
+  "diablo-iv": {
+    "name": "Story Trailer (enUS)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2344520/65795957/a4d73ca37c8962151645aec0dcdb5041eaf9fdb3/1775519629/hls_264_master.m3u8"
+  },
+  "dredge": {
+    "name": "DREDGE: Complete Edition Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1562430/751913/2f166531a359b6bbad73e42bb417a30b2eb61798/1750701525/hls_264_master.m3u8"
+  },
+  "heavy-rain": {
+    "name": "Heavy Rain Steam Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/960910/282745/d2447ebacb226b5338529ea6ccb1eef4c11fa281/1750601270/hls_264_master.m3u8"
+  },
+  "assassins-creed-shadows": {
+    "name": "Gameplay Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/3159330/945119520/7643be217d9d4d581bcecbfc6b109d269d2ced96/1758297532/hls_264_master.m3u8"
+  },
+  "europa-universalis-iv": {
+    "name": "Europa Universalis IV: 10th Anniversary Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/236850/592925/9956cfde3066da891920dcc5ee5886cd53bf850a/1750496978/hls_264_master.m3u8"
+  },
+  "remnant-from-the-ashes": {
+    "name": "Remnant: From the Ashes | Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/617290/249275/4c4d3ba137026e9365f1950a6d5dcb0ae71358c1/1750563031/hls_264_master.m3u8"
+  },
+  "bioshock": {
+    "name": "BioShock: Legacy Edition - ESRB - EN",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/409710/1772418548/6a92b2eaa51ca1ebec9a38c399c747f2a8d10e7e/1796291809/hls_264_master.m3u8"
+  },
+  "blasphemous-2": {
+    "name": "Blasphemous 2 - The Third Sin",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2114740/603832258/bf8e065f906893eed1609244ae7d5b587aa63388/1780510831/hls_264_master.m3u8"
+  },
+  "chrono-trigger": {
+    "name": "ESRB EN Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/613830/149339/2c97c5df943895d1ba4bef8d9c33e6a3559a7d51/1750562659/hls_264_master.m3u8"
+  },
+  "little-nightmares": {
+    "name": "Little Nightmares Accolade Trailer ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/424840/127256/2b3b03da446faada11132a61cd2c710fc0d92af1/1750529351/hls_264_master.m3u8"
+  },
+  "deaths-door": {
+    "name": "Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/894020/388354/7a1bbbcec4288bf50bbcc30ffba7b42e83b22839/1750594138/hls_264_master.m3u8"
+  },
+  "grand-theft-auto-iv": {
+    "name": "Grand Theft Auto IV Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/12210/1480/2ac38e312262ed413f34b3d532d48479007d6778/1750484503/hls_264_master.m3u8"
+  },
+  "snowrunner": {
+    "name": "SnowRunner - Season 19: Research and Restore",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1465360/1436253773/af28cc40933b51ace74e5ed2a3df7698486ef6a1/1792500965/hls_264_master.m3u8"
+  },
+  "cocoon": {
+    "name": "COCOON | Available Now",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1497440/612785/ccaa0c1e3a0a9f922eb74c51a83e59db2f0d58c5/1750695526/hls_264_master.m3u8"
+  },
+  "guilty-gear-strive": {
+    "name": "GGST Season5 Ragna the Bloodedge",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1384160/213032086/626616cbd5f05e4d4cb5dcce0aefdced8f727db2/1796968993/hls_264_master.m3u8"
+  },
+  "anno-1800": {
+    "name": "B-roll",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/916440/518140/f45cf00815d08e86c29c6a99071110d2cf702711/1750595779/hls_264_master.m3u8"
+  },
+  "pillars-of-eternity": {
+    "name": "Pillars of Eternity - Turn Based Mode",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/291650/2065935935/59ad9848fa52ad22867c353d3e052c9cbb4c9e2e/1774968330/hls_264_master.m3u8"
+  },
+  "resident-evil-3": {
+    "name": "PV1_Multi_ESRB_Nosub_1080p.mp4",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/952060/256907/5141d813edc8089d554b7e98bda705dce4d99409/1750601413/hls_264_master.m3u8"
+  },
+  "firewatch": {
+    "name": "Firewatch: \"Trowel\"",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/383870/51535/3869ddcafeecca7cb279847f4482010fc7886f8b/1750522063/hls_264_master.m3u8"
+  },
+  "uncharted-legacy-of-thieves-collection": {
+    "name": "Launch Trailer (US-EN)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1659420/504310/8f30b7f0dfd643ce47a42a82c5babcf1a6694457/1750721102/hls_264_master.m3u8"
+  },
+  "burnout-paradise-remastered": {
+    "name": "The Race is On",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1238080/287500/cb0700c23687fa06dd54abaf18d23897df48f8f9/1750647922/hls_264_master.m3u8"
+  },
+  "among-us": {
+    "name": "Influencer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/945360/878850778/ab7f0e7a1086031364dfe3853326f1b1f445bf08/1792181339/hls_264_master.m3u8"
+  },
+  "far-cry-3": {
+    "name": "Far Cry 3 Revealed Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/220240/9966/8e70f954ee07e5c2e8b68e6bc5df4de4726ee2b2/1750481561/hls_264_master.m3u8"
+  },
+  "darkest-dungeon": {
+    "name": "Official Release Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/262060/50503/a313852a4becb5f5e662685db8e57a8283b7cd85/1750497858/hls_264_master.m3u8"
+  },
+  "the-elder-scrolls-iv-oblivion-remastered": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2623190/872641/f7d60c0dfadccc089788d3370c224f90cd7fa80f/1750817509/hls_264_master.m3u8"
+  },
+  "metro-exodus": {
+    "name": "Metro Enhanced Uncovered - ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/412020/367730/d12ab0a984d079921fa2463d5ebfb0b65a65865e/1750530039/hls_264_master.m3u8"
+  },
+  "noita": {
+    "name": "Noita - 1.0 Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/881100/318644/b853dbe56ac169124a412e8ce28bac0b89558f33/1750592906/hls_264_master.m3u8"
+  },
+  "nier-replicant": {
+    "name": "ESRB EN Launch NierRep",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1113560/364046/8aa7256a9c8fc57e446238889bab776bb532d0fe/1750621717/hls_264_master.m3u8"
+  },
+  "dying-light-2-stay-human": {
+    "name": "Reloaded Edition Trailer EN",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/534380/665699/3389b844e1e05cf3ee6d6812f2e7d6cde1d719b5/1750547005/hls_264_master.m3u8"
+  },
+  "split-fiction": {
+    "name": "Split Fiction | Official Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2001120/854995/3730871b30a32f17510f03e0dc85913eccb0186b/1748810947/hls_264_master.m3u8"
+  },
+  "rise-of-the-tomb-raider": {
+    "name": "ROTTR Make Your Mark ESRB ENG",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/391220/48775/f065dcb446b4c3fa46f65c52e950e246843cb47f/1750524075/hls_264_master.m3u8"
+  },
+  "xcom-enemy-unknown": {
+    "name": "XCOM EU Last Stand Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/200510/8910/8b0e4b2b726742d843d80933dc78ad40ff459395/1750492798/hls_264_master.m3u8"
+  },
+  "stellar-blade": {
+    "name": "Full Launch trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/3489700/2090056095/b477a4d790ad0e1220c483843f85ce518cf9b2df/1750826285/hls_264_master.m3u8"
+  },
+  "half-life-alyx": {
+    "name": "Half-Life: Alyx Announce Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/546560/253732/6dc0a5b4a9f2bb0ea9e74ea2bdd4647eb09e1f4d/1749861541/hls_264_master.m3u8"
+  },
+  "terraria": {
+    "name": "Terraria: Bigger & Boulder Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/105600/1114648825/03d62ed8c2a353ea17f36caf492d053746655032/1769541214/hls_264_master.m3u8"
+  },
+  "persona-4-golden": {
+    "name": "ReLaunch Trailer Jan 2023 (Unrated)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1113000/526989/beba10c5133a33f0eef776483b1d49f2a4909f28/1750620594/hls_264_master.m3u8"
+  },
+  "lethal-company": {
+    "name": "Lethal Company - Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1966720/593018/d94ebe61f51f602028df99031bafd2ae075b1132/1750743020/hls_264_master.m3u8"
+  },
+  "transistor": {
+    "name": "Transistor - Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/237930/20996/8b1943f7505da5232c4f37f167006e1a2b9f80f7/1750483205/hls_264_master.m3u8"
+  },
+  "batman-arkham-asylum": {
+    "name": "Batman Game of the Year Edition Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/35140/3400/00c700e321bc8ae62d16985ff36761b4e5553dd7/1750485156/hls_264_master.m3u8"
+  },
+  "sid-meiers-civilization-vii": {
+    "name": "Test of Time - ESRB - English",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1295660/753557838/239aac31c7b06b2a170edfade1608777e15dffd7/1779099423/hls_264_master.m3u8"
+  },
+  "grounded": {
+    "name": "Grounded: Fully Yoked Edition Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/962130/687764/976f193bd9c741e9ba4bad1472a1a440891b60af/1750601482/hls_264_master.m3u8"
+  },
+  "vampire-survivors": {
+    "name": "Refreshed Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1794680/598026/b3a9771de005c30237b53d84932fd2e792f298c0/1750736849/hls_264_master.m3u8"
+  },
+  "oxygen-not-included": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/457140/235588/6bfaaf567e91449bf61db285e5b670ebd49503ba/1750532793/hls_264_master.m3u8"
+  },
+  "final-fantasy-vii-remake-intergrade": {
+    "name": "ESRB_EN",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1462040/448849/9cebfd6851e2861a87c90e58db2cdb5476f43801/1750691718/hls_264_master.m3u8"
+  },
+  "alan-wake": {
+    "name": "Alan Wake Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/108710/6835/4ed6b629bedc7607badfcde88f72e53f5df3364e/1750492670/hls_264_master.m3u8"
+  },
+  "papers-please": {
+    "name": "Papers, Please Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/239030/12493/25e308189ca35ef9ac9811b3c9ddc34088016038/1750483398/hls_264_master.m3u8"
+  },
+  "ratchet-and-clank-rift-apart": {
+    "name": "Launch Trailer (EN-US)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1895880/590492/d48d35f066a7eecee44530b4991ba8a276f2714d/1750740363/hls_264_master.m3u8"
+  },
+  "beamng-drive": {
+    "name": "Showcase Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/284160/757638/a00637fca41f0def6f8ed03b142736fd4d4dacfb/1750489692/hls_264_master.m3u8"
+  },
+  "hellblade-senuas-sacrifice": {
+    "name": "Enhanced for PC",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/414340/416147/373321aa603c3f1794b4f1bbeb4298ae65b71d1d/1750527661/hls_264_master.m3u8"
+  },
+  "psychonauts-2": {
+    "name": "Psychonauts 2 // Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/607080/399707/dd325fd4be0ba8834af8868c983117e61780115c/1750561704/hls_264_master.m3u8"
+  },
+  "slay-the-spire-2": {
+    "name": "Slay the Spire 2 - Early Access Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2868840/1627257579/a83072d3f9fb135618cc17b8390a50a19656a00d/1771464864/hls_264_master.m3u8"
+  },
+  "starfield": {
+    "name": "Free Lanes Update",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1716740/1715467803/6c43957e8c847d5445cfd951f9ca1b0e3176b79d/1773679572/hls_264_master.m3u8"
+  },
+  "apex-legends": {
+    "name": "Apex Legends: Cipher Gameplay Trailer WW ",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1172470/756891131/fee6a815b821b7a2d21ecba7f994564efe82cd12/1793730568/hls_264_master.m3u8"
+  },
+  "inside": {
+    "name": "INSIDE Mini-Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/304430/270913/f44db3dc6a15962e2f7c2905f32bcdee959717d3/1750504200/hls_264_master.m3u8"
+  },
+  "god-of-war-ragnarok": {
+    "name": "Launch Trailer (US-EN)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2322010/754785/cd4512509a851f1f5e98b3ddffdda87de8bac9f1/1750811709/hls_264_master.m3u8"
+  },
+  "assetto-corsa-competizione": {
+    "name": "Assetto Corsa Competizione - Livery 2025 Update",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/805550/553476827/5653a05ccb9fc2d53016901bb49bb920c415f41f/1766398195/hls_264_master.m3u8"
+  },
+  "powerwash-simulator": {
+    "name": "ESRB EN Blue - replaced",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1290000/733251/8b5e97fae6756211cf2907fdfa80d25a56087fd2/1750669228/hls_264_master.m3u8"
+  },
+  "bayonetta": {
+    "name": "Bayo_Launch ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/460790/97511/b6f750fa1a5a0390f00d145305bba4f159da2fce/1750533172/hls_264_master.m3u8"
+  },
+  "frostpunk": {
+    "name": "Final Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/323190/553817/d7f470c4d5519f83e39504df2c22449dc3ee6974/1750508483/hls_264_master.m3u8"
+  },
+  "monster-hunter-wilds": {
+    "name": "08_MHWilds_TU4.5_Multi_EN-US_ESRB_1080p",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2246340/1302522023/a82634e9f0d94dfa8714df0f49eb06b52f1d4141/1770702331/hls_264_master.m3u8"
+  },
+  "team-fortress-2": {
+    "name": "Jungle Inferno",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/440/129304/a9d97ffaf28cac468369400c12abe442a7b688b2/1749861261/hls_264_master.m3u8"
+  },
+  "no-mans-sky": {
+    "name": "No Man's Sky FORSAKEN Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/275850/1065580902/ecef9b2be8d1a8b272abbafa6dbf4cc1067ccdd0/1793179247/hls_264_master.m3u8"
+  },
+  "yakuza-like-a-dragon": {
+    "name": "YLAD_Launch_16x9_US",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1235140/325573/5e8c72a66ccd699fce5f2fbb082ec3cbe275b596/1750646874/hls_264_master.m3u8"
+  },
+  "signalis": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1262350/508824/c82cb1f2353e146970c0255ecdf6337bdc7d4079/1750657178/hls_264_master.m3u8"
+  },
+  "life-is-strange": {
+    "name": "LIS Trailer ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/319630/28899/8fb4b0978203bac773f7e4a85463c8ce114f5e26/1750507976/hls_264_master.m3u8"
+  },
+  "assassins-creed-origins": {
+    "name": "Launch ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/582160/130379/fbe86162d0aacf0a39d88154b9bca10a2e0a02a0/1750555625/hls_264_master.m3u8"
+  },
+  "total-war-warhammer-iii": {
+    "name": "Immortal Empires",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1142710/539677/e598079c9bc92ad089825060102465987d361027/1750627141/hls_264_master.m3u8"
+  },
+  "chants-of-sennaar": {
+    "name": "Chants of Sennaar - Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1931770/604477/b2da0ffce2d90b501f80e6213e122507a5ca338a/1750741385/hls_264_master.m3u8"
+  },
+  "doom-the-dark-ages": {
+    "name": "Revelations Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/3017860/1719368325/d3698c600d70bfb1ccc00054f681ac1c52a1da76/1780926238/hls_264_master.m3u8"
+  },
+  "ori-and-the-blind-forest": {
+    "name": "Definitive Edition Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/387290/54110/fb31874cd34ce9f49e635bf2615418b109d073da/1751275695/hls_264_master.m3u8"
+  },
+  "final-fantasy-xvi": {
+    "name": "ESRB EN",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2515020/741491/da9e93ca7dec6cf7fe0936872134b4ff5f07d2c6/1750816166/hls_264_master.m3u8"
+  },
+  "outlast": {
+    "name": "Outlast - Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/238320/13011/bcc42e322729d087dc819b27cb5ad1fb1565ad5c/1750483298/hls_264_master.m3u8"
+  },
+  "animal-well": {
+    "name": "Release Date Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/813230/671218/4d8ae53ccb68b78247874236d27d39a2c8617e3c/1750586027/hls_264_master.m3u8"
+  },
+  "red-dead-redemption": {
+    "name": "US - ESRB - Out Now",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2668510/768510/a168a6ccf725cc649108dad3b3546681ff81f918/1750818178/hls_264_master.m3u8"
+  },
+  "sonic-racing-crossworlds": {
+    "name": "Year Two Showcase",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2486820/1612035255/f7c23098e913bf08107b0ff706b6469c6402a410/1795110839/hls_264_master.m3u8"
+  },
+  "cult-of-the-lamb": {
+    "name": "Unholy Alliance Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1313140/739299/44677940efbc210f65d05893125c9fbdb4d31fbe/1750671650/hls_264_master.m3u8"
+  },
+  "tekken-8": {
+    "name": "TEKKEN 8 - Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1778820/716805/06c478e988f5561fd424d7e3c9253248955528e1/1750735239/hls_264_master.m3u8"
+  },
+  "bloons-td-6": {
+    "name": "Bloons TD 6 Preview 2026",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/960090/1670312461/10857a52f756c7a1f3d6be85f088beeb7873e3ec/1782122781/hls_264_master.m3u8"
+  },
+  "dragon-age-inquisition": {
+    "name": "Gameplay",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1222690/350142/39baea3b1ee835405ba5f1be96f010bdf975a9fd/1750644754/hls_264_master.m3u8"
+  },
+  "payday-2": {
+    "name": "PAYDAY 2: Legacy Collection Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/218620/834105061/2d7c8f7b8a0a705cc5bbf4ccc720f29b61e876d9/1750481367/hls_264_master.m3u8"
+  },
+  "journey": {
+    "name": "Journey | 10 Year Anniversary Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/638230/445304/488a13fed8afd15efbca108f2424ffa7accf823f/1750565278/hls_264_master.m3u8"
+  },
+  "the-last-of-us-part-i": {
+    "name": "Launch Trailer (EN-US)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1888930/550396/09468ce88d62c431fbbbbbc89c3a0c1b84e50ca8/1750740074/hls_264_master.m3u8"
+  },
+  "f1-25": {
+    "name": "F1 25 2026 DLC Reveal Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/3059520/726532497/0dee7e07ec859bcc95732704cdd0817902051e02/1780587262/hls_264_master.m3u8"
+  },
+  "human-fall-flat": {
+    "name": "Jail Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/477160/318607826/26280147a63f888fa5ef2b3622c3f7a4c1cba8fb/1789037952/hls_264_master.m3u8"
+  },
+  "prey": {
+    "name": "Prey Accolades FR",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/480490/322823/1c0a22c520eef13c6aea7798215d84868c53e848/1750536310/hls_264_master.m3u8"
+  },
+  "rimworld": {
+    "name": "Launch trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/294100/189193/b88a55b0c4df1e292fa85455c5157a31ad1da17c/1750502942/hls_264_master.m3u8"
+  },
+  "kingdom-come-deliverance-ii": {
+    "name": "Kingdom Come: Deliverance II - Royal Edition Launch Trailer ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1771300/2110181637/b2ff0da17bc0fe1c6e3a2506ee452c4a8a86f23f/1762856877/hls_264_master.m3u8"
+  },
+  "borderlands-2": {
+    "name": "Borderlands 2: Game of the Year - Celebration Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/49520/14309/9976a3c681fc1248de3e03b0b1cf37b868da5737/1750492460/hls_264_master.m3u8"
+  },
+  "enter-the-gungeon": {
+    "name": "A Farewell to Arms",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/311690/216886/11de2f4de6ee112b0ae9c7e7669c2b3c09d56c51/1750506389/hls_264_master.m3u8"
+  },
+  "path-of-exile": {
+    "name": "Path of Exile 1: Covens of Umbra Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/238960/2118335004/5735e361fe1edee7420dec7826a7f092e405720c/1793993715/hls_264_master.m3u8"
+  },
+  "inscryption": {
+    "name": "Inscryption - Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1092790/302287/ab0d21c6b888e99deba7fb8ca48e0f34ebba0332/1750618102/hls_264_master.m3u8"
+  },
+  "the-walking-dead": {
+    "name": "The Walking Dead: The Telltale Definitive Series - trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1449690/323087/9f6178b56f02564042e8169bce9aa64e13a016e3/1750689981/hls_264_master.m3u8"
+  },
+  "middle-earth-shadow-of-war": {
+    "name": "Shadow of War - Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/356190/127621/71af16a4d85ed743236045ced9cdd385aacb7f4e/1750514372/hls_264_master.m3u8"
+  },
+  "hearts-of-iron-iv": {
+    "name": "Hearts of Iron IV - Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/394360/682731/bd7bbea629ccbef568dd3c4d8552ba6e05b3c0ed/1750525316/hls_264_master.m3u8"
+  },
+  "remnant-ii": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1282100/590928/c579ac21a04cc375dcf830e461c657d16dee339f/1750662256/hls_264_master.m3u8"
+  },
+  "bioshock-infinite": {
+    "name": "BioShock Infinite: Legacy Edition - ESRB - EN",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/8870/1751941586/b1d10bbf130de21963fd6f4e03639d2a9bdb168d/1796292678/hls_264_master.m3u8"
+  },
+  "nine-sols": {
+    "name": "Release Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1809540/706461/7def859a76fd49482082d089a437e55d4a3da2eb/1750737040/hls_264_master.m3u8"
+  },
+  "octopath-traveler-ii": {
+    "name": "ESRB EN - BP Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1971650/799601/91577050e592180ddb9a8701204feec56a8faea7/1750743288/hls_264_master.m3u8"
+  },
+  "little-nightmares-ii": {
+    "name": "LNII_LaunchTrailer_ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/860510/348892/0c6fdc6fb5ea585de1adc71cae4746ec1c666ecb/1750590473/hls_264_master.m3u8"
+  },
+  "hyper-light-drifter": {
+    "name": "Hyper Light Drifter Trailer 03",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/257850/54302/58d0ce3851e24bc37c2f3cf85a0942756bda27fb/1750497262/hls_264_master.m3u8"
+  },
+  "mafia-definitive-edition": {
+    "name": "Mafia DE Accolades - ESRB - EN",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1030840/743333/7baa5ff2102429fa367827c39da2fcce1cb1c134/1750608657/hls_264_master.m3u8"
+  },
+  "the-crew-motorfest": {
+    "name": "Season 11 Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2698940/1890708269/0fa50dcf57b79ecd19f67d52dfd336784c9030cc/1791214618/hls_264_master.m3u8"
+  },
+  "the-witness": {
+    "name": "Release Date Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/210970/48606/d91f43a3b3d871e8650a876391fb620985cf7cda/1751248980/hls_264_master.m3u8"
+  },
+  "warhammer-40000-space-marine-2": {
+    "name": "Warhammer 40,000: Space Marine 2 - Decimation Update Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2183900/1055084040/a601c89f48da31044bdcb6d781b54c12ae6954a4/1795687807/hls_264_master.m3u8"
+  },
+  "kerbal-space-program": {
+    "name": "Cinematic Trailer (Multi)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/220200/171271/78c61bd83ebdcf9bfd985dc8dd77db6c4e272a9d/1750481505/hls_264_master.m3u8"
+  },
+  "warhammer-40000-rogue-trader": {
+    "name": "Release trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2186680/638048/38a392c9ce74f5e44691feba011feef5c7f57a9e/1750798886/hls_264_master.m3u8"
+  },
+  "resident-evil-7-biohazard": {
+    "name": "03_Resident Evil 7 biohazard: TAPE-4 “Biohazard\"_US",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/418370/62371/e1aface7d56acf79d920ab223166696867e7a8e2/1750527985/hls_264_master.m3u8"
+  },
+  "what-remains-of-edith-finch": {
+    "name": "What Remains of Edith Finch | Awards Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/501300/168892/bebffcbb8ae25e10ea765bda3f7cd5d119c7d93a/1750538596/hls_264_master.m3u8"
+  },
+  "marvels-spider-man-2": {
+    "name": "Launch Trailer (EN-US)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2651280/820778/e9b06e98d15624caa4e550f4a6e54067e1dcc995/1746999933/hls_264_master.m3u8"
+  },
+  "wreckfest": {
+    "name": "Season 2 Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/228380/312360/8d0310d434a05b201ac1ce2a3d9e2ecee63b677a/1750493912/hls_264_master.m3u8"
+  },
+  "a-plague-tale-innocence": {
+    "name": "A Plague Tale: Innocence - Game Awards",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/752590/257171/68fb555a2dc7f226d69962647a0d0885295edde4/1750579071/hls_264_master.m3u8"
+  },
+  "ghostrunner": {
+    "name": "Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1139900/334841/31d2fefd7d00202173bb40ebb1ff0ad798ad5f71/1750626657/hls_264_master.m3u8"
+  },
+  "manor-lords": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1363080/691162/5ba78540b9ae2ccb902067211544d5a5954c73bd/1750678058/hls_264_master.m3u8"
+  },
+  "fallout-new-vegas": {
+    "name": "Fallout New Vegas E3 2010 trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/22380/1201167942/4f0d3268fde83e09d4b80e152ab16b30236ce547/1761162024/hls_264_master.m3u8"
+  },
+  "ultrakill": {
+    "name": "ULTRAKILL REVAMP TRAILER",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1229490/840639/6b0f243d19b33d414ac6778eef00ac612e0f6ba5/1750836156/hls_264_master.m3u8"
+  },
+  "getting-over-it-with-bennett-foddy": {
+    "name": "Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/240720/125208/7a0645d65ac971a3b2defbffc0c19922b1275868/1750486228/hls_264_master.m3u8"
+  },
+  "hogwarts-legacy": {
+    "name": "Hogwarts Legacy Launch Trailer ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/990080/312591535/edf964f7fb722d801bbe72a28ae205e8931519f7/1778796107/hls_264_master.m3u8"
+  },
+  "forza-horizon-6": {
+    "name": "Forza Horizon 6 Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2483190/2058949366/d739456da33f95f5cc4b083fba09e203d39a2a1b/1779911769/hls_264_master.m3u8"
+  },
+  "a-short-hike": {
+    "name": "Launch Date Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1055540/232619/db12cb0eed3e04cbd8762810eb1046e0b26dfde6/1750610204/hls_264_master.m3u8"
+  },
+  "star-wars-jedi-fallen-order": {
+    "name": "STAR WARS Jedi: Fallen Order 1",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1172380/249996/8362305f708199ea634720555ed29a7e5b8422f8/1750631873/hls_264_master.m3u8"
+  },
+  "into-the-breach": {
+    "name": "Into The Breach - Announcement Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/590380/89558/de5e87f7edee39b31eb3f4810d5a04f9cbe2aaf0/1750557552/hls_264_master.m3u8"
+  },
+  "the-first-berserker-khazan": {
+    "name": "KZ_BossChallenge",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2680010/1341238726/d8d512bf33c2c42435c46232d474791fff8c3805/1750818579/hls_264_master.m3u8"
+  },
+  "portal": {
+    "name": "Portal Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/400/336/858d7ae015068388644e14742bd90801fbb8a805/1750108766/hls_264_master.m3u8"
+  },
+  "valheim": {
+    "name": "1.0 Out Now",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/892970/1773403435/2417a8f159c3b08912ee0c08e6a78d70452a083f/1788934690/hls_264_master.m3u8"
+  },
+  "metaphor-refantazio": {
+    "name": "Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2679460/787521/3da79b23beb00e761ad08aa9be6887a7078dd064/1750818567/hls_264_master.m3u8"
+  },
+  "dead-by-daylight": {
+    "name": "Dead by Daylight: 10th Anniversary Edition",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/381210/2023277386/529a037c508a565473e058ae680d112fa643cb90/1778680125/hls_264_master.m3u8"
+  },
+  "night-in-the-woods": {
+    "name": "Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/481510/299173033/181d8f18acc4c5a24fa51213932c87d63c9db610/1781193423/hls_264_master.m3u8"
+  },
+  "batman-arkham-city": {
+    "name": "Batman Arkham City Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/200260/6127/0bdb85855714891d8227221ecbc13ca3abd2adbb/1750492791/hls_264_master.m3u8"
+  },
+  "age-of-empires-ii-definitive-edition": {
+    "name": "Age of Empires II: Definitive Edition",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/813780/228198/a6de3656546a02339a9a89290068c2ac4d51fd68/1750586036/hls_264_master.m3u8"
+  },
+  "the-forest": {
+    "name": "The Forest- Trailer 4",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/242760/160666/bbafdb4d869f0c66696af5542e6bd7470a214051/1750486422/hls_264_master.m3u8"
+  },
+  "hades-ii": {
+    "name": "Hades II – v1.0 Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1145350/1067641820/dfba9c6a8b09f5bd9b323d6e699ac685065b93d3/1758924611/hls_264_master.m3u8"
+  },
+  "valkyria-chronicles": {
+    "name": "Valkyria Chronicles Intro Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/294860/27276/e5f0b3846501f5b78a91adbf7609f2e463ffc740/1750502969/hls_264_master.m3u8"
+  },
+  "final-fantasy-vii-rebirth": {
+    "name": "EN ESRB - launch",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2909400/817019/6024b25bee44bb45cef9c7f5f6ce5398a84a7b23/1750821378/hls_264_master.m3u8"
+  },
+  "amnesia-the-dark-descent": {
+    "name": "Amnesia: The Dark Descent Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/57300/3336/b80d4106c7d44f52dd4cd016f291b1ede6ec511e/1750492460/hls_264_master.m3u8"
+  },
+  "the-stanley-parable-ultra-deluxe": {
+    "name": "The Stanley Parable: Ultra Deluxe Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1703340/462328/cdc931ae44fb10e373e085c5bbcf0d9d7e233919/1750727858/hls_264_master.m3u8"
+  },
+  "returnal": {
+    "name": "Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1649240/538628/08e41475fdd2b85c934038cda45b9edf1881a4a7/1750716874/hls_264_master.m3u8"
+  },
+  "art-of-rally": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/550320/313707/7a30bfccc93f3022e491dc272316c5a895ed1c78/1750548845/hls_264_master.m3u8"
+  },
+  "senuas-saga-hellblade-ii": {
+    "name": "Hellblade II: Senua’s Saga Enhanced release trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2461850/1620641877/5d14a7366d4970ceb00fc7537830e29e0ba56495/1754906521/hls_264_master.m3u8"
+  },
+  "prince-of-persia-the-lost-crown": {
+    "name": "Mask of Darkness Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2751000/757060/ac318cf07572ae55dd50a9f8c31a3ad3d0a07477/1750819532/hls_264_master.m3u8"
+  },
+  "dorfromantik": {
+    "name": "Full Release Teaser",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1455840/458823/ac7809c6d534d75ad7a2f836becd64d298565fb2/1750691002/hls_264_master.m3u8"
+  },
+  "mass-effect-legendary-edition": {
+    "name": "Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1328670/372173/1cc8c9e70e2125b86e6aea9c216ac6a6fb4e14fb/1750672745/hls_264_master.m3u8"
+  },
+  "tom-clancys-rainbow-six-siege": {
+    "name": "Y11S4 Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/359550/296023828/49280047483033e105591334894d9da2cd163019/1795770519/hls_264_master.m3u8"
+  },
+  "braid": {
+    "name": "Braid, Anniversary Edition Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/499180/699859/ca6417601bf5276db566149825e33f5dfd962af4/1751293410/hls_264_master.m3u8"
+  },
+  "horizon-zero-dawn": {
+    "name": "Horizon Zero Dawn Remastered Launch trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2561580/779260/e06be4059ea8631d035126b49b91355f8e2a425d/1750817037/hls_264_master.m3u8"
+  },
+  "slime-rancher": {
+    "name": "Slime Rancher - Over 3 Million Copies Sold!",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/433340/312204/582c824616eba63c5641470dd02dc328ffd085d0/1750530486/hls_264_master.m3u8"
+  },
+  "control": {
+    "name": "Control Ultimate Edition Trailer (Eng ESRB)",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/870780/302947/a9fd4106f169a2a8828160ffbfa16aadd7fea059/1750591905/hls_264_master.m3u8"
+  },
+  "cities-skylines": {
+    "name": "Trailer 2020",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/255710/285736/c6d0fd84c7635300ea7ce0ca9222840f47fe228d/1750489550/hls_264_master.m3u8"
+  },
+  "dragons-dogma-2": {
+    "name": "06_DD2_MainTrailer_Multi_2K_EN_esrb_after",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2054970/677543/50a731ba45fc6e91bc4de8e6df7b8fdb57e51000/1750745440/hls_264_master.m3u8"
+  },
+  "counter-strike-2": {
+    "name": "Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/730/612468/aa5a28c78f12232e6b6839034550c28b162fad3e/1748810724/hls_264_master.m3u8"
+  },
+  "dont-starve-together": {
+    "name": "Cursed Confrontation Part 2",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/322330/13124838/1ea2167e490778b01738b50de8ee88127b193d41/1792614577/hls_264_master.m3u8"
+  },
+  "sea-of-stars": {
+    "name": "Sea of Stars - Accolades Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1244090/653097/1c9f814a652a3de4a222d665bb6fd42aa06f41da/1750649021/hls_264_master.m3u8"
+  },
+  "mouthwashing": {
+    "name": "Mouthwashing – Out Now EN",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/2475490/762233/062504d7121c9700397959d4474f92972d5caa99/1750815511/hls_264_master.m3u8"
+  },
+  "detroit-become-human": {
+    "name": "Detroit: Become Human - Steam Launch Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1222140/282775/c86acba0a15a3378984a05920f3513b23bba9147/1750644428/hls_264_master.m3u8"
+  },
+  "assassins-creed-odyssey": {
+    "name": "Launch ESRB",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/812140/188108/c4645bee56b0064f56227f331372a34ceb3ee6e6/1750585982/hls_264_master.m3u8"
+  },
+  "crusader-kings-iii": {
+    "name": "Crusader Kings III - Gameplay Trailer",
+    "hls": "https://video.akamai.steamstatic.com/store_trailers/1158310/1859933589/9efc134c6e48db38246b70812f696f145067a6d4/1794909565/hls_264_master.m3u8"
+  }
+}

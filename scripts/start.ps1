@@ -6,7 +6,9 @@
 param(
     [switch]$NoBrowser,
     # Rebuild the site and the server even if nothing changed.
-    [switch]$Rebuild
+    [switch]$Rebuild,
+    # Make this player the first administrator. Only works while there is none.
+    [string]$Admin
 )
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "common.ps1")
@@ -88,6 +90,41 @@ for ($i = 0; -not (Test-MySqlReady); $i++) {
     Start-Sleep -Milliseconds 500
 }
 
+# Switches and keys for this computer. Made once, yours to edit afterwards.
+if (-not (Test-Path $LocalProperties)) {
+    Write-AsciiFile $LocalProperties @"
+# GameLarp on this computer (made by scripts\start.ps1, read on every start). Not part of the project.
+# All of the newer parts of the site are on. FEATURE_COMMUNITY=false and so on turns one off.
+FEATURES=true
+# Uploaded pictures and test emails.
+DATA_DIR=$($DataDir.Replace("\", "/"))
+# Emails are written to files in DATA_DIR/mail. Nothing is sent.
+MAIL_MODE=folder
+# Encrypts authenticator secrets. If it changes, players have to set up two-factor login again.
+SECRET_KEY=$(New-Password)$(New-Password)
+
+# Keys of other services. Each stays off until its lines are filled in. See docs\gamelarp-expansion.md.
+#STEAM_API_KEY=
+#DISCORD_CLIENT_ID=
+#DISCORD_CLIENT_SECRET=
+#EPIC_CLIENT_ID=
+#EPIC_CLIENT_SECRET=
+#IGDB_CLIENT_ID=
+#IGDB_CLIENT_SECRET=
+#ITAD_API_KEY=
+#PRICE_REGIONS=US,PK
+"@
+}
+
+# A copy of everybody's data before a newer version changes the tables for the first time.
+$tables = Invoke-Native {
+    & $mysql "--defaults-extra-file=$RootCnf" --batch --skip-column-names -e "SELECT table_name FROM information_schema.tables WHERE table_schema = 'gamelarp'"
+}
+if ($tables -contains "users" -and $tables -notcontains "flyway_schema_history") {
+    Write-Step "Copying the database before its first upgrade"
+    Write-Host "  Saved as $(Backup-Database)"
+}
+
 # --- 3. Build what changed --------------------------------------------------------------------
 function Get-Newest([string[]]$Paths) {
     $files = foreach ($p in $Paths) {
@@ -110,7 +147,7 @@ if ($Rebuild -or -not (Test-Path $siteIndex) -or (Get-Newest $frontendInputs) -g
     } finally { Pop-Location }
 }
 
-$backendInputs = @("backend\src\main", "backend\pom.xml", "src\data\catalog.json")
+$backendInputs = @("backend\src\main", "backend\pom.xml", "src\data\catalog.json", "src\data\facts.json")
 if ($Rebuild -or -not (Test-Path $Jar) -or (Get-Newest $backendInputs) -gt (Get-Item $Jar).LastWriteTimeUtc) {
     Write-Step "Building the server (Spring Boot)"
     if (Test-Port $AppPort) { throw "The server is running on port $AppPort, so it can't be rebuilt now. Stop it (Ctrl+C in its window, or stop.cmd) and run this again." }
@@ -128,7 +165,8 @@ if (Test-Port $AppPort) {
 
 Write-Step "Starting GameLarp on $AppUrl  (press Ctrl+C to stop)"
 Write-Host "  This takes 10 to 60 seconds, depending on how busy the computer is."
-$propertiesUrl = "file:" + $DbProperties.Replace("\", "/")
+$propertiesUrl = ($DbProperties, $LocalProperties | ForEach-Object { "file:" + $_.Replace("\", "/") }) -join ","
+if ($Admin) { $env:FIRST_ADMIN = $Admin }
 # Only this computer can open the site. To try it from a phone on the same network, set
 # GAMELARP_ADDRESS=0.0.0.0 first (Windows will ask whether to allow Java through the firewall).
 $address = if ($env:GAMELARP_ADDRESS) { $env:GAMELARP_ADDRESS } else { "127.0.0.1" }

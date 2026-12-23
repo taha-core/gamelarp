@@ -5,5 +5,7 @@
 .idea
 node_modules
 backend/target
+backend/data
+data
 backend/src/main/resources/static
 *.log

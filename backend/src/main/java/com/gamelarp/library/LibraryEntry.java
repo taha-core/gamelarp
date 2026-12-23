@@ -11,10 +11,12 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 import java.time.Instant;
+import org.hibernate.annotations.SQLRestriction;
 
-/** One game in one player's library. Table definition: src/main/resources/schema.sql. */
+/** One game in one player's library. Table definition: src/main/resources/db/migration. */
 @Entity
 @Table(name = "library_entries")
+@SQLRestriction("removed_at IS NULL")
 public class LibraryEntry {
 
     @Id
@@ -35,6 +37,26 @@ public class LibraryEntry {
     private int hoursPlayed;
 
     private String notes;
+
+    /** Time without a date; dated time is in play_sessions. */
+    @Column(name = "undated_minutes", nullable = false)
+    private int undatedMinutes;
+
+    /** What a connected account reports, or null. */
+    @Column(name = "provider_minutes")
+    private Integer providerMinutes;
+
+    private String provider;
+
+    @Column(name = "provider_synced_at")
+    private Instant providerSyncedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "time_source", nullable = false)
+    private TimeSource timeSource = TimeSource.MANUAL;
+
+    @Column(name = "time_conflict", nullable = false)
+    private boolean timeConflict;
 
     @Column(name = "added_at", nullable = false)
     private Instant addedAt;
@@ -101,8 +123,55 @@ public class LibraryEntry {
         this.notes = notes;
     }
 
+    int getUndatedMinutes() {
+        return undatedMinutes;
+    }
+
+    void setUndatedMinutes(int undatedMinutes) {
+        this.undatedMinutes = undatedMinutes;
+    }
+
+    Integer getProviderMinutes() {
+        return providerMinutes;
+    }
+
+    String getProvider() {
+        return provider;
+    }
+
+    Instant getProviderSyncedAt() {
+        return providerSyncedAt;
+    }
+
+    void setProviderTime(String provider, Integer minutes, Instant syncedAt) {
+        this.provider = provider;
+        this.providerMinutes = minutes;
+        this.providerSyncedAt = syncedAt;
+    }
+
+    TimeSource getTimeSource() {
+        return timeSource;
+    }
+
+    void setTimeSource(TimeSource timeSource) {
+        this.timeSource = timeSource;
+        this.timeConflict = false;
+    }
+
+    boolean isTimeConflict() {
+        return timeConflict;
+    }
+
+    void setTimeConflict(boolean timeConflict) {
+        this.timeConflict = timeConflict;
+    }
+
     public Instant getAddedAt() {
         return addedAt;
+    }
+
+    void setAddedAt(Instant addedAt) {
+        this.addedAt = addedAt;
     }
 
     public Instant getUpdatedAt() {

@@ -27,7 +27,10 @@ public record ReviewRequest(
         @NotNull(message = BODY) @Size(min = 20, max = 1200, message = BODY)
         String body,
 
-        boolean containsSpoilers) {
+        boolean containsSpoilers,
+
+        // Signed with the account the player is logged in to. Without it, a review by name only.
+        boolean asPlayer) {
 
     static final String RATING = "Pick a star rating from 1 to 5.";
     static final String VIBE = "Pick a vibe tag for your review.";
@@ -39,5 +42,10 @@ public record ReviewRequest(
     public ReviewRequest {
         authorName = authorName == null ? null : authorName.trim();
         body = body == null ? null : body.trim();
+    }
+
+    /** A review by name only. */
+    public ReviewRequest(Integer rating, String vibe, String authorName, Integer hoursPlayed, String body, boolean containsSpoilers) {
+        this(rating, vibe, authorName, hoursPlayed, body, containsSpoilers, false);
     }
 }

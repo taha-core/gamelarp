@@ -259,6 +259,12 @@
 .grid > .wide {
   grid-column: span 2;
 }
+.more {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin-top: 56px;
+}
 .grid.four {
   grid-template-columns: repeat(4, 1fr);
 }

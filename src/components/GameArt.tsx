@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { heroWebp, type Game } from "@/data/catalog";
+import { heroWebp, isUpload, type Game } from "@/data/catalog";
 import { fitTitle } from "@/lib/fit-title";
 
 const KINDS = {
@@ -26,10 +26,13 @@ export function GameArt({
   const src = url(game);
   if (!src) return <span className="art-missing">{game.title}</span>;
   const base = src.replace(/(-1920)?\.\w+$/, "");
+  const small = isUpload(src)
+    ? [`${base}-s.jpg 480w`]
+    : copies.map((w) => `${base}-${w}.webp ${w}w`);
   return (
     <img
       src={src}
-      srcSet={[...copies.map((w) => `${base}-${w}.webp ${w}w`), `${src} ${width}w`].join(", ")}
+      srcSet={[...small, `${src} ${width}w`].join(", ")}
       sizes={sizes}
       alt={alt}
       width={width}

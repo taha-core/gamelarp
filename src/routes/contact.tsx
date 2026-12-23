@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { Page } from "@/components/Page";
+import { PREVIEW, PREVIEW_MESSAGE } from "@/lib/mode";
 import { notify } from "@/lib/notify";
 import { submitContactMessage } from "@/lib/reviews";
 
@@ -56,65 +57,69 @@ function ContactPage() {
         Say hi
       </h1>
       <p className="lead">Game suggestions, fixes or collabs</p>
-      {/* A letter with the blanks left open, instead of a stack of boxes. */}
-      <form className="letter" onSubmit={handleSubmit} onInput={() => setError(null)} noValidate>
-        <p>
-          <label htmlFor="contact-name">Hi, I&apos;m</label>{" "}
-          <input
-            id="contact-name"
-            name="name"
-            placeholder="your name"
-            autoComplete="name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-            maxLength={100}
-          />{" "}
-          <label htmlFor="contact-email">and you can reach me at</label>{" "}
-          <input
-            id="contact-email"
-            name="email"
-            type="email"
-            placeholder="you@example.com"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            maxLength={200}
-          />
-        </p>
-        <p>
-          <label htmlFor="contact-message">I wanted to tell you</label>
-          <textarea
-            id="contact-message"
-            name="message"
-            rows={4}
-            placeholder="which game is missing, what broke, what you want to build"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            required
-            maxLength={4000}
-          />
-        </p>
+      {PREVIEW ? (
+        <p className="form-note">{PREVIEW_MESSAGE}</p>
+      ) : (
+        // A letter with the blanks left open, instead of a stack of boxes.
+        <form className="letter" onSubmit={handleSubmit} onInput={() => setError(null)} noValidate>
+          <p>
+            <label htmlFor="contact-name">Hi, I&apos;m</label>{" "}
+            <input
+              id="contact-name"
+              name="name"
+              placeholder="your name"
+              autoComplete="name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              maxLength={100}
+            />{" "}
+            <label htmlFor="contact-email">and you can reach me at</label>{" "}
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              maxLength={200}
+            />
+          </p>
+          <p>
+            <label htmlFor="contact-message">I wanted to tell you</label>
+            <textarea
+              id="contact-message"
+              name="message"
+              rows={4}
+              placeholder="which game is missing, what broke, what you want to build"
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              required
+              maxLength={4000}
+            />
+          </p>
 
-        {error && (
-          <div className="form-error" role="alert">
-            {error}
-          </div>
-        )}
-        {sent && (
-          <div className="form-success" role="status">
-            <strong>Got it. Your note is saved</strong>
-          </div>
-        )}
+          {error && (
+            <div className="form-error" role="alert">
+              {error}
+            </div>
+          )}
+          {sent && (
+            <div className="form-success" role="status">
+              <strong>Got it. Your note is saved</strong>
+            </div>
+          )}
 
-        <div className="form-end">
-          <button className="btn" type="submit" disabled={submitting} aria-busy={submitting}>
-            {submitting ? "Sending" : "Send it"}
-          </button>
-          <p className="meta">Saved privately for the GameLarp team</p>
-        </div>
-      </form>
+          <div className="form-end">
+            <button className="btn" type="submit" disabled={submitting} aria-busy={submitting}>
+              {submitting ? "Sending" : "Send it"}
+            </button>
+            <p className="meta">Saved privately for the GameLarp team</p>
+          </div>
+        </form>
+      )}
     </Page>
   );
 }

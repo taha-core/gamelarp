@@ -1,10 +1,14 @@
 package com.gamelarp.account;
 
+import com.gamelarp.feature.Features;
+import com.gamelarp.notice.Mailer;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.csrf.DeferredCsrfToken;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -24,10 +28,16 @@ public class AuthController {
 
     private final UserRepository users;
     private final PasswordEncoder passwordEncoder;
+    private final AccountService accounts;
+    private final Features features;
+    private final Mailer mailer;
 
-    public AuthController(UserRepository users, PasswordEncoder passwordEncoder) {
+    public AuthController(UserRepository users, PasswordEncoder passwordEncoder, AccountService accounts, Features features, Mailer mailer) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
+        this.accounts = accounts;
+        this.features = features;
+        this.mailer = mailer;
     }
 
     /** Whether someone is logged in. The response also sets the XSRF-TOKEN cookie. */
@@ -39,6 +49,16 @@ public class AuthController {
         return users.findById(me.getId())
                 .map(user -> new SessionResponse(true, UserResponse.from(user)))
                 .orElse(SessionResponse.ANONYMOUS);
+    }
+
+    public record Csrf(String token) {}
+
+    /** The token for changes. Another website can't read it: SecurityConfig decides who may ask. */
+    @GetMapping("/csrf")
+    public Csrf csrf(HttpServletRequest request) {
+        // As it is in the cookie; the CsrfToken a controller can ask for is a masked one.
+        var token = (DeferredCsrfToken) request.getAttribute(DeferredCsrfToken.class.getName());
+        return new Csrf(token.get().getToken());
     }
 
     @PostMapping("/register")
@@ -53,13 +73,16 @@ public class AuthController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match.");
         }
         String email = request.email().toLowerCase(Locale.ROOT);
-        if (users.existsByUsernameIgnoreCase(request.username())) {
+        if (accounts.usernameTaken(request.username(), 0)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "That username is already taken.");
         }
         if (users.existsByEmail(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with that email already exists.");
         }
         User user = users.save(new User(request.username(), email, passwordEncoder.encode(request.password())));
+        if (features.on("account") && mailer.on()) {
+            accounts.sendVerification(user, null);
+        }
         return UserResponse.from(user);
     }
 

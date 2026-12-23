@@ -9,7 +9,7 @@ import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import java.time.Instant;
 
-/** A player account. Table definition: src/main/resources/schema.sql. */
+/** A player account. Table definition: src/main/resources/db/migration. */
 @Entity
 @Table(name = "users")
 public class User {
@@ -31,6 +31,28 @@ public class User {
 
     @Column(name = "created_at", nullable = false)
     private Instant createdAt;
+
+    /** PLAYER, MODERATOR or ADMIN. Like the fields below it changes through AccountService, not here. */
+    @Column(updatable = false)
+    private String role = "PLAYER";
+
+    @Column(name = "display_name", updatable = false)
+    private String displayName;
+
+    @Column(name = "email_verified_at", updatable = false)
+    private Instant emailVerifiedAt;
+
+    @Column(name = "session_version", updatable = false)
+    private int sessionVersion;
+
+    @Column(name = "suspended_at", updatable = false)
+    private Instant suspendedAt;
+
+    @Column(name = "suspended_reason", updatable = false)
+    private String suspendedReason;
+
+    @Column(name = "totp_enabled_at", updatable = false)
+    private Instant totpEnabledAt;
 
     protected User() {
         // for JPA
@@ -65,5 +87,33 @@ public class User {
 
     public Instant getCreatedAt() {
         return createdAt;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public Instant getEmailVerifiedAt() {
+        return emailVerifiedAt;
+    }
+
+    public int getSessionVersion() {
+        return sessionVersion;
+    }
+
+    public Instant getSuspendedAt() {
+        return suspendedAt;
+    }
+
+    public String getSuspendedReason() {
+        return suspendedReason;
+    }
+
+    public Instant getTotpEnabledAt() {
+        return totpEnabledAt;
     }
 }

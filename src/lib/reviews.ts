@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { VIBE_OPTIONS, type VibeOption } from "@/data/catalog";
 import { api } from "@/lib/api";
+import type { Player, Received } from "@/lib/community";
 
 /** A published review, as the Spring Boot API returns it (see backend/.../ReviewResponse.java). */
 export interface ReviewRow {
@@ -13,6 +14,14 @@ export interface ReviewRow {
   body: string;
   containsSpoilers: boolean;
   createdAt: string;
+  /** Missing while the community features are off. */
+  community?: Received & {
+    /** Null for a guest's review. */
+    player: Player | null;
+    mine: boolean;
+    editedAt: string | null;
+    replies: number;
+  };
 }
 
 export function gameReviewsQueryOptions(gameSlug: string) {
@@ -31,6 +40,8 @@ export interface ReviewSubmission {
   hoursPlayed: number | null;
   body: string;
   containsSpoilers: boolean;
+  /** Signed with the account that is logged in. */
+  asPlayer?: boolean;
 }
 
 export function validateReviewInput(input: {
@@ -41,7 +52,7 @@ export function validateReviewInput(input: {
   hoursRaw: string;
   body: string;
 }): { ok: true; data: ReviewSubmission } | { ok: false; error: string } {
-  if (!input.gameSlug) return { ok: false, error: "Pick a game first." };
+  if (!input.gameSlug) return { ok: false, error: "Pick a game from the list first." };
   if (!Number.isInteger(input.rating) || input.rating < 1 || input.rating > 5) {
     return { ok: false, error: "Pick a star rating from 1 to 5." };
   }
@@ -84,6 +95,11 @@ export async function submitReview(submission: ReviewSubmission): Promise<void> 
     method: "POST",
     body: { json: review },
   });
+}
+
+/** Changes the player's own review. */
+export async function changeReview(id: number, submission: ReviewSubmission): Promise<void> {
+  await api(`/me/reviews/${id}`, { method: "PUT", body: { json: submission } });
 }
 
 export async function submitContactMessage(input: {

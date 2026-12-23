@@ -42,6 +42,27 @@
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <!-- Runs the numbered files in src/main/resources/db/migration, each one once. -->
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-mysql</artifactId>
+        </dependency>
+        <!-- Account emails. Nothing is sent until gamelarp.mail.mode is set. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+        <!-- Six-digit codes from authenticator apps, and the QR code that sets one up. -->
+        <dependency>
+            <groupId>com.eatthepath</groupId>
+            <artifactId>java-otp</artifactId>
+            <version>1.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>io.nayuki</groupId>
+            <artifactId>qrcodegen</artifactId>
+            <version>1.8.0</version>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -73,6 +94,7 @@
                 <directory>${project.basedir}/../src/data</directory>
                 <includes>
                     <include>catalog.json</include>
+                    <include>facts.json</include>
                 </includes>
                 <targetPath>data</targetPath>
             </resource>

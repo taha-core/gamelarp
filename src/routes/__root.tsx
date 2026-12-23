@@ -70,7 +70,9 @@ function RootComponent() {
         <Outlet />
       </SiteLayout>
       <Suspense fallback={null}>
-        <Toaster theme="dark" />
+        <div id="toasts" popover="manual">
+          <Toaster theme="dark" />
+        </div>
       </Suspense>
     </QueryClientProvider>
   );

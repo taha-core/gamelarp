@@ -10,7 +10,7 @@ import {
   StartHere,
 } from "@/components/home/sections";
 import { Page } from "@/components/Page";
-import { GAMES } from "@/data/catalog";
+import { CATALOG, GAMES } from "@/data/catalog";
 
 const TITLE = "GameLarp — Find Your Next Larp";
 const DESCRIPTION = `${GAMES.length} games rated by how much they hurt. Check the pain level, the hours and real screenshots, then post your own review.`;
@@ -29,17 +29,20 @@ export const Route = createFileRoute("/")({
   component: HomePage,
 });
 
+/** Sections can be left out under Admin, Home page. */
+const shown = (section: string) => !CATALOG.hidden?.includes(section);
+
 function HomePage() {
   return (
     <Page className="home">
       <FeaturedStage />
-      <PainWall />
-      <FreshDrops />
-      <PainChart />
-      <StartHere />
-      <Lanes />
-      <QuickPicks />
-      <Spill />
+      {shown("wall") && <PainWall />}
+      {shown("fresh") && <FreshDrops />}
+      {shown("top") && <PainChart />}
+      {shown("start") && <StartHere />}
+      {shown("lanes") && <Lanes />}
+      {shown("picks") && <QuickPicks />}
+      {shown("spill") && <Spill />}
     </Page>
   );
 }

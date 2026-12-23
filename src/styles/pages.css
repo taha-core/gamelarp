@@ -281,7 +281,7 @@
   flex-direction: column;
   justify-content: flex-end;
   min-height: 100svh;
-  padding-block: 96px 40px;
+  padding-block: 96px calc(40px + var(--notice, 0px));
 }
 .banner-title {
   container-type: inline-size;
@@ -449,13 +449,9 @@
 .specs {
   padding-top: var(--section);
 }
-.specs-scroll {
-  margin-top: 32px;
-  overflow-x: auto;
-}
 .specs table {
   width: 100%;
-  min-width: 620px;
+  margin-top: 32px;
   text-align: left;
 }
 .specs th,
@@ -1292,6 +1288,37 @@
   }
 }
 @media (max-width: 767px) {
+  /* The part's name goes on its own line, so minimum and recommended both fit side by side. */
+  .specs tr {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    column-gap: 16px;
+    padding-block: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .specs thead tr {
+    padding-top: 0;
+    border: 0;
+  }
+  .specs thead th:first-child {
+    display: none;
+  }
+  .specs :is(th, td) {
+    width: auto;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+  .specs tbody th {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-bottom: 4px;
+    font-size: 14px;
+  }
+  .specs td {
+    grid-row: 2;
+  }
   .banner-art {
     height: 60svh;
   }
