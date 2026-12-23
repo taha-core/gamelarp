@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-CznXPbDH.js";import{t}from"./dist-D1EyBAh4.js";var n=e(),r=({...e})=>(0,n.jsx)(t,{className:`toaster group`,toastOptions:{classNames:{toast:`gl-toast`,actionButton:`gl-toast-action`}},...e});export{r as Toaster};

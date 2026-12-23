@@ -1,0 +1,1 @@
+var e=[`elden-ring`,`silksong`,`baldurs-gate-3`,`red-dead-redemption-2`,`dragon-ball-sparking-zero`,`stray`];export{e as t};

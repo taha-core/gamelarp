@@ -1,0 +1,1 @@
+import{t as e}from"./GameDialog-difXVlki.js";export{e as GameDialog};

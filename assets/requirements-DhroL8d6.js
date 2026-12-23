@@ -1,0 +1,1 @@
+function e(e,t){let n=new Map;for(let[r,i]of[[`min`,e],[`rec`,t]])for(let e of i){let t=/^([^:]{2,24}):\s*(.+)$/s.exec(e),i=t?.[1]?.trim()??`Notes`,a=t?.[2]?.trim()??e,o=n.get(i)??{label:i,min:``,rec:``};o[r]=o[r]?`${o[r]}. ${a}`:a,n.set(i,o)}let r=[...n.values()];return[...r.filter(e=>e.label!==`Notes`),...r.filter(e=>e.label===`Notes`)]}export{e as t};
