@@ -1,1 +1,0 @@
-import{n as e}from"./rolldown-runtime-CbXtAM7H.js";import{t}from"./react-CzP619SD.js";import{t as n}from"./createLucideIcon-By06gztc.js";var r=n(`chevron-down`,[[`path`,{d:`m6 9 6 6 6-6`,key:`qrunsl`}]]),i=e(t(),1),a=null,o=new Set;function s(e){a=e,o.forEach(e=>e())}function c(){return(0,i.useSyncExternalStore)(e=>(o.add(e),()=>o.delete(e)),()=>a)}export{c as n,r,s as t};

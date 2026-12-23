@@ -1,0 +1,1 @@
+import{n as e,t}from"./OverviewTab-BpAzUei0.js";export{t as GameLink,e as default};

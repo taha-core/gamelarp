@@ -1,0 +1,1 @@
+import{r as e,t}from"./react-LNn1zN7P.js";import{t as n}from"./createLucideIcon-7KjVDY9_.js";var r=n(`chevron-down`,[[`path`,{d:`m6 9 6 6 6-6`,key:`qrunsl`}]]),i=e(t(),1),a=null,o=new Set;function s(e){a=e,o.forEach(e=>e())}function c(){return(0,i.useSyncExternalStore)(e=>(o.add(e),()=>o.delete(e)),()=>a)}export{c as n,r,s as t};

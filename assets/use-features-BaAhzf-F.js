@@ -1,1 +1,0 @@
-import{t as e}from"./useQuery-DhP0D7ud.js";import{i as t,n}from"./api-DwVRG9Ou.js";import{j as r}from"./catalog-BXkajXXA.js";import{n as i}from"./mode-DzEg0uTH.js";var a=i?{discovery:!0,picks:!0}:await r(`/features`),o=t({queryKey:[`features`],queryFn:()=>n(`/features`),staleTime:1/0,retry:1,...a?{initialData:a}:{}});function s(t){return e(o).data?.[t]??!1}export{s as t};
