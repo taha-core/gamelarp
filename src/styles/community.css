@@ -526,13 +526,13 @@
 }
 .challenges h3,
 .badge-wall h3 {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
 }
 .challenges li p,
 .badge-wall li p {
   color: var(--dim);
-  font-size: 15px;
+  font-size: 16px;
 }
 .badge-wall {
   display: grid;
@@ -667,7 +667,7 @@
   background: var(--raise);
 }
 .cases h3 {
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }

@@ -1,4 +1,5 @@
 import type { AnyRouter } from "@tanstack/react-router";
+import { POSTERS } from "@/data/posters";
 import { motionOn } from "./prefs";
 import { skipReveals } from "./reveal";
 
@@ -10,6 +11,12 @@ import { skipReveals } from "./reveal";
 const NAME = "game-art";
 let carrying: string | null = null;
 let named: HTMLElement[] = [];
+
+/** Keeps the banner's subject in the picture while it is squeezed into a card, or out of one. */
+function aim(slug: string) {
+  const at = POSTERS[slug]?.subject.onScreen ?? 0.5;
+  document.documentElement.style.setProperty("--art-at", `${at * 100}%`);
+}
 
 function name(el: HTMLElement | null | undefined, as: string) {
   if (!el) return;
@@ -33,6 +40,7 @@ export function carryArt(link: Element, slug: string) {
   clearNames();
   const holder = link.closest("[data-art-holder]") ?? link;
   name(holder.querySelector<HTMLElement>("[data-art]"), NAME);
+  aim(slug);
   carrying = slug;
 }
 
@@ -71,6 +79,7 @@ export function returnArt(router: AnyRouter) {
     if (!leaving) return;
     clearNames();
     name(document.querySelector<HTMLElement>("[data-banner]"), NAME);
+    aim(leaving);
     carrying = leaving;
   });
   router.subscribe("onRendered", () => {

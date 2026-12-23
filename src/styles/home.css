@@ -6,6 +6,7 @@
   display: flex;
   min-height: max(100svh, 640px);
   overflow: clip;
+  isolation: isolate; /* art, title, character, controls: 0 to 3 */
 }
 /* The art fades out at the bottom rather than under a tint, so it always meets the page colour. */
 .stage-art,
@@ -25,6 +26,13 @@
       #000 var(--high, 70%)
     );
     mask-image: linear-gradient(to top, rgb(0 0 0 / 16%) var(--low, 30%), #000 var(--high, 70%));
+    /* A banner this tall would put faces behind the title, so the picture itself stays as large as
+       on a dark page and fades out before the end. */
+    --short: 24%;
+  }
+  [data-theme="light"] .poster {
+    -webkit-mask-image: linear-gradient(to top, transparent, #000 40%);
+    mask-image: linear-gradient(to top, transparent, #000 40%);
   }
 }
 .stage-art {
@@ -33,14 +41,29 @@
   height: 72svh;
   overflow: clip;
 }
+/* Shows while a banner is missing: the shading below turns an empty screen white. */
+:is(.stage-art, .banner-art, .spot-art) {
+  background: var(--now, var(--floor));
+}
+/* Larger than the screen by as much as it moves with the pointer. */
+.drift {
+  position: absolute;
+  inset: -4px -7px;
+}
 /* Keeps the header readable over bright art. */
 .stage-art::after,
 .banner-art::after {
   content: "";
   position: absolute;
   inset: 0 0 auto;
-  height: 180px;
-  background: linear-gradient(oklch(0.1 0.035 285 / 62%), transparent);
+  z-index: 3;
+  height: 220px;
+  background: linear-gradient(oklch(0.1 0.035 285 / 66%) 34%, transparent);
+}
+/* The home page has a line of small text up there as well. */
+.stage-art::after {
+  height: 260px;
+  background: linear-gradient(oklch(0.1 0.035 285 / 66%) 44%, transparent);
 }
 /* Some banners are white, so the art is shaded where the title stands on it. */
 :is(.stage-art, .banner-art, .spot-art)::before {
@@ -60,17 +83,18 @@
 .stage-img.on {
   visibility: visible;
 }
-.stage-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
 .stage-body {
   position: relative;
   display: grid;
   grid-template-rows: auto 1fr auto;
   grid-template-columns: minmax(0, 1fr);
   padding-block: 96px calc(40px + var(--notice, 0px));
+}
+.stage-pitch,
+.slide-row,
+.stage-nav {
+  position: relative;
+  z-index: 3;
 }
 .stage-pitch {
   font-size: 20px;
@@ -86,7 +110,6 @@
   display: grid;
   align-items: end;
   align-self: end;
-  container-type: inline-size;
 }
 .slide {
   grid-area: 1 / 1;
@@ -94,6 +117,11 @@
 }
 .slide.on {
   visibility: visible;
+}
+.stage-title {
+  position: relative;
+  z-index: 1;
+  container-type: inline-size;
 }
 .stage-title .fit {
   --cap: min(17svh, 13rem);
@@ -128,6 +156,15 @@
   grid-column: 1 / -1;
   margin-top: 16px;
 }
+/* The bar is full by the time the slide has settled. */
+[data-motion="on"] .slide-row .pain.play i.on::before {
+  animation-duration: 0.16s;
+  animation-delay: calc(0.3s + var(--n) * 0.04s);
+}
+[data-motion="on"] .slide-row .pain.play i.on::after {
+  animation-duration: 0.18s;
+  animation-delay: calc(0.36s + var(--n) * 0.045s);
+}
 .stage-nav {
   position: absolute;
   right: var(--gutter);
@@ -147,7 +184,7 @@
   height: 88px;
   border-radius: var(--r-s);
   overflow: hidden;
-  transition: transform 0.6s var(--out);
+  transition: transform 0.16s var(--out);
 }
 .thumb::before {
   content: "";
@@ -167,7 +204,7 @@
   inset: auto 0 0;
   z-index: 1;
   height: 4px;
-  background: var(--hit);
+  background: var(--glow, var(--hit));
   transform: scaleX(0);
   transform-origin: left;
 }
@@ -176,6 +213,30 @@
 }
 .thumb[aria-current]::before {
   opacity: 0;
+}
+.thumb[aria-current] {
+  box-shadow: 0 0 0 2px var(--glow, transparent);
+}
+/* Silksong: a thread is drawn around the thumbnail instead. */
+.thumb:has(svg) {
+  box-shadow: none;
+}
+.thumb svg {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--glow);
+  stroke-width: 2;
+  stroke-dasharray: 1;
+  animation: draw 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
 }
 [data-motion="off"] .thumb[aria-current] i {
   transform: none;
@@ -525,7 +586,34 @@
 
 /* 7. Quick picks */
 .picks {
+  position: relative;
   overflow-x: clip;
+  isolation: isolate;
+}
+.picks-back {
+  position: absolute;
+  inset: calc(var(--section) * -0.6) 0;
+  z-index: -1;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(transparent, #000 40% 60%, transparent);
+  mask: linear-gradient(transparent, #000 40% 60%, transparent);
+}
+.picks-back > div {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s var(--out);
+}
+.picks-back > .on {
+  opacity: 0.26;
+}
+[data-theme="light"] .picks-back > .on {
+  opacity: 0.16;
+}
+.picks-back img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .moods {
   display: flex;
@@ -543,7 +631,7 @@
     font-stretch 0.6s var(--out);
 }
 .mood[aria-pressed="true"] {
-  color: var(--bone);
+  color: var(--mood);
   font-stretch: 104%;
 }
 .hand {
@@ -720,10 +808,10 @@
   .stage-art {
     height: 60svh;
   }
-  /* The pitch sits on the brightest part of the art here. */
+  /* The pitch sits on the brightest part of the art here, and faces begin right under it. */
   .stage-art::after {
-    height: 240px;
-    background: linear-gradient(oklch(0.1 0.035 285 / 62%) 50%, transparent);
+    height: 192px;
+    background: linear-gradient(oklch(0.1 0.035 285 / 74%) 56%, transparent);
   }
   .stage-body {
     padding-block: 80px calc(24px + var(--notice, 0px));

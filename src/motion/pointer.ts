@@ -1,4 +1,5 @@
 import { gsap } from "./core";
+import { finePointer } from "./prefs";
 
 /*
  * Cards marked data-tilt lean a little toward the pointer in 3D. One listener for the whole site
@@ -49,4 +50,26 @@ export function startPointerEffects() {
     { passive: true },
   );
   document.addEventListener("pointerleave", release);
+}
+
+/**
+ * Slides the art behind a scene a few pixels against the pointer, and back when it leaves. The
+ * character in front goes further, being nearer, which is what gives the scene its depth.
+ */
+export function driftWithPointer(area: HTMLElement, art: HTMLElement): () => void {
+  if (!finePointer) return () => {};
+  const options = { duration: 0.9, ease: "power3.out", overwrite: "auto" } as const;
+  const drift = (x: number, y: number) => {
+    gsap.to(art, { x: x * 14, y: y * 8, ...options });
+    gsap.to(area.querySelectorAll(".character"), { x: x * 34, y: y * 14, ...options });
+  };
+  const onMove = (e: PointerEvent) =>
+    drift(0.5 - e.clientX / window.innerWidth, 0.5 - e.clientY / window.innerHeight);
+  const onLeave = () => drift(0, 0);
+  area.addEventListener("pointermove", onMove, { passive: true });
+  area.addEventListener("pointerleave", onLeave);
+  return () => {
+    area.removeEventListener("pointermove", onMove);
+    area.removeEventListener("pointerleave", onLeave);
+  };
 }

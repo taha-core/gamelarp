@@ -263,17 +263,13 @@
 /* Game */
 .banner {
   position: relative;
+  isolation: isolate; /* the same layers as .stage */
 }
 .banner-art {
   position: absolute;
   inset: 0 0 auto;
   height: 72svh;
   overflow: clip;
-}
-.banner-art img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .banner-copy {
   position: relative;
@@ -284,7 +280,14 @@
   padding-block: 96px calc(40px + var(--notice, 0px));
 }
 .banner-title {
+  position: relative;
+  z-index: 1;
   container-type: inline-size;
+}
+.banner-row,
+.banner-boss {
+  position: relative;
+  z-index: 3;
 }
 .banner-title .fit {
   --cap: min(20svh, 15rem);

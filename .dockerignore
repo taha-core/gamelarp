@@ -9,3 +9,4 @@ backend/data
 data
 backend/src/main/resources/static
 *.log
+art

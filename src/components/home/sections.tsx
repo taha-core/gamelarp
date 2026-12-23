@@ -26,6 +26,12 @@ const HARDEST = hardestGames(10);
 const LONGEST = Math.max(...HARDEST.map(timeSinkHours));
 const BY_PAIN = gamesByPain();
 
+/** The pain bar's own colours for a whole mood: blue for easy hands, violet for hard ones. */
+function moodColor(games: Game[]): string {
+  const pain = games.reduce((sum, game) => sum + game.pain, 0) / games.length;
+  return pain < 2.5 ? "var(--cool)" : pain < 4 ? "var(--mid)" : "var(--hit)";
+}
+
 /** Every game as its cover, stacked by pain level: a chart of the catalog made of the catalog. */
 export function PainWall() {
   const [held, setHeld] = useState<Game | null>(null);
@@ -104,7 +110,8 @@ export function FreshDrops() {
         scrollTrigger: {
           trigger: section,
           start: "top top",
-          end: () => `+=${distance()}`,
+          // The games go by faster than the page scrolls, so eight of them don't hold it for long.
+          end: () => `+=${distance() * 0.6}`,
           pin: true,
           scrub: true,
           invalidateOnRefresh: true,
@@ -165,6 +172,10 @@ export function FreshDrops() {
 export function PainChart() {
   const ref = useRef<HTMLElement>(null);
   const [active, setActive] = useState(0);
+  const show = (i: number) => {
+    setActive(i);
+    setFloor(getFloor(HARDEST[i]!.slug));
+  };
   useMotion(ref, () => {
     gsap.utils.toArray<HTMLElement>(".rank").forEach((row, i) => {
       gsap.from(row.firstElementChild, {
@@ -177,10 +188,7 @@ export function PainChart() {
         start: "top 55%",
         end: "bottom 55%",
         onToggle: (self) => {
-          if (!self.isActive) return;
-          setActive(i);
-          const game = HARDEST[i];
-          if (game) setFloor(getFloor(game.slug));
+          if (self.isActive) show(i);
         },
       });
     });
@@ -197,7 +205,11 @@ export function PainChart() {
       <div className="chart-side" aria-hidden="true">
         <div className="chart-art">
           {HARDEST.map((game, i) => (
-            <div key={game.slug} className={i <= active ? "on" : undefined}>
+            <div
+              key={game.slug}
+              className={i <= active ? "on" : undefined}
+              data-art={i === active ? game.slug : undefined}
+            >
               {/* The next cover is fetched while this one is being read. */}
               {i <= active + 1 && <GameArt game={game} kind="cover" sizes="480px" />}
             </div>
@@ -217,11 +229,16 @@ export function PainChart() {
               <Link
                 to="/games/$slug"
                 params={{ slug: game.slug }}
-                onPointerEnter={() => setActive(i)}
-                onFocus={() => setActive(i)}
+                onPointerEnter={() => show(i)}
+                onFocus={() => show(i)}
+                onClick={(e) => {
+                  // The large cover grows into the page; phones only have the small one in the row.
+                  const side = ref.current!.querySelector(".chart-side")!;
+                  carryArt(side.clientWidth ? side : e.currentTarget, game.slug);
+                }}
               >
                 <span className="rank-n">{i + 1}</span>
-                <span className="rank-cover" aria-hidden="true">
+                <span className="rank-cover" data-art={game.slug} aria-hidden="true">
                   <GameArt game={game} kind="cover" sizes="64px" />
                 </span>
                 <span className="rank-title">{game.title}</span>
@@ -309,6 +326,8 @@ export function QuickPicks() {
   const more = useFeature("picks");
   const [pick, setPick] = useState(0);
   const [held, setHeld] = useState<string | null>(null);
+  /** Moods whose backdrop has been fetched: the first, then each one that is picked. */
+  const [dealt, setDealt] = useState([0]);
   const group = CATALOG.quickPicks[pick]!;
   const games = resolveGames(group.games);
   const shown = games.find((g) => g.slug === held);
@@ -327,7 +346,26 @@ export function QuickPicks() {
   }, [pick]);
 
   return (
-    <section className="picks wrap" ref={ref} aria-labelledby="picks-title">
+    <section
+      className="picks wrap"
+      ref={ref}
+      aria-labelledby="picks-title"
+      style={{ "--mood": moodColor(games) } as CSSProperties}
+    >
+      {/* The mood's first game, faint, behind the hand it leads. */}
+      <div className="picks-back" aria-hidden="true">
+        {CATALOG.quickPicks.map((g, i) => {
+          const lead = resolveGames(g.games)[0];
+          return (
+            lead &&
+            dealt.includes(i) && (
+              <div key={g.title} className={i === pick ? "on" : undefined}>
+                <GameArt game={lead} kind="hero" sizes="100vw" />
+              </div>
+            )
+          );
+        })}
+      </div>
       <h2 id="picks-title" className="sr-only">
         Quick picks
       </h2>
@@ -340,6 +378,7 @@ export function QuickPicks() {
             aria-pressed={i === pick}
             onClick={() => {
               setPick(i);
+              setDealt((moods) => (moods.includes(i) ? moods : [...moods, i]));
               setHeld(null);
             }}
           >

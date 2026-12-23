@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import { GameArt } from "@/components/GameArt";
 import type { Game } from "@/data/catalog";
 
@@ -20,6 +21,7 @@ export function SavedToast({
           {what}: {status}
         </span>
       </div>
+      <Check aria-hidden="true" />
     </div>
   );
 }

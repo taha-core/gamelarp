@@ -7,6 +7,7 @@ import { LibraryControl } from "@/components/LibraryControl";
 import { Lightbox } from "@/components/Lightbox";
 import { LostPage } from "@/components/LostPage";
 import { Page } from "@/components/Page";
+import { Atmosphere, Character, PosterArt } from "@/components/Poster";
 import { ReviewForm } from "@/components/ReviewForm";
 import { Reviews } from "@/components/Reviews";
 import {
@@ -19,6 +20,7 @@ import {
   type Game,
 } from "@/data/catalog";
 import { FACTS_SOURCE, MODE_LABELS, factsOf, modesOf } from "@/data/facts";
+import { cutoutOf, posterStyle, titleStyle } from "@/data/posters";
 import { useFeature } from "@/hooks/use-features";
 import { usePrices } from "@/hooks/use-prices";
 import { showDay } from "@/lib/days";
@@ -30,7 +32,9 @@ import { similarGames } from "@/lib/similar";
 import { gameReviewsQueryOptions, type ReviewRow } from "@/lib/reviews";
 import { receiveArt } from "@/motion/carry-art";
 import { SplitText, gsap, useMotion } from "@/motion/core";
+import { driftWithPointer } from "@/motion/pointer";
 import { motionOn } from "@/motion/prefs";
+import { stepIn } from "@/motion/step-in";
 
 const PcAnswer = lazy(() => import("@/components/game/PcAnswer"));
 const GamePrices = lazy(() => import("@/components/game/GamePrices"));
@@ -344,6 +348,8 @@ function Banner({ game }: { game: Game }) {
   const ref = useRef<HTMLElement>(null);
   const received = useRef(false);
   const discovery = useFeature("discovery");
+  const [lost, setLost] = useState(false);
+  const cut = lost ? undefined : cutoutOf(game);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -364,64 +370,72 @@ function Banner({ game }: { game: Game }) {
     });
     const start = received.current ? 0.35 : 0.2;
     // When the art has just grown out of a card it is already in place and must not jump.
-    if (!received.current) gsap.from(".banner-art img", { scale: 1.06, duration: 1.2 });
-    gsap
+    if (!received.current) gsap.from(".banner-art .poster", { scale: 1.06, duration: 1.2 });
+    const timeline = gsap
       .timeline({ delay: start })
       .fromTo(fit, { "--grow": 0.45 }, { "--grow": 1, duration: 1.1 }, 0)
       .from(chars, { yPercent: 150, stagger: 0.018, duration: 0.9 }, 0)
       .from(".banner-row > *", { y: 28, autoAlpha: 0, stagger: 0.07 }, 0.3)
       .from(".banner-boss", { autoAlpha: 0, y: 16 }, 0.5);
+    stepIn(timeline, ref.current!, fit, 0.1);
+    return driftWithPointer(ref.current!, ref.current!.querySelector<HTMLElement>(".drift")!);
   });
 
   return (
-    <header className="banner" ref={ref}>
+    <header className="banner" ref={ref} style={posterStyle(game, cut)}>
       <div className="banner-art" data-banner="">
-        <GameArt game={game} kind="hero" sizes="140vh" eager />
+        <div className="drift">
+          <PosterArt game={game} cut={cut} onLost={() => setLost(true)} />
+        </div>
+        <Atmosphere game={game} cut={cut} paused={!motionOn} />
       </div>
       <div className="wrap banner-copy">
-        <h1 className="banner-title">
-          <FitTitle>{game.title}</FitTitle>
-        </h1>
-        <div className="banner-row">
-          <p className="slide-tag">{game.tagline}</p>
-          <ul className="badges">
-            {game.genres.map((genre) => (
-              <li key={genre}>
-                <Link to="/genres/$genre" params={{ genre }}>
-                  {getGenreLabel(genre)}
+        <div className="banner-set">
+          <h1 className="banner-title" style={titleStyle(game, cut)}>
+            <FitTitle>{game.title}</FitTitle>
+          </h1>
+          {cut && <Character game={game} cut={cut} onLost={() => setLost(true)} />}
+          <div className="banner-row">
+            <p className="slide-tag">{game.tagline}</p>
+            <ul className="badges">
+              {game.genres.map((genre) => (
+                <li key={genre}>
+                  <Link to="/genres/$genre" params={{ genre }}>
+                    {getGenreLabel(genre)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <div className="btns">
+              <LibraryControl gameSlug={game.slug} title={game.title} />
+              {discovery && (
+                <Link className="btn ghost" to="/compare" search={{ games: game.slug }}>
+                  <Columns2 aria-hidden="true" />
+                  Compare
                 </Link>
-              </li>
-            ))}
-          </ul>
-          <div className="btns">
-            <LibraryControl gameSlug={game.slug} title={game.title} />
-            {discovery && (
-              <Link className="btn ghost" to="/compare" search={{ games: game.slug }}>
-                <Columns2 aria-hidden="true" />
-                Compare
-              </Link>
-            )}
-            <a className="btn ghost" href="#review">
-              <Star aria-hidden="true" />
-              Review it
-            </a>
-            {game.officialUrl && (
-              <a
-                className="btn ghost"
-                href={game.officialUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Official page
-                <ArrowUpRight aria-hidden="true" />
+              )}
+              <a className="btn ghost" href="#review">
+                <Star aria-hidden="true" />
+                Review it
               </a>
-            )}
+              {game.officialUrl && (
+                <a
+                  className="btn ghost"
+                  href={game.officialUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Official page
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              )}
+            </div>
           </div>
-        </div>
-        <div className="banner-boss boss">
-          <span>Pain level</span>
-          <PainBar pain={game.pain} play />
-          <span aria-hidden="true">{game.pain} of 5</span>
+          <div className="banner-boss boss">
+            <span>Pain level</span>
+            <PainBar pain={game.pain} play />
+            <span aria-hidden="true">{game.pain} of 5</span>
+          </div>
         </div>
       </div>
     </header>

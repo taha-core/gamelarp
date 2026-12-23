@@ -38,7 +38,9 @@ export function BulkBar({
     setAction("");
     if (kind === "REMOVE" && result.done.length) {
       notify.action(`Removed ${games(result.done.length)}`, "Undo", () => {
-        void bulk(result.done, "RESTORE");
+        void bulk(result.done, "RESTORE").then((back) => {
+          if (back?.done.length) notify.success(`Brought back ${games(back.done.length)}`);
+        });
       });
     } else if (result.done.length) notify.success(`Changed ${games(result.done.length)}`);
   }

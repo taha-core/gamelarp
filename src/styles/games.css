@@ -11,6 +11,328 @@
   text-align: center;
 }
 
+/* A game's scene, for the games in src/data/posters.ts. From back to front: the background (or the
+   banner), the air in it, the title, the character, the controls. */
+.poster {
+  position: absolute;
+  inset: calc(var(--lift, 0) * -1%) 0 calc(var(--lift, 0) * 1% + var(--short, 0%));
+  container-type: size;
+}
+/* The banners are 1920 by 620. --in-art is where the subject is in one, --on-screen where it should
+   stand; the clamp keeps the picture's edges off the screen. */
+.poster img {
+  --wide: max(100cqw, 100cqh * 1920 / 620);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: clamp(
+      100cqw - var(--wide),
+      var(--on-screen, 0.5) * 100cqw - var(--in-art, 0.5) * var(--wide),
+      0px
+    )
+    50%;
+}
+@media (max-aspect-ratio: 1/1) {
+  .poster {
+    inset: 0 0 var(--short, 0%);
+  }
+  .poster img {
+    --on-screen: 0.5;
+  }
+}
+/* A background of its own, for a game whose character stands in front. */
+.poster.behind img {
+  object-position: var(--at, 50% 50%);
+}
+@media (max-aspect-ratio: 1/1) {
+  .poster.behind img {
+    object-position: var(--at-s, 50% 50%);
+  }
+}
+
+/* The character. It stands at the lower right, or over the title on a tall screen. */
+.character {
+  position: absolute;
+  right: calc(var(--right) * 1%);
+  bottom: calc(var(--bottom) * 1svh);
+  z-index: 2;
+  height: calc(var(--h) * 1svh);
+  max-width: 62%;
+  aspect-ratio: var(--ratio);
+  pointer-events: none;
+}
+.character-in {
+  position: absolute;
+  inset: 0;
+}
+.character img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  /* The lower edge sinks into the page. */
+  --sunk: linear-gradient(to top, transparent, #000 max(var(--fade), var(--deep, 0%)));
+  -webkit-mask-image: var(--sunk);
+  mask-image: var(--sunk);
+}
+/* Controls in front of a figure are solid, or its hands and stripes would show through them. */
+.character ~ :is(.banner-row, .banner-boss),
+.stage-nav {
+  --raise-2: color-mix(in oklab, var(--bone) 16%, var(--floor));
+  --raise-3: color-mix(in oklab, var(--bone) 24%, var(--floor));
+}
+/* What the figure leaves free: the title goes up to it, the small text stays clear of it. */
+@media (min-aspect-ratio: 1/1) {
+  :is(.stage-title, .banner-title) {
+    width: var(--room, 100%);
+  }
+  /* The game's own page has its controls in front of the figure, so there it sinks in deeper. */
+  .banner .character {
+    --deep: 28%;
+  }
+  .character + .slide-row {
+    grid-template-columns: minmax(0, 1fr) 220px;
+    column-gap: 32px;
+    width: min(100% - 520px, 48%);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  /* Measured from the top of the title, which is where the text begins. */
+  .slide,
+  .banner-set {
+    position: relative;
+  }
+  .character {
+    right: calc(var(--right-s) * 1%);
+    bottom: calc(100% + var(--bottom-s) * 1svh);
+    z-index: 0; /* behind the title: the letters are too small to share here */
+    height: calc(var(--h-s) * 1svh);
+    max-width: 100%;
+  }
+}
+
+/* The air. Everything in it is drawn once and then only moved or faded. */
+.air {
+  position: absolute;
+  inset: 0 0 var(--short, 0%);
+  z-index: 2;
+  overflow: clip;
+  pointer-events: none;
+  mix-blend-mode: screen; /* light adds to the art and never greys it */
+}
+.air > * {
+  position: absolute;
+}
+.air-light {
+  left: calc(var(--on-screen, 0.76) * 100%);
+  top: 34%;
+  width: 90svh;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--glow) 26%, transparent),
+    transparent
+  );
+}
+@media (max-aspect-ratio: 1/1) {
+  .air-light {
+    left: 50%;
+  }
+  .air > i:nth-of-type(n + 8) {
+    display: none;
+  }
+}
+.air > i {
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  opacity: 0;
+}
+.air.still:not(.burst) > :is(i, .air-low) {
+  animation-play-state: paused;
+}
+
+/* Elden Ring: embers rising through a low mist */
+.embers > i {
+  top: calc(52% + var(--y) * 44%);
+  width: calc(var(--s) * 4px);
+  height: calc(var(--s) * 4px);
+  border-radius: 50%;
+  background: var(--glow);
+}
+.embers.live > i {
+  animation: ember calc(7s + var(--s) * 5s) linear calc(var(--n) * -1.7s) infinite;
+}
+@keyframes ember {
+  15% {
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.6;
+  }
+  to {
+    opacity: 0;
+    transform: translate(calc((var(--x) - 0.4) * 160px), -44svh);
+  }
+}
+.embers > .air-low {
+  inset: 52% -20% 0;
+  background:
+    radial-gradient(40% 46% at 26% 52%, oklch(0.78 0.04 170 / 18%), transparent),
+    radial-gradient(46% 38% at 72% 50%, oklch(0.8 0.04 150 / 15%), transparent);
+  animation: mist 16s ease-in-out infinite alternate;
+}
+@keyframes mist {
+  from {
+    transform: translateX(-5%);
+  }
+  to {
+    transform: translateX(5%);
+  }
+}
+
+/* Silksong: pale flecks on a slow draught */
+.silk > i {
+  width: calc(var(--s) * 7px);
+  height: calc(var(--s) * 3px);
+  border-radius: 50%;
+  background: oklch(0.96 0.02 40);
+}
+.silk.live > i {
+  animation: fleck calc(10s + var(--s) * 7s) ease-in-out calc(var(--n) * -2.3s) infinite;
+}
+@keyframes fleck {
+  25%,
+  70% {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-18vw, 16svh) rotate(200deg);
+  }
+}
+
+/* Baldur's Gate 3: an arc of light around the party, once */
+.arc > svg {
+  left: calc(var(--on-screen, 0.76) * 100%);
+  top: 46%;
+  width: 66svh;
+  height: 66svh;
+  translate: -50% -50%;
+  fill: none;
+  stroke: oklch(0.9 0.07 295);
+  stroke-width: 0.35;
+  stroke-dasharray: 1;
+  opacity: 0;
+}
+.arc.live > svg {
+  animation: arc 1.5s cubic-bezier(0.5, 0, 0.2, 1) 0.15s backwards;
+}
+@keyframes arc {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  55% {
+    stroke-dashoffset: 0;
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Red Dead Redemption 2: dust blown along a burning horizon */
+.dust > .air-low {
+  inset: 48% 0 8%;
+  background: radial-gradient(
+    70% 50% at 70% 60%,
+    color-mix(in oklab, var(--glow) 42%, transparent),
+    transparent
+  );
+}
+.dust > i {
+  left: -12%;
+  top: calc(34% + var(--y) * 56%);
+  width: calc(var(--s) * 110px);
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to right, transparent, oklch(0.88 0.09 70 / 80%));
+}
+.dust.live > i {
+  animation: gust calc(5s + var(--s) * 5s) linear calc(var(--n) * -1.9s) infinite;
+}
+@keyframes gust {
+  12%,
+  80% {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 0;
+    transform: translate(124vw, -5svh);
+  }
+}
+
+/* Dragon Ball: one burst of speed lines behind the title */
+.burst > i {
+  left: calc(var(--x) * 90% - 20%);
+  top: calc(var(--y) * 100%);
+  width: 52vw;
+  height: calc(var(--s) * 7px);
+  background: linear-gradient(to right, transparent, oklch(0.97 0.03 215) 70%, transparent);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  rotate: -24deg;
+}
+.burst.live > i {
+  animation: streak 0.42s cubic-bezier(0.2, 0.7, 0.3, 1) calc(0.1s + var(--n) * 12ms) backwards;
+}
+@keyframes streak {
+  from {
+    opacity: 0;
+    transform: translateX(-60%) scaleX(0.3);
+  }
+  35% {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(55%);
+  }
+}
+
+/* Stray: rain in front of the lights, and what the wet street gives back */
+.rain > i {
+  top: -16%;
+  width: 1px;
+  height: calc(var(--s) * 88px);
+  background: linear-gradient(transparent, oklch(0.92 0.05 210 / 70%));
+  rotate: 6deg;
+}
+.rain.live > i {
+  animation: fall calc(0.75s + var(--s) * 0.5s) linear calc(var(--n) * -0.31s) infinite;
+}
+@keyframes fall {
+  from,
+  to {
+    opacity: 0.55;
+  }
+  to {
+    transform: translateY(96svh);
+  }
+}
+.rain > .air-low {
+  inset: 52% 0 0;
+  background: radial-gradient(40% 44% at 26% 50%, oklch(0.7 0.13 200 / 42%), transparent);
+  animation: puddle 5s ease-in-out infinite alternate;
+}
+@keyframes puddle {
+  to {
+    opacity: 0.55;
+  }
+}
+
 /* The pain bar: five segments of a boss's health. A pale trail lands first, the colour catches up.
    Blue is chill, violet is hardcore, like the library's pain filter. */
 .pain {
@@ -241,12 +563,50 @@
     background: var(--bone);
     color: var(--ink);
   }
-  [data-motion="on"] .gcard:hover .pain i.on::before {
-    animation: hit 0.22s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--n) * 0.05s) both;
-  }
-  [data-motion="on"] .gcard:hover .pain i.on::after {
-    animation: hit 0.26s cubic-bezier(0.3, 0, 0.2, 1) calc(0.14s + var(--n) * 0.09s) both;
-  }
+}
+/* The bar fills again under the pointer, and just the same under the keyboard. */
+[data-motion="on"] .gcard:is(:hover, :has(.gcard-link:focus-visible)) .pain i.on::before {
+  animation: hit 0.22s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--n) * 0.05s) both;
+}
+[data-motion="on"] .gcard:is(:hover, :has(.gcard-link:focus-visible)) .pain i.on::after {
+  animation: hit 0.26s cubic-bezier(0.3, 0, 0.2, 1) calc(0.14s + var(--n) * 0.09s) both;
+}
+/* A card with a character: it rises a little out of the card, whose cover steps back. The
+   space above it is the grid's own row gap, so nothing moves. */
+.gcard-frame:has(.character) {
+  overflow: visible;
+  clip-path: inset(-9% 0 0 round var(--r-m));
+}
+.gcard-frame > img {
+  border-radius: inherit;
+}
+.gcard-frame:has(.character) > img {
+  transition:
+    opacity 0.35s var(--out),
+    transform 0.35s var(--out);
+}
+.gcard-frame .character {
+  inset: auto auto 0 50%;
+  z-index: 0;
+  height: 108%;
+  max-width: none;
+  translate: calc(var(--face) * -100%) 0;
+  opacity: 0;
+  transform: translateY(8%);
+  transition:
+    opacity 0.25s var(--out),
+    transform 0.45s var(--out);
+}
+.gcard:is(:hover, :has(.gcard-link:focus-visible)) .gcard-frame .character {
+  opacity: 1;
+  transform: none;
+}
+.gcard:is(:hover, :has(.gcard-link:focus-visible)) .gcard-frame:has(.character) > img {
+  opacity: 0.28;
+  transform: scale(0.96);
+}
+[data-carried] > .character {
+  display: none;
 }
 
 .grid {

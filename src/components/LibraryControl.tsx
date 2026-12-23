@@ -101,7 +101,11 @@ export function LibraryControl({
     const removed = await actions.remove(gameSlug);
     setBusy(false);
     if (!removed) return;
-    notify.action(`Removed ${title}`, "Undo", () => void actions.restore(gameSlug));
+    notify.action(`Removed ${title}`, "Undo", () => {
+      void actions.restore(gameSlug).then((back) => {
+        if (back) notify.saved(gameSlug, "Back in your library", CHOICE_INFO[choiceOf(back)].label);
+      });
+    });
   }
 
   const info = current ? CHOICE_INFO[current] : null;

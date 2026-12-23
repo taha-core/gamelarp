@@ -1,0 +1,102 @@
+{
+  "baldurs-gate-3": {
+    "src": "baldurs-gate-3/character",
+    "width": 739,
+    "height": 840,
+    "small": 443,
+    "layers": [],
+    "backdrop": {
+      "src": "baldurs-gate-3/backdrop",
+      "width": 3840,
+      "height": 2160,
+      "copies": [
+        1280,
+        2560,
+        3840
+      ]
+    }
+  },
+  "dragon-ball-sparking-zero": {
+    "src": "dragon-ball-sparking-zero/character",
+    "width": 2181,
+    "height": 1800,
+    "small": 1115,
+    "layers": [],
+    "backdrop": {
+      "src": "dragon-ball-sparking-zero/backdrop",
+      "width": 2304,
+      "height": 1296,
+      "copies": [
+        1280,
+        2304
+      ]
+    }
+  },
+  "elden-ring": {
+    "src": "elden-ring/character",
+    "width": 1776,
+    "height": 1800,
+    "small": 908,
+    "layers": [],
+    "backdrop": {
+      "src": "elden-ring/backdrop",
+      "width": 2976,
+      "height": 1674,
+      "copies": [
+        1280,
+        2560,
+        2976
+      ]
+    }
+  },
+  "red-dead-redemption-2": {
+    "src": "red-dead-redemption-2/character",
+    "width": 1157,
+    "height": 1219,
+    "small": 694,
+    "layers": [],
+    "backdrop": {
+      "src": "red-dead-redemption-2/backdrop",
+      "width": 3840,
+      "height": 1240,
+      "copies": [
+        1280,
+        2560,
+        3840
+      ]
+    }
+  },
+  "silksong": {
+    "src": "silksong/character",
+    "width": 1719,
+    "height": 1478,
+    "small": 1032,
+    "layers": [],
+    "backdrop": {
+      "src": "silksong/backdrop",
+      "width": 2560,
+      "height": 1440,
+      "copies": [
+        1280,
+        2560
+      ]
+    }
+  },
+  "stray": {
+    "src": "stray/character",
+    "width": 1133,
+    "height": 1222,
+    "small": 680,
+    "layers": [],
+    "backdrop": {
+      "src": "stray/backdrop",
+      "width": 3840,
+      "height": 2160,
+      "copies": [
+        1280,
+        2560,
+        3840
+      ]
+    }
+  }
+}

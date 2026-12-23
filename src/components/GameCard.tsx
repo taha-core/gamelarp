@@ -2,7 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { memo, useState } from "react";
 import { GameArt, PainBar } from "@/components/GameArt";
 import { LibraryControl } from "@/components/LibraryControl";
+import { Character } from "@/components/Poster";
 import { getGenreLabel, type Game } from "@/data/catalog";
+import { cutoutOf } from "@/data/posters";
 import { STATUS_INFO, type LibraryStatus } from "@/lib/library";
 import { carryArt } from "@/motion/carry-art";
 
@@ -18,14 +20,27 @@ export const GameCard = memo(function GameCard({
   wide?: boolean;
 }) {
   const [stamp, setStamp] = useState<LibraryStatus | null>(null);
+  const cut = cutoutOf(game);
+  // Fetched when the card is first pointed at or tabbed to, not with the page.
+  const [character, setCharacter] = useState<"waiting" | "wanted" | "lost">("waiting");
+  const want = () => setCharacter((now) => (cut && now === "waiting" ? "wanted" : now));
   return (
-    <article className={wide ? "gcard wide" : "gcard"} data-tilt="" data-art-holder="">
+    <article
+      className={wide ? "gcard wide" : "gcard"}
+      data-tilt=""
+      data-art-holder=""
+      onPointerEnter={want}
+      onFocus={want}
+    >
       <div className="gcard-frame" data-art={game.slug}>
         <GameArt
           game={game}
           kind={wide ? "shot" : "cover"}
           sizes={wide ? "(max-width: 640px) 92vw, 480px" : "(max-width: 640px) 46vw, 240px"}
         />
+        {cut && character === "wanted" && (
+          <Character game={game} cut={cut} sizes="320px" onLost={() => setCharacter("lost")} />
+        )}
         <div className="gcard-over">
           <p>{game.tagline}</p>
           <p className="meta">{game.genres.map(getGenreLabel).join(", ")}</p>

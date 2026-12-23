@@ -145,9 +145,17 @@ img {
   display: block;
   white-space: nowrap;
 }
-.fit .char-mask {
+.fit :is(.char-mask, .word-mask) {
   padding-block: 0.06em 0.3em;
   margin-block: -0.06em -0.3em;
+}
+/* One stroke of a dry brush: solid, then torn into bristles, then nothing. */
+.fit.stroked {
+  padding-block: 0.06em 0.3em;
+  margin-block: -0.06em -0.3em;
+  -webkit-mask: var(--brush) calc(var(--stroke) * 1%) 0 / 300% 100% no-repeat;
+  mask: var(--brush) calc(var(--stroke) * 1%) 0 / 300% 100% no-repeat;
+  --brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 60' preserveAspectRatio='none'%3E%3Cpath d='M0 0h126l22 4-30 5 58 3-46 5 34 4-52 4 74 5-38 4 26 5-60 3 48 6-34 3 22 5-40 4H0z'/%3E%3C/svg%3E");
 }
 .tally {
   display: flex;
@@ -447,7 +455,7 @@ option {
 .n {
   margin-left: 4px;
   opacity: 0.6;
-  font-size: 13px;
+  font-size: 14px;
   font-variant-numeric: tabular-nums;
 }
 @media (hover: hover) {
@@ -864,6 +872,20 @@ option {
 .saved-toast strong {
   font-weight: 600;
 }
+/* A tick, drawn once: it went through. */
+.saved-toast svg {
+  width: 24px;
+  height: 24px;
+  margin: 0 8px 0 auto;
+  stroke-width: 2.25;
+  stroke-dasharray: 24;
+  animation: tick 0.35s cubic-bezier(0.3, 0, 0.2, 1) 0.15s backwards;
+}
+@keyframes tick {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
 .notice {
   position: fixed;
   inset: auto 0 0;
@@ -1152,6 +1174,7 @@ html:active-view-transition-type(art)::view-transition-new(root) {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--art-at, 50%) 50%;
 }
 ::view-transition-new(game-copy) {
   animation: page-fade 0.4s ease-out 0.35s both reverse;

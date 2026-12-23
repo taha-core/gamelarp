@@ -1,19 +1,25 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Pause, Play } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { FitTitle, GameArt, PainBar } from "@/components/GameArt";
 import { LibraryControl } from "@/components/LibraryControl";
-import { CATALOG, GAMES, getFloor, getGenreLabel, resolveGames } from "@/data/catalog";
+import { Atmosphere, Character, PosterArt } from "@/components/Poster";
+import { CATALOG, GAMES, getFloor, getGenreLabel, resolveGames, type Game } from "@/data/catalog";
 import { LINEUP } from "@/data/lineup";
+import { cutoutOf, posterOf, titleStyle } from "@/data/posters";
 import { carryArt } from "@/motion/carry-art";
 import { ScrollTrigger, SplitText, gsap, setFloor, useMotion } from "@/motion/core";
+import { driftWithPointer } from "@/motion/pointer";
 import { motionOn } from "@/motion/prefs";
+import { stepIn } from "@/motion/step-in";
 
 const live = new Set(GAMES.map((game) => game.slug));
 const picked = resolveGames(CATALOG.featured ?? LINEUP).filter((game) => live.has(game.slug));
 // The scene can't be empty, even when somebody archived all of its games.
 const FEATURED = picked.length > 0 ? picked : GAMES.slice(0, 1);
 const SECONDS_PER_GAME = 7;
+/** How long a banner may take to arrive before its slide comes on without it. */
+const PATIENCE = 4000;
 const INTRO_KEY = "gamelarp.intro";
 
 function firstVisit(): boolean {
@@ -31,33 +37,69 @@ let showIntro = motionOn && firstVisit();
 /** The home page's opening scene: one game's art across the whole screen, one title over it. */
 export function FeaturedStage() {
   const root = useRef<HTMLElement>(null);
+  /** The game that was asked for: its thumbnail lights up at once. */
+  const [target, setTarget] = useState(0);
+  /** The game on screen, which follows as soon as its art can be drawn. */
   const [index, setIndex] = useState(0);
+  const [fetched, setFetched] = useState([0]);
+  /** Games whose background or character didn't load: they go back to the plain banner. */
+  const [lost, setLost] = useState<string[]>([]);
   const [playing, setPlaying] = useState(motionOn);
-  const [allArt, setAllArt] = useState(false);
   const [intro] = useState(showIntro);
   const change = useRef<((from: number, to: number, forward: boolean) => void) | null>(null);
-  const clock = useRef<gsap.core.Tween | null>(null);
   const at = useRef(0);
+  const way = useRef(true);
 
-  const go = useCallback((to: number, forward = true) => {
-    const next = (to + FEATURED.length) % FEATURED.length;
-    if (next === at.current) return;
-    change.current?.(at.current, next, forward);
-    at.current = next;
-    setIndex(next);
+  const fetchArt = useCallback((i: number) => {
+    setFetched((have) => (have.includes(i) ? have : [...have, i]));
   }, []);
 
-  // The other banners are only fetched once the page itself has loaded.
+  const go = useCallback(
+    (to: number, forward = true) => {
+      const next = (to + FEATURED.length) % FEATURED.length;
+      way.current = forward;
+      setTarget(next);
+      fetchArt(next);
+    },
+    [fetchArt],
+  );
+
+  // A slide comes on once its pictures are decoded, so it never wipes to a blank screen. Picking
+  // another game meanwhile drops this one: the last pick wins.
+  useEffect(() => {
+    if (target === at.current) return;
+    let dropped = false;
+    const pictures = root.current!.querySelectorAll<HTMLImageElement>(
+      `.stage-img[data-slide="${target}"] img, .slide[data-slide="${target}"] .character img`,
+    );
+    const waited = new Promise((resolve) => window.setTimeout(resolve, PATIENCE));
+    const decoded = Promise.allSettled([...pictures].map((img) => img.decode()));
+    void Promise.race([decoded, waited]).then(() => {
+      // With one of its layers missing the scene is about to change to the banner: wait for that.
+      const broken = [...pictures].some(
+        (img) => img.closest(".behind, .character") && img.complete && !img.naturalWidth,
+      );
+      if (dropped || broken) return;
+      change.current?.(at.current, target, way.current);
+      at.current = target;
+      setIndex(target);
+    });
+    return () => {
+      dropped = true;
+    };
+  }, [target, lost]);
+
+  // The first banner has the connection to itself; after that, always the one that comes next.
   useEffect(() => {
     showIntro = false;
-    const load = () => setAllArt(true);
+    const load = () => fetchArt((index + 1) % FEATURED.length);
     if (document.readyState === "complete") {
       const timer = window.setTimeout(load, 600);
       return () => window.clearTimeout(timer);
     }
     window.addEventListener("load", load, { once: true });
     return () => window.removeEventListener("load", load);
-  }, []);
+  }, [index, fetchArt]);
 
   useEffect(() => {
     const game = FEATURED[index];
@@ -70,68 +112,90 @@ export function FeaturedStage() {
     const q = gsap.utils.selector(el);
     const frames = q<HTMLElement>(".stage-img");
     const slides = q<HTMLElement>(".slide");
-    const chars = slides.map(
+    const words = slides.map(
       (slide) =>
         SplitText.create(slide.querySelector(".fit"), {
-          type: "words,chars",
-          mask: "chars",
-          charsClass: "char",
-        }).chars,
+          type: "words",
+          mask: "words",
+          wordsClass: "word",
+        }).words,
     );
 
-    function enter(i: number, delay: number) {
+    /** Title, then caption; the character rises from behind the title and steps in front. */
+    function enter(i: number) {
       const slide = slides[i]!;
       const fit = slide.querySelector<HTMLElement>(".fit")!;
-      return gsap
-        .timeline({ delay })
-        .fromTo(fit, { "--grow": 0.45 }, { "--grow": 1, duration: 1.1 }, 0)
-        .fromTo(chars[i]!, { yPercent: 150 }, { yPercent: 0, stagger: 0.018, duration: 0.9 }, 0)
-        .fromTo(
-          slide.querySelectorAll(".slide-row > *"),
-          { y: 28, autoAlpha: 0 },
-          { y: 0, autoAlpha: 1, stagger: 0.07, duration: 0.8 },
-          0.25,
+      const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
+      if (slide.dataset["effect"] === "dust") {
+        fit.classList.add("stroked");
+        timeline.fromTo(
+          fit,
+          { "--stroke": 100 },
+          {
+            "--stroke": 0,
+            duration: 0.5,
+            ease: "power1.inOut",
+            onComplete: () => fit.classList.remove("stroked"),
+          },
+          0,
         );
+      } else {
+        timeline.fromTo(
+          words[i]!,
+          { yPercent: 150 },
+          { yPercent: 0, stagger: 0.05, duration: 0.42 },
+          0,
+        );
+      }
+      timeline.fromTo(
+        slide.querySelectorAll(".slide-row > *"),
+        { y: 12, autoAlpha: 0 },
+        { y: 0, autoAlpha: 1, stagger: 0.04, duration: 0.3 },
+        0.12,
+      );
+      stepIn(timeline, slide, fit);
+      return timeline;
     }
 
-    let running: gsap.core.Timeline | null = null;
+    let running: gsap.core.Timeline;
     change.current = (from, to, forward) => {
-      running?.progress(1);
+      // A change in the middle of another one starts from where that one was going.
+      running.progress(1);
       const side = forward ? 100 : 0;
-      const other = 100 - side;
+      const old = slides[from]!;
       gsap.set(frames, { zIndex: 0 });
       gsap.set(frames[from]!, { zIndex: 1, visibility: "visible" });
       gsap.set(frames[to]!, { zIndex: 2, visibility: "visible" });
-      gsap.set(slides[from]!, { visibility: "visible" });
+      gsap.set(old, { visibility: "visible" });
       running = gsap
         .timeline({
-          defaults: { duration: 1.15, ease: "expo.inOut" },
           onComplete: () => {
-            gsap.set([frames[from]!, slides[from]!], { clearProps: "visibility" });
-            gsap.set(chars[from]!, { yPercent: 0 });
+            gsap.set([frames[from]!, frames[to]!, old], { clearProps: "visibility" });
+            gsap.set(words[from]!, { yPercent: 0 });
+            gsap.set(old.querySelectorAll(".character-in"), { clearProps: "all" });
           },
         })
+        .to(words[from]!, { yPercent: -150, duration: 0.2, ease: "power2.in" }, 0)
+        .to(
+          old.querySelectorAll(".slide-row > *, .character-in"),
+          { autoAlpha: 0, duration: 0.14, ease: "none" },
+          0,
+        )
         .fromTo(
           frames[to]!,
-          { clipPath: `inset(0% ${other}% 0% ${side}%)` },
-          { clipPath: "inset(0% 0% 0% 0%)" },
-          0,
+          { clipPath: `inset(0% ${100 - side}% 0% ${side}%)` },
+          { clipPath: "inset(0% 0% 0% 0%)", duration: 0.5, ease: "power3.inOut" },
+          0.06,
         )
         .fromTo(
           frames[to]!.firstElementChild,
-          { xPercent: forward ? 14 : -14, scale: 1.18 },
-          { xPercent: 0, scale: 1 },
-          0,
+          { xPercent: forward ? 6 : -6, scale: 1.08 },
+          // Still settling when the character stands: the background is further away.
+          { xPercent: 0, scale: 1, duration: 1.1, ease: "power3.out" },
+          0.1,
         )
-        .fromTo(
-          frames[from]!.firstElementChild,
-          { xPercent: 0 },
-          { xPercent: forward ? -10 : 10 },
-          0,
-        )
-        .to(chars[from]!, { yPercent: -150, stagger: 0.01, duration: 0.5, ease: "power3.in" }, 0)
-        .to(slides[from]!.querySelectorAll(".slide-row > *"), { autoAlpha: 0, duration: 0.3 }, 0)
-        .add(enter(to, 0), 0.5);
+        .set(frames[from]!, { visibility: "hidden" }, 0.56) // covered from here on
+        .add(enter(to), 0.2);
     };
 
     // Opening: the name stretches across a dark screen, which lifts to show the first game.
@@ -149,7 +213,14 @@ export function FeaturedStage() {
     const start = curtain ? 1 : 0.05;
     gsap.from(q(".stage-art"), { scale: 1.06, duration: 1.2, delay: start - 0.05 });
     gsap.from(q(".stage-pitch, .stage-nav"), { autoAlpha: 0, y: 20, delay: start + 0.5 });
-    enter(at.current, start);
+    running = enter(at.current)
+      .fromTo(
+        slides[at.current]!.querySelector(".fit"),
+        { "--grow": 0.45 },
+        { "--grow": 1, duration: 1.1, ease: "expo.out" },
+        0,
+      )
+      .delay(start);
 
     ScrollTrigger.create({
       trigger: el,
@@ -158,6 +229,11 @@ export function FeaturedStage() {
       onLeave: () => setFloor(null),
       onEnterBack: () => setFloor(getFloor(FEATURED[at.current]!.slug)),
     });
+    const stopDrift = driftWithPointer(el, el.querySelector<HTMLElement>(".drift")!);
+    return () => {
+      running.kill();
+      stopDrift();
+    };
   });
 
   // The bar in the current thumbnail is the clock: when it is full, the next game comes on.
@@ -173,10 +249,9 @@ export function FeaturedStage() {
         delay: 0.4,
         ease: "none",
         paused: !playing,
-        onComplete: () => go(index + 1),
+        onComplete: () => go(target + 1),
       },
     );
-    clock.current = tween;
     const hold = () => tween.pause();
     const resume = () => {
       if (playing && !document.hidden && !el.matches(":hover, :focus-within")) tween.resume();
@@ -199,10 +274,13 @@ export function FeaturedStage() {
       el.removeEventListener("focusout", resume);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [index, playing, go]);
+  }, [target, playing, go]);
 
-  // Swipe on touch screens.
-  const swipe = useRef(0);
+  // Swipe on touch screens. Mostly sideways, or it is somebody scrolling down the page.
+  const swipe = useRef({ x: 0, y: 0 });
+
+  const characterOf = (game: Game) => (lost.includes(game.slug) ? undefined : cutoutOf(game));
+  const loseArt = (game: Game) => () => setLost((games) => [...games, game.slug]);
 
   return (
     <section
@@ -210,12 +288,16 @@ export function FeaturedStage() {
       className="stage"
       aria-roledescription="carousel"
       aria-label="Featured games"
+      style={{ "--glow": posterOf(FEATURED[target]!)?.accent } as CSSProperties}
       onTouchStart={(e) => {
-        swipe.current = e.touches[0]?.clientX ?? 0;
+        const { clientX: x, clientY: y } = e.touches[0]!;
+        swipe.current = { x, y };
       }}
       onTouchEnd={(e) => {
-        const moved = (e.changedTouches[0]?.clientX ?? 0) - swipe.current;
-        if (Math.abs(moved) > 56) go(index + (moved < 0 ? 1 : -1), moved < 0);
+        const { clientX, clientY } = e.changedTouches[0]!;
+        const moved = clientX - swipe.current.x;
+        const deliberate = Math.abs(moved) > Math.abs(clientY - swipe.current.y) * 1.5;
+        if (deliberate && Math.abs(moved) > 56) go(target + (moved < 0 ? 1 : -1), moved < 0);
       }}
     >
       {intro && (
@@ -224,15 +306,28 @@ export function FeaturedStage() {
         </div>
       )}
       <div className="stage-art" aria-hidden="true">
-        {FEATURED.map((game, i) => (
-          <div
-            key={game.slug}
-            className={i === index ? "stage-img on" : "stage-img"}
-            data-art={i === index ? game.slug : undefined}
-          >
-            {(allArt || i === 0) && <GameArt game={game} kind="hero" sizes="165vh" eager />}
-          </div>
-        ))}
+        <div className="drift">
+          {FEATURED.map((game, i) => (
+            <div
+              key={game.slug}
+              className={i === index ? "stage-img on" : "stage-img"}
+              data-slide={i}
+              data-art={i === index ? game.slug : undefined}
+            >
+              {fetched.includes(i) && (
+                <>
+                  <PosterArt game={game} cut={characterOf(game)} onLost={loseArt(game)} />
+                  <Atmosphere
+                    game={game}
+                    cut={characterOf(game)}
+                    live={i === index}
+                    paused={!playing}
+                  />
+                </>
+              )}
+            </div>
+          ))}
+        </div>
       </div>
 
       <div className="wrap stage-body">
@@ -245,13 +340,18 @@ export function FeaturedStage() {
             <article
               key={game.slug}
               className={i === index ? "slide on" : "slide"}
+              data-slide={i}
+              data-effect={posterOf(game)?.effect}
               inert={i !== index}
               aria-roledescription="slide"
               aria-label={`${i + 1} of ${FEATURED.length}: ${game.title}`}
             >
-              <h2 className="stage-title">
+              <h2 className="stage-title" style={titleStyle(game, characterOf(game))}>
                 <FitTitle>{game.title}</FitTitle>
               </h2>
+              {fetched.includes(i) && characterOf(game) && (
+                <Character game={game} cut={characterOf(game)!} onLost={loseArt(game)} />
+              )}
               <div className="slide-row">
                 <p className="slide-tag">{game.tagline}</p>
                 <p className="meta">
@@ -261,7 +361,7 @@ export function FeaturedStage() {
                 </p>
                 <div className="boss">
                   <span>Pain level</span>
-                  <PainBar key={i === index ? "on" : "off"} pain={game.pain} play />
+                  <PainBar pain={game.pain} play={i === index} />
                 </div>
                 <div className="btns">
                   <Link
@@ -290,10 +390,17 @@ export function FeaturedStage() {
                 type="button"
                 className="thumb"
                 aria-label={`Show ${game.title}`}
-                aria-current={i === index ? "true" : undefined}
-                onClick={() => go(i, i > index)}
+                aria-current={i === target ? "true" : undefined}
+                onPointerEnter={() => fetchArt(i)}
+                onFocus={() => fetchArt(i)}
+                onClick={() => go(i, i > target)}
               >
                 <GameArt game={game} kind="cover" sizes="96px" eager />
+                {i === target && posterOf(game)?.effect === "silk" && (
+                  <svg viewBox="0 0 60 88" preserveAspectRatio="none" aria-hidden="true">
+                    <rect x="1" y="1" width="58" height="86" rx="5" pathLength={1} />
+                  </svg>
+                )}
                 <i aria-hidden="true" />
               </button>
             ))}
