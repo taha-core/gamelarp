@@ -92,7 +92,7 @@ public class FinderController {
                         : OPEN + " AND u.suspended_at IS NULL AND " + People.NOT_BLOCKED.formatted("l.user_id")
                         + " AND NOT EXISTS (SELECT 1 FROM player_blocks q WHERE q.user_id = :me AND q.other_id = l.user_id)")
                         + " AND (:game = '' OR l.game_slug = :game) AND (:platform = '' OR l.platform = :platform OR l.crossplay = TRUE)"
-                        + " AND (:language = '' OR LOCATE(LOWER(:language), LOWER(l.language)) > 0) AND (:style = '' OR l.play_style = :style)",
+                        + " AND (:language = '' OR POSITION(LOWER(:language) IN LOWER(l.language)) > 0) AND (:style = '' OR l.play_style = :style)",
                 game, platform, language.strip(), style, before == null ? Long.MAX_VALUE : before);
         return new Page(found.stream().limit(PAGE).toList(), found.size() > PAGE);
     }

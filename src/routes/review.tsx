@@ -3,7 +3,7 @@ import { useState } from "react";
 import { FitTitle, GameArt, PainBar } from "@/components/GameArt";
 import { Page } from "@/components/Page";
 import { ReviewForm } from "@/components/ReviewForm";
-import { getFloor, getGameBySlug } from "@/data/catalog";
+import { getGameBySlug } from "@/data/catalog";
 import { PREVIEW } from "@/lib/mode";
 
 const TITLE = "Write a Review — GameLarp";
@@ -35,7 +35,7 @@ function ReviewPage() {
   const game = getGameBySlug(slug);
 
   return (
-    <Page className="review-page" floor={game ? getFloor(game.slug) : null}>
+    <Page className="review-page" game={game?.slug ?? null}>
       <div className="wrap review-split">
         <div className="review-side">
           <h1 className="display" data-split="">

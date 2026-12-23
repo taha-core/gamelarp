@@ -6,6 +6,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.gamelarp.connect.SyncJobs;
+import jakarta.servlet.http.Cookie;
 import java.net.URI;
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -15,7 +16,6 @@ import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
@@ -42,10 +42,10 @@ class ConnectionTest extends ProviderTestBase {
 
     /** Presses Connect, logs in at the provider and comes back. Returns the outcome in the address. */
     private String connect(UserDetails as, String provider, Map<String, String> changed) throws Exception {
-        MockHttpSession session = new MockHttpSession();
-        var started = mvc.perform(MockMvcRequestBuilders.post("/api/me/connections/" + provider + "/start").session(session).with(user(as)).with(csrf()))
+        var started = mvc.perform(MockMvcRequestBuilders.post("/api/me/connections/" + provider + "/start").with(user(as)).with(csrf()))
                 .andReturn().getResponse();
         assertThat(started.getStatus()).isEqualTo(200);
+        Cookie session = started.getCookie("SESSION");
         Map<String, String> asked = query(URI.create(mapper.readTree(started.getContentAsString()).path("url").asText()));
         Map<String, String> answer;
         if (provider.equals("steam")) {
@@ -61,8 +61,11 @@ class ConnectionTest extends ProviderTestBase {
         return outcome;
     }
 
-    private String back(UserDetails as, String provider, MockHttpSession session, Map<String, String> answer) throws Exception {
-        var request = MockMvcRequestBuilders.get("/api/connections/" + provider + "/return").session(session);
+    private String back(UserDetails as, String provider, Cookie session, Map<String, String> answer) throws Exception {
+        var request = MockMvcRequestBuilders.get("/api/connections/" + provider + "/return");
+        if (session != null) {
+            request.cookie(session);
+        }
         answer.forEach(request::param);
         if (as != null) {
             request.with(user(as));
@@ -129,7 +132,7 @@ class ConnectionTest extends ProviderTestBase {
         assertThat(connect(ada, "steam", Map.of("openid.return_to", "https://elsewhere.example/"))).isEqualTo("denied");
         assertThat(connect(ada, "steam", Map.of("openid.op_endpoint", "https://fake.example/"))).isEqualTo("denied");
         assertThat(connect(ada, "steam", Map.of("openid.claimed_id", "https://fake.example/openid/id/" + FakeProviders.STEAM_ID))).isEqualTo("denied");
-        assertThat(back(null, "steam", new MockHttpSession(), Map.of())).isEqualTo("expired");
+        assertThat(back(null, "steam", null, Map.of())).isEqualTo("expired");
         assertThat(steam(ada).path("connected").asBoolean()).isFalse();
 
         assertThat(connect(ada, "steam", Map.of())).isEqualTo("connected");

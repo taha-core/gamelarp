@@ -14,13 +14,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.gamelarp.account.UserRepository;
 import com.gamelarp.library.LibraryRepository;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -105,16 +105,16 @@ class AccountAndLibraryTest {
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Incorrect email or password."));
 
-        MockHttpSession session = login(" ONE@example.com ");
-        mvc.perform(get("/api/auth/me").session(session))
+        Cookie session = login(" ONE@example.com ");
+        mvc.perform(get("/api/auth/me").cookie(session))
                 .andExpect(jsonPath("$.authenticated").value(true))
                 .andExpect(jsonPath("$.user.username").value("player_one"));
 
-        mvc.perform(post("/api/auth/logout").session(session).with(csrf()))
+        mvc.perform(post("/api/auth/logout").cookie(session).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.message").value("Logged out."));
-        mvc.perform(get("/api/auth/me").session(session)).andExpect(jsonPath("$.authenticated").value(false));
-        mvc.perform(get("/api/library").session(session)).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/auth/me").cookie(session)).andExpect(jsonPath("$.authenticated").value(false));
+        mvc.perform(get("/api/library").cookie(session)).andExpect(status().isUnauthorized());
     }
 
     @Test
@@ -140,7 +140,7 @@ class AccountAndLibraryTest {
 
     @Test
     void addsUpdatesAndRemovesGames() throws Exception {
-        MockHttpSession me = registerAndLogin("player_one", "one@example.com");
+        Cookie me = registerAndLogin("player_one", "one@example.com");
 
         addToLibrary(me, "{\"gameSlug\":\"hades\",\"status\":\"CURRENTLY_PLAYING\",\"hoursPlayed\":12,\"notes\":\"  Escaped once!  \"}")
                 .andExpect(status().isCreated())
@@ -154,33 +154,33 @@ class AccountAndLibraryTest {
                 .andExpect(jsonPath("$.hoursPlayed").value(0))
                 .andExpect(jsonPath("$.notes").value(nullValue()));
 
-        mvc.perform(get("/api/library").session(me))
+        mvc.perform(get("/api/library").cookie(me))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(2)))
                 .andExpect(jsonPath("$[0].gameSlug").value("balatro"))
                 .andExpect(jsonPath("$[1].gameSlug").value("hades"));
 
-        mvc.perform(patch("/api/library/hades").session(me).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(patch("/api/library/hades").cookie(me).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"COMPLETED\",\"hoursPlayed\":40}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("COMPLETED"))
                 .andExpect(jsonPath("$.hoursPlayed").value(40))
                 .andExpect(jsonPath("$.notes").value("Escaped once!"));
-        mvc.perform(patch("/api/library/hades").session(me).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(patch("/api/library/hades").cookie(me).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"notes\":\"   \"}"))
                 .andExpect(jsonPath("$.notes").value(nullValue()))
                 .andExpect(jsonPath("$.status").value("COMPLETED"));
 
-        mvc.perform(delete("/api/library/hades").session(me).with(csrf())).andExpect(status().isNoContent());
-        mvc.perform(delete("/api/library/hades").session(me).with(csrf()))
+        mvc.perform(delete("/api/library/hades").cookie(me).with(csrf())).andExpect(status().isNoContent());
+        mvc.perform(delete("/api/library/hades").cookie(me).with(csrf()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("That game is not in your library."));
-        mvc.perform(get("/api/library").session(me)).andExpect(jsonPath("$", hasSize(1)));
+        mvc.perform(get("/api/library").cookie(me)).andExpect(jsonPath("$", hasSize(1)));
     }
 
     @Test
     void refusesBadLibraryChanges() throws Exception {
-        MockHttpSession me = registerAndLogin("player_one", "one@example.com");
+        Cookie me = registerAndLogin("player_one", "one@example.com");
         addToLibrary(me, "{\"gameSlug\":\"hades\",\"status\":\"COMPLETED\"}").andExpect(status().isCreated());
 
         expectError(addToLibrary(me, "{\"gameSlug\":\"hades\",\"status\":\"DROPPED\"}"), 409,
@@ -194,24 +194,24 @@ class AccountAndLibraryTest {
                 "Hours played must be a whole number between 0 and 9999.");
         expectError(addToLibrary(me, "{\"gameSlug\":\"balatro\",\"status\":\"DROPPED\",\"notes\":\"" + "x".repeat(2001) + "\"}"),
                 400, "Notes can be up to 2000 characters.");
-        mvc.perform(get("/api/library").session(me)).andExpect(jsonPath("$", hasSize(1)));
+        mvc.perform(get("/api/library").cookie(me)).andExpect(jsonPath("$", hasSize(1)));
     }
 
     @Test
     void playersOnlySeeAndChangeTheirOwnLibrary() throws Exception {
-        MockHttpSession alice = registerAndLogin("alice", "alice@example.com");
-        MockHttpSession bob = registerAndLogin("bob_the_builder", "bob@example.com");
+        Cookie alice = registerAndLogin("alice", "alice@example.com");
+        Cookie bob = registerAndLogin("bob_the_builder", "bob@example.com");
         addToLibrary(alice, "{\"gameSlug\":\"hades\",\"status\":\"COMPLETED\"}").andExpect(status().isCreated());
 
-        mvc.perform(get("/api/library").session(bob)).andExpect(jsonPath("$", hasSize(0)));
-        mvc.perform(patch("/api/library/hades").session(bob).with(csrf()).contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(get("/api/library").cookie(bob)).andExpect(jsonPath("$", hasSize(0)));
+        mvc.perform(patch("/api/library/hades").cookie(bob).with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content("{\"status\":\"DROPPED\"}"))
                 .andExpect(status().isNotFound());
-        mvc.perform(delete("/api/library/hades").session(bob).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(delete("/api/library/hades").cookie(bob).with(csrf())).andExpect(status().isNotFound());
         // Bob can track the same game in his own library.
         addToLibrary(bob, "{\"gameSlug\":\"hades\",\"status\":\"DROPPED\"}").andExpect(status().isCreated());
 
-        mvc.perform(get("/api/library").session(alice))
+        mvc.perform(get("/api/library").cookie(alice))
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].status").value("COMPLETED"));
     }
@@ -229,21 +229,21 @@ class AccountAndLibraryTest {
                 username, email, password, confirm);
     }
 
-    private MockHttpSession login(String email) throws Exception {
+    private Cookie login(String email) throws Exception {
         var result = mvc.perform(formLogin("/api/auth/login").userParameter("email").user(email).password(PASSWORD))
                 .andExpect(status().isOk())
                 .andReturn();
-        return (MockHttpSession) result.getRequest().getSession(false);
+        return result.getResponse().getCookie("SESSION");
     }
 
-    private MockHttpSession registerAndLogin(String username, String email) throws Exception {
+    private Cookie registerAndLogin(String username, String email) throws Exception {
         register(username, email, PASSWORD, PASSWORD).andExpect(status().isCreated());
         return login(email);
     }
 
-    private org.springframework.test.web.servlet.ResultActions addToLibrary(MockHttpSession session, String json)
+    private org.springframework.test.web.servlet.ResultActions addToLibrary(Cookie session, String json)
             throws Exception {
-        return mvc.perform(post("/api/library").session(session).with(csrf())
+        return mvc.perform(post("/api/library").cookie(session).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(json));
     }
 

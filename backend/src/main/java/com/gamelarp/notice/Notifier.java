@@ -54,6 +54,8 @@ public class Notifier {
                 return false;
             }
         } catch (DuplicateKeyException alreadyThere) {
+            // shortcut: only when the same event is handled twice in the same instant. PostgreSQL then
+            // undoes the caller's transaction as well; use a savepoint here if that ever shows up.
             return false;
         }
         // Account news go to the address the player had verified; AccountMail also writes to old ones.

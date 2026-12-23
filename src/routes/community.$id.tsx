@@ -9,7 +9,7 @@ import { PlayerLine } from "@/components/community/PlayerName";
 import { PostMenu, Reactions, Spoilable } from "@/components/community/PostTools";
 import { Replies } from "@/components/community/Replies";
 import { ThreadForm } from "@/components/community/ThreadForm";
-import { getFloor, getGameBySlug } from "@/data/catalog";
+import { getGameBySlug } from "@/data/catalog";
 import { communityApi, threadQueryOptions, type Thread } from "@/lib/community";
 import { showAgo } from "@/lib/days";
 
@@ -31,7 +31,7 @@ function ThreadPage() {
   }
   const data = thread.data;
   return (
-    <Page className="thread" floor={data ? getFloor(data.gameSlug) : null} key={String(!data)}>
+    <Page className="thread" game={data?.gameSlug ?? null} key={String(!data)}>
       {data ? (
         <ThreadView thread={data} />
       ) : (

@@ -47,6 +47,7 @@ export function filterLibrary(search: LibrarySearch, data: FilterData = {}): Gam
   const games = filterAndSortGames({ genre, pain, sort, q }).filter((game) => {
     const facts = factsOf(game);
     return (
+      (!search.level || game.pain === search.level) &&
       has(platformsOf(game), search.platform) &&
       has(modesOf(game), search.mode) &&
       (!search.pad || facts?.pad === "full") &&
@@ -104,6 +105,7 @@ export function chipsFor(search: LibrarySearch): Chip[] {
     !!search.q?.trim() && { label: `“${search.q.trim()}”`, off: { q: undefined } },
     search.genre !== "all" && { label: genreName(search.genre), off: { genre: "all" } },
     search.pain !== "all" && { label: PAIN_LABELS[search.pain], off: { pain: "all" } },
+    search.level && { label: `Pain level ${search.level}`, off: { level: undefined } },
     search.platform && { label: PLATFORM_LABELS[search.platform], off: { platform: undefined } },
     search.mode && { label: MODE_LABELS[search.mode], off: { mode: undefined } },
     search.pad && { label: "Full controller support", off: { pad: undefined } },

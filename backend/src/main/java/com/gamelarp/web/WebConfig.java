@@ -35,14 +35,15 @@ public class WebConfig implements WebMvcConfigurer {
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {
         // Vite puts a content hash in every file name under /assets, so a changed file always gets
-        // a new name. Browsers can keep these for a year without asking again.
+        // a new name. Browsers can keep these for a year without asking again. sMaxAge is for a
+        // host's own cache: Vercel's keeps only what has it.
         registry.addResourceHandler("/assets/**")
                 .addResourceLocations("classpath:/static/assets/")
-                .setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).cachePublic().immutable());
+                .setCacheControl(CacheControl.maxAge(Duration.ofDays(365)).sMaxAge(Duration.ofDays(365)).cachePublic().immutable());
 
         registry.addResourceHandler("/images/**")
                 .addResourceLocations("classpath:/public/images/")
-                .setCacheControl(CacheControl.maxAge(Duration.ofDays(7)).cachePublic());
+                .setCacheControl(CacheControl.maxAge(Duration.ofDays(7)).sMaxAge(Duration.ofDays(7)).cachePublic());
 
         // Uploads. A new picture always gets a new name.
         registry.addResourceHandler("/media/**")

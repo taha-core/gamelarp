@@ -4,6 +4,7 @@ import com.gamelarp.feature.Feature;
 import com.gamelarp.notice.Mailer;
 import com.gamelarp.notice.Notifier;
 import com.gamelarp.security.LoginSession;
+import com.gamelarp.web.Secrets;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -36,7 +37,7 @@ import org.springframework.web.server.ResponseStatusException;
 public class AccountController {
     private static final String PENDING = "two-factor-setup";
 
-    /** Kept in the login session until a first code proves that the app has it. */
+    /** Kept in the login session, encrypted, until a first code proves that the app has it. */
     private record Pending(String secret, Instant until) implements java.io.Serializable {}
 
     public record Account(UserResponse user, String pendingEmail, boolean twoFactor, boolean twoFactorAvailable,
@@ -66,9 +67,11 @@ public class AccountController {
     private final LoginSession session;
     private final Notifier notifier;
     private final Mailer mailer;
+    private final Secrets secrets;
 
     public AccountController(AccountService accounts, UserRepository users, TwoFactor twoFactor, AccountExport export,
-                             LoginSession session, Notifier notifier, Mailer mailer) {
+                             LoginSession session, Notifier notifier, Mailer mailer, Secrets secrets) {
+        this.secrets = secrets;
         this.accounts = accounts;
         this.users = users;
         this.twoFactor = twoFactor;
@@ -131,7 +134,7 @@ public class AccountController {
         }
         User user = accounts.confirm(me.getId(), proof.password(), proof.code());
         String secret = TwoFactor.newSecret();
-        http.setAttribute(PENDING, new Pending(secret, Instant.now().plusSeconds(900)));
+        http.setAttribute(PENDING, new Pending(secrets.encrypt(secret), Instant.now().plusSeconds(900)));
         return TwoFactor.setup(secret, user.getEmail());
     }
 
@@ -140,11 +143,12 @@ public class AccountController {
         if (!(http.getAttribute(PENDING) instanceof Pending pending) || pending.until().isBefore(Instant.now())) {
             throw new ResponseStatusException(HttpStatus.GONE, "That took too long. Start again.");
         }
+        String secret = secrets.decrypt(pending.secret()).orElseThrow();
         String code = proof.code() == null ? "" : proof.code().replaceAll("\\s", "");
-        long step = TwoFactor.stepOf(pending.secret(), code, Instant.now())
+        long step = TwoFactor.stepOf(secret, code, Instant.now())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "That code isn't right. Check that your phone's clock is, and try the next one."));
         http.removeAttribute(PENDING);
-        List<String> codes = twoFactor.enable(me.getId(), pending.secret(), step);
+        List<String> codes = twoFactor.enable(me.getId(), secret, step);
         tell(me, "Two-factor login is on");
         return new Codes(codes);
     }

@@ -101,13 +101,13 @@ body:has(.stage, .banner) .nav:not(.solid) > :not(dialog) {
   color-scheme: dark;
   color: var(--bone);
 
-  --floor: oklch(0.19 0.075 286);
+  --floor: oklch(0.155 0.05 286);
   --raise: oklch(0.88 0.07 285 / 8%);
   --raise-2: oklch(0.88 0.07 285 / 14%);
   --raise-3: oklch(0.88 0.07 285 / 22%);
   --field: var(--raise-2);
   --field-line: transparent;
-  --solid: oklch(0.265 0.085 286);
+  --solid: oklch(0.225 0.065 286);
   --line: oklch(0.88 0.07 285 / 17%);
   --shadow: oklch(0.08 0.035 285 / 55%);
   --bone: var(--on-art);
@@ -121,12 +121,19 @@ body:has(.stage, .banner) .nav:not(.solid) > :not(dialog) {
   --good: oklch(0.82 0.11 165);
   --bad: oklch(0.74 0.15 12);
 
-  /* What is being played leads in violet; the rest step down from the text colour. */
+  /* One colour per status, told apart by colour-blind eyes too; always next to its icon or name. */
   --st-playing: var(--hit);
-  --st-completed: var(--bone);
-  --st-plan: oklch(0.8 0.04 283);
-  --st-hold: oklch(0.67 0.045 283);
-  --st-dropped: oklch(0.54 0.045 283);
+  --st-completed: oklch(0.67 0.13 165);
+  --st-plan: oklch(0.6 0.17 255);
+  --st-hold: oklch(0.67 0.13 68);
+  --st-dropped: oklch(0.55 0.16 15);
+
+  /* The logo: cool silver with a violet fold. --metal is what the moving one gets on top. */
+  --metal-1: oklch(0.98 0.008 290);
+  --metal-2: oklch(0.8 0.03 288);
+  --metal-3: oklch(0.7 0.07 296);
+  --metal-4: oklch(0.95 0.015 285);
+  --metal: contrast(0.38) brightness(1.72);
 }
 
 /* The same room with the lights on. --bone is still the text and --ink what sits on it. */
@@ -153,9 +160,16 @@ body:has(.stage, .banner) .nav:not(.solid) > :not(dialog) {
   --good: oklch(0.48 0.1 165);
   --bad: oklch(0.52 0.2 15);
 
-  --st-plan: oklch(0.4 0.06 284);
-  --st-hold: oklch(0.54 0.05 284);
-  --st-dropped: oklch(0.67 0.04 284);
+  --st-completed: oklch(0.6 0.13 165);
+  --st-plan: oklch(0.55 0.18 255);
+  --st-hold: oklch(0.64 0.14 62);
+  --st-dropped: oklch(0.5 0.17 15);
+
+  --metal-1: oklch(0.3 0.05 286);
+  --metal-2: oklch(0.42 0.05 288);
+  --metal-3: oklch(0.5 0.11 296);
+  --metal-4: oklch(0.24 0.06 286);
+  --metal: contrast(0.62) brightness(0.52);
 }
 
 :root {
@@ -165,6 +179,9 @@ body:has(.stage, .banner) .nav:not(.solid) > :not(dialog) {
   --r-m: 10px;
   --r-l: 16px;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-page: cubic-bezier(0.45, 0, 0.55, 1);
+  /* The header once the page has scrolled. */
+  --bar: 56px;
   --gutter: clamp(20px, 4.4vw, 64px);
   /* The space between two sections, on every page. */
   --section: clamp(80px, 9vw, 136px);

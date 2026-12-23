@@ -25,7 +25,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
- * Accounts use a normal server session (the JSESSIONID cookie, HttpOnly) after logging in with
+ * Accounts use a normal server session (the SESSION cookie, HttpOnly) after logging in with
  * email and password. The site and its pages are public; /api/library and /api/me need a logged-in
  * player, /api/staff a moderator or administrator, and /api/admin an administrator.
  * The React app guards the /my-library page itself.
@@ -39,7 +39,8 @@ public class SecurityConfig {
             // React style={...} props and the toast library's injected <style> are inline styles.
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com",
-            "img-src 'self' data:",
+            // The moving logo turns its own outline into a blob: picture in the browser.
+            "img-src 'self' data: blob:",
             // Trailers, once somebody asks for one.
             "media-src 'self' https://video.akamai.steamstatic.com",
             "connect-src 'self'",

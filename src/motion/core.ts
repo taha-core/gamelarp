@@ -29,9 +29,3 @@ export function useMotion(
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller lists what to re-run for
   }, deps);
 }
-
-/** Lets the page take on a game's colour; null goes back to the plain dark. */
-export function setFloor(color: string | null) {
-  if (color) document.body.style.setProperty("--now", color);
-  else document.body.style.removeProperty("--now");
-}

@@ -11,7 +11,6 @@ import { Atmosphere, Character, PosterArt } from "@/components/Poster";
 import { ReviewForm } from "@/components/ReviewForm";
 import { Reviews } from "@/components/Reviews";
 import {
-  getFloor,
   getGameBySlug,
   getGenreLabel,
   isArchived,
@@ -30,6 +29,7 @@ import { sayPrice } from "@/lib/prices";
 import { compareRequirements } from "@/lib/requirements";
 import { similarGames } from "@/lib/similar";
 import { gameReviewsQueryOptions, type ReviewRow } from "@/lib/reviews";
+import { useScene } from "@/motion/backdrop";
 import { receiveArt } from "@/motion/carry-art";
 import { SplitText, gsap, useMotion } from "@/motion/core";
 import { driftWithPointer } from "@/motion/pointer";
@@ -104,7 +104,7 @@ function GameDetailPage() {
 
   const related = more ? similarGames(game, 8) : resolveGames(game.related);
   return (
-    <Page className="game" floor={getFloor(game.slug)}>
+    <Page className="game" game={game.slug}>
       <div>
         <Banner game={game} />
         <section className="wrap game-about">
@@ -360,6 +360,7 @@ function Banner({ game }: { game: Game }) {
       el.querySelector<HTMLElement>(".banner-copy")!,
     );
   }, [game.slug]);
+  useScene(ref);
 
   useMotion(ref, () => {
     const fit = ref.current!.querySelector<HTMLElement>(".fit")!;

@@ -5,7 +5,7 @@
 # ---- 1. The React site -------------------------------------------------------------------------
 FROM node:24-bookworm-slim AS site
 WORKDIR /build
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 RUN npm ci --no-audit --no-fund
 COPY index.html vite.config.ts tsconfig.json ./
 COPY public public

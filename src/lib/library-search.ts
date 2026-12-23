@@ -11,6 +11,8 @@ export type TimeBand = "evening" | "week" | "month" | "life";
 export interface LibrarySearch {
   genre: GenreSlug | "all";
   pain: PainBucket | "all";
+  /** One exact pain level, 1 to 5: a column of the wall on the home page. */
+  level?: number | undefined;
   sort: LibrarySort;
   q?: string | undefined;
   platform?: Platform | undefined;
@@ -54,6 +56,7 @@ export function cleanLibrarySearch(search: Record<string, unknown>): LibrarySear
   return {
     genre: oneOf(genres, search["genre"], "all"),
     pain: oneOf(["chill", "mid", "hard"] as const, search["pain"], "all"),
+    level: between(search["level"], 1, 5),
     sort: oneOf(SORTS, search["sort"], "featured"),
     q: text(search["q"]),
     platform: oneOf(PLATFORMS, search["platform"], undefined),

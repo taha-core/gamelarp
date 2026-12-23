@@ -12,7 +12,7 @@ import { AskSheet } from "@/components/community/FinderTab";
 import { Avatar } from "@/components/community/PlayerName";
 import { PostMenu, Spoilable } from "@/components/community/PostTools";
 import { CoverFan } from "@/components/library/CollectionsTab";
-import { getFloor, getGameBySlug, heroWebp, resolveGames } from "@/data/catalog";
+import { getGameBySlug, heroWebp, resolveGames } from "@/data/catalog";
 import { modesOf } from "@/data/facts";
 import { useLibrary, useSession } from "@/hooks/use-account";
 import { useFeature } from "@/hooks/use-features";
@@ -57,7 +57,7 @@ function PlayerPage() {
   const data = profile.data;
   const art = data && resolveGames(data.favourites ?? [])[0];
   return (
-    <Page className="player" floor={art ? getFloor(art.slug) : null} key={String(!data)}>
+    <Page className="player" game={art?.slug ?? null} key={String(!data)}>
       {data ? (
         <PlayerView profile={data} preview={as === "visitor"} />
       ) : (

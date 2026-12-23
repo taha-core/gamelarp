@@ -468,7 +468,7 @@ function ShelfRow({ item }: { item: LibraryItem }) {
   const mine = tags.filter((t) => t.games.includes(game.slug));
   const last = completedRuns(entry).at(-1);
   return (
-    <article className="shelf-row" data-art-holder="">
+    <article className={`shelf-row ${STATUS_INFO[entry.status].className}`} data-art-holder="">
       <div className="shelf-cover" data-art={game.slug}>
         <GameArt game={game} kind="cover" sizes="96px" />
       </div>

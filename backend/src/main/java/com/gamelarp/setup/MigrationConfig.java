@@ -1,9 +1,12 @@
 package com.gamelarp.setup;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Arrays;
 import org.flywaydb.core.Flyway;
 import org.flywaydb.core.api.MigrationState;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.flyway.FlywayMigrationStrategy;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,11 +18,24 @@ import org.springframework.jdbc.core.JdbcTemplate;
  */
 @Configuration
 public class MigrationConfig {
-    private static final String HISTORY = "flyway_schema_history";
+    static final String HISTORY = "flyway_schema_history";
 
+    /** COPY_FROM, COPY_USERNAME and COPY_PASSWORD: an older database whose rows a new, empty one starts with. */
     @Bean
-    FlywayMigrationStrategy migrate() {
-        return MigrationConfig::run;
+    FlywayMigrationStrategy migrate(@Value("${COPY_FROM:}") String copyFrom, @Value("${COPY_USERNAME:}") String username,
+                                    @Value("${COPY_PASSWORD:}") String password) {
+        return flyway -> {
+            run(flyway);
+            if (copyFrom.isBlank()) {
+                return;
+            }
+            try (Connection from = DriverManager.getConnection(copyFrom, username, password);
+                    Connection to = flyway.getConfiguration().getDataSource().getConnection()) {
+                DatabaseCopy.run(from, to);
+            } catch (SQLException e) {
+                throw new IllegalStateException("The old database could not be copied, and the new one is still empty", e);
+            }
+        };
     }
 
     public static void run(Flyway flyway) {
@@ -27,7 +43,8 @@ public class MigrationConfig {
         // Flyway refuses a database that has tables but no history. Its own way to adopt one
         // (baseline) uses CREATE TABLE ... AS SELECT, which TiDB doesn't have. V1 leaves
         // existing tables alone, so an empty history is all an older GameLarp database needs.
-        if (tableExists(jdbc, "users") && !tableExists(jdbc, HISTORY)) {
+        String schema = flyway.getConfiguration().getDefaultSchema();
+        if (tableExists(jdbc, schema, "users") && !tableExists(jdbc, schema, HISTORY)) {
             jdbc.execute("CREATE TABLE " + HISTORY + " ("
                     + "installed_rank INT NOT NULL, version VARCHAR(50), description VARCHAR(200) NOT NULL, "
                     + "type VARCHAR(20) NOT NULL, script VARCHAR(1000) NOT NULL, checksum INT, "
@@ -41,9 +58,10 @@ public class MigrationConfig {
         flyway.migrate();
     }
 
-    private static boolean tableExists(JdbcTemplate jdbc, String table) {
-        return Boolean.TRUE.equals(jdbc.execute((java.sql.Connection connection) -> {
-            try (var found = connection.getMetaData().getTables(connection.getCatalog(), null, table, null)) {
+    /** Without a schema it looks in all of them. Supabase has a table called users of its own. */
+    private static boolean tableExists(JdbcTemplate jdbc, String schema, String table) {
+        return Boolean.TRUE.equals(jdbc.execute((Connection connection) -> {
+            try (var found = connection.getMetaData().getTables(connection.getCatalog(), schema, table, null)) {
                 return found.next();
             } catch (SQLException e) {
                 throw new IllegalStateException("Could not read the list of tables", e);

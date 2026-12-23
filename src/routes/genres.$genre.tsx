@@ -8,7 +8,6 @@ import { Segmented } from "@/components/Segmented";
 import {
   GENRES,
   filterAndSortGames,
-  getFloor,
   heroWebp,
   getGenreBySlug,
   getGenreFace,
@@ -86,7 +85,7 @@ function Genre({ genre }: { genre: GenreInfo }) {
   });
 
   return (
-    <Page className="genre" floor={face ? getFloor(face.slug) : null}>
+    <Page className="genre" game={face?.slug ?? null}>
       <header className="wrap genre-head" ref={head}>
         <h1
           className="genre-name"

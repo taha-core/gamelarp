@@ -87,7 +87,11 @@ export default async function ({ page, step }) {
   await step("only the first scene and the next one are fetched at the start", async () => {
     await tab.goto("/");
     const files = (layer) => [
-      ...new Set(tab.requests.map(({ url }) => url).filter((url) => url.includes(`/${layer}-`))),
+      ...new Set(
+        tab.requests
+          .map(({ url }) => url)
+          .filter((url) => url.includes("/images/") && url.includes(`/${layer}-`)),
+      ),
     ];
     for (let i = 0; i < 80 && files("character").length < 2; i++) await sleep(250);
     await sleep(1500); // time for a third one to give itself away

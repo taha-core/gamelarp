@@ -47,6 +47,21 @@
             <groupId>org.flywaydb</groupId>
             <artifactId>flyway-mysql</artifactId>
         </dependency>
+        <!-- The same two for PostgreSQL, which is what Supabase runs (application-supabase.properties). -->
+        <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+        </dependency>
+        <!-- Keeps logins in the database, so a restart or a second server knows them. -->
+        <dependency>
+            <groupId>org.springframework.session</groupId>
+            <artifactId>spring-session-jdbc</artifactId>
+        </dependency>
         <!-- Account emails. Nothing is sent until gamelarp.mail.mode is set. -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

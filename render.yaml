@@ -1,14 +1,17 @@
 # Render Blueprint: render.com → New → Blueprint → this repository. Render builds the Dockerfile
-# and asks for the three database settings marked `sync: false`. See README, "Put it online".
+# and asks for the four database settings marked `sync: false`. See README, "Put it online".
 services:
   - type: web
     name: gamelarp
     runtime: docker
     plan: free
-    # Keep the site next to its database: TiDB Cloud's AWS Frankfurt region (eu-central-1).
+    # Keep the site next to its database: Supabase's Frankfurt region (eu-central-1).
     region: frankfurt
     healthCheckPath: /api/auth/me
     envVars:
+      # supabase, or empty for a MySQL-compatible database.
+      - key: SPRING_PROFILES_ACTIVE
+        sync: false
       - key: DB_URL
         sync: false
       - key: DB_USERNAME

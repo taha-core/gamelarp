@@ -30,6 +30,29 @@ export default async function ({ page, step }) {
     await tab.click("Clear all");
     await tab.until(`!location.search.includes("platform")`);
   });
+  await step("a column of the pain wall leads to exactly its games", async () => {
+    await tab.goto("/");
+    const said = await tab.eval(`document.querySelectorAll(".level-link")[4].ariaLabel`);
+    await tab.eval(`document.querySelectorAll(".level-link")[4].focus()`);
+    await tab.press("Enter");
+    await tab.until(`location.search.includes("level=5")`);
+    await tab.see("Level 5");
+    const count = await tab.eval(`document.querySelector(".library-count b").textContent`);
+    equal(said, `Pain level 5, ${count} games`);
+    await tab.click("Any pain", ".filters");
+    await tab.until(`!location.search.includes("level")`);
+  });
+  await step("on a phone the other filters are a drawer", async () => {
+    const phone = await page({ width: 390, height: 844, phone: true });
+    await phone.goto("/library?genre=all&pain=all&sort=featured");
+    await phone.click("More filters");
+    await phone.until(`!!document.querySelector("dialog.drawer[open]")`, "the drawer");
+    await phone.fill("Platform", "switch", ".drawer");
+    await phone.until(`location.search.includes("platform=switch")`);
+    await phone.click("Show ", ".drawer");
+    await phone.until(`!document.querySelector("dialog[open]")`, "the drawer to close");
+    await phone.until(`!!document.querySelector('[aria-label="Remove the filter Switch"]')`);
+  });
   await step("search knows short names, typos and studios", async () => {
     await tab.eval(`document.activeElement.blur()`);
     await tab.press("/");

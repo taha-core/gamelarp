@@ -1,28 +1,30 @@
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
-import { ScrollTrigger, setFloor, useMotion } from "@/motion/core";
+import { setGame } from "@/motion/backdrop";
+import { ScrollTrigger, useMotion } from "@/motion/core";
 import { motionOn } from "@/motion/prefs";
 import { revealPage } from "@/motion/reveal";
 
 /**
  * The wrapper around every route: runs the scroll reveals (src/motion/reveal.ts), cleans them up
- * on the way out, and sets the page's colour (`floor`, usually taken from a game's art).
+ * on the way out, and gives the page the colours of the `game` it is about.
  */
 export function Page({
   children,
   className,
-  floor = null,
+  game = null,
 }: {
   children: ReactNode;
   className?: string;
-  floor?: string | null;
+  /** Its slug. */
+  game?: string | null;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!floor) return;
-    setFloor(floor);
-    return () => setFloor(null);
-  }, [floor]);
+    if (!game) return;
+    setGame(game);
+    return () => setGame(null);
+  }, [game]);
 
   useMotion(ref, () => {
     revealPage();

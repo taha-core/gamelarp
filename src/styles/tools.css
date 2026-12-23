@@ -659,7 +659,12 @@ fieldset.fld legend {
   z-index: 1;
   left: 0;
   width: clamp(112px, 15vw, 208px);
-  background: var(--page);
+}
+/* Only where the games slide under it. */
+@media (max-width: 767px) {
+  .compare-table tbody tr > :first-child {
+    background: var(--page);
+  }
 }
 .compare-table :is(th, td) {
   padding: 14px 20px 14px 0;

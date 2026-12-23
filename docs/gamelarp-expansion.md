@@ -78,6 +78,12 @@ finds its tables and changes nothing. Everything after it only adds tables, colu
 | `V6.1`, `V6.2` | a state on `contact_messages`; edited games, old addresses, home page, announcements, log, uploads                                                                                                                 |
 | `V7`           | connections, sync jobs, titles to match                                                                                                                                                                            |
 | `V8`           | offers, price history, alerts                                                                                                                                                                                      |
+| `V9`           | logins, in Spring Session's two tables                                                                                                                                                                             |
+
+**PostgreSQL (Supabase)** has its own folder, `db/postgresql`, because the two write tables differently. Its `V8`
+is everything from `V1` to `V8`. A later change needs a file in both folders, with the same number, and
+SQL in the Java code has to work on both. `setup/DatabaseCopy` moves the rows from MySQL to PostgreSQL, see
+[README](../README.md#supabase).
 
 Hours: `library_entries.hours_played` stays correct for an older server. The exact total is
 `undated_minutes` plus the dated sessions, or what Steam says if the player picked that.
@@ -283,6 +289,9 @@ $env:JAVA_HOME = "$PWD\..\tools\jdk-21.0.13.1+2"
 
 To run the server's tests on a real MySQL, set `TEST_DB_URL`, `TEST_DB_USERNAME`, `TEST_DB_PASSWORD` and
 `TEST_DB_INIT="SET time_zone = '+00:00'"` to an **empty throwaway** database first. They delete every row.
+
+On PostgreSQL: `TEST_DB_URL=jdbc:postgresql://...`, the user, the password and `SPRING_PROFILES_INCLUDE=supabase`.
+That also runs `DatabaseCopyTest`. Use a local PostgreSQL for this, never the project on Supabase.
 
 ### Browser tests
 

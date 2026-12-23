@@ -11,6 +11,8 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
+import { Backdrop } from "@/components/Backdrop";
+import { LiquidLogo } from "@/components/LiquidLogo";
 import { SiteNotice } from "@/components/SiteNotice";
 import { GAMES, GENRES, getGameBySlug } from "@/data/catalog";
 import { useAccountCache, useLogout, useSession } from "@/hooks/use-account";
@@ -52,6 +54,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       <a className="skip" href="#main">
         Skip to content
       </a>
+      <Backdrop />
       <SiteHeader onSearch={() => setSearching(true)} />
       <main id="main">{children}</main>
       <SiteFooter />
@@ -135,13 +138,14 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
-  // Out of the way while reading down, back as soon as the visitor scrolls up.
+  // Shrinks to a bar once the page scrolls. A phone has no room to spare for that while somebody
+  // reads down, so there it leaves and comes back as soon as they scroll up.
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
       if (Math.abs(y - last) < 6) return;
-      header.current?.classList.toggle("away", y > last && y > 160);
+      header.current?.classList.toggle("away", window.innerWidth < 768 && y > last && y > 160);
       header.current?.classList.toggle("solid", y > 24);
       last = y;
     };
@@ -158,8 +162,8 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
   const next = pathname === "/" || pathname === "/login" ? undefined : pathname;
   return (
     <header className="nav" ref={header}>
-      <Link className="wordmark" to="/" aria-label="GameLarp, home">
-        GameLarp
+      <Link className="nav-home" to="/" aria-label="GameLarp home">
+        <LiquidLogo />
       </Link>
       <nav aria-label="Main">
         <ul

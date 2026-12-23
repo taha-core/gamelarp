@@ -1,16 +1,25 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Pause, Play } from "lucide-react";
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { FitTitle, GameArt, PainBar } from "@/components/GameArt";
 import { LibraryControl } from "@/components/LibraryControl";
 import { Atmosphere, Character, PosterArt } from "@/components/Poster";
-import { CATALOG, GAMES, getFloor, getGenreLabel, resolveGames, type Game } from "@/data/catalog";
+import { CATALOG, GAMES, getGenreLabel, resolveGames, type Game } from "@/data/catalog";
 import { LINEUP } from "@/data/lineup";
 import { cutoutOf, posterOf, titleStyle } from "@/data/posters";
 import { carryArt } from "@/motion/carry-art";
-import { ScrollTrigger, SplitText, gsap, setFloor, useMotion } from "@/motion/core";
+import { ribbon, setGame, useScene } from "@/motion/backdrop";
+import { ScrollTrigger, SplitText, gsap, useMotion } from "@/motion/core";
+import { glaze, type Glass } from "@/motion/glass";
 import { driftWithPointer } from "@/motion/pointer";
-import { motionOn } from "@/motion/prefs";
+import { finePointer, motionOn } from "@/motion/prefs";
 import { stepIn } from "@/motion/step-in";
 
 const live = new Set(GAMES.map((game) => game.slug));
@@ -103,9 +112,9 @@ export function FeaturedStage() {
 
   useEffect(() => {
     const game = FEATURED[index];
-    if (game) setFloor(getFloor(game.slug));
+    if (game) setGame(game.slug);
   }, [index]);
-  useEffect(() => () => setFloor(null), []);
+  useEffect(() => () => setGame(null), []);
 
   useMotion(root, () => {
     const el = root.current!;
@@ -226,8 +235,8 @@ export function FeaturedStage() {
       trigger: el,
       start: "top top",
       end: "bottom 35%",
-      onLeave: () => setFloor(null),
-      onEnterBack: () => setFloor(getFloor(FEATURED[at.current]!.slug)),
+      onLeave: () => setGame(null),
+      onEnterBack: () => setGame(FEATURED[at.current]!.slug),
     });
     const stopDrift = driftWithPointer(el, el.querySelector<HTMLElement>(".drift")!);
     return () => {
@@ -275,6 +284,8 @@ export function FeaturedStage() {
       document.removeEventListener("visibilitychange", resume);
     };
   }, [target, playing, go]);
+
+  useScene(root);
 
   // Swipe on touch screens. Mostly sideways, or it is somebody scrolling down the page.
   const swipe = useRef({ x: 0, y: 0 });
@@ -383,27 +394,24 @@ export function FeaturedStage() {
         </div>
 
         <div className="stage-nav">
-          <div className="thumbs">
-            {FEATURED.map((game, i) => (
-              <button
-                key={game.slug}
-                type="button"
-                className="thumb"
-                aria-label={`Show ${game.title}`}
-                aria-current={i === target ? "true" : undefined}
-                onPointerEnter={() => fetchArt(i)}
-                onFocus={() => fetchArt(i)}
-                onClick={() => go(i, i > target)}
-              >
-                <GameArt game={game} kind="cover" sizes="96px" eager />
-                {i === target && posterOf(game)?.effect === "silk" && (
-                  <svg viewBox="0 0 60 88" preserveAspectRatio="none" aria-hidden="true">
-                    <rect x="1" y="1" width="58" height="86" rx="5" pathLength={1} />
-                  </svg>
-                )}
-                <i aria-hidden="true" />
-              </button>
-            ))}
+          <div className="dock" style={{ "--n": FEATURED.length } as CSSProperties}>
+            <DockGlass target={target} />
+            <div className="thumbs">
+              {FEATURED.map((game, i) => (
+                <button
+                  key={game.slug}
+                  type="button"
+                  className="thumb"
+                  aria-label={`Show ${game.title}`}
+                  aria-current={i === target ? "true" : undefined}
+                  onPointerEnter={() => fetchArt(i)}
+                  onFocus={() => fetchArt(i)}
+                  onClick={() => go(i, i > target)}
+                >
+                  <i aria-hidden="true" />
+                </button>
+              ))}
+            </div>
           </div>
           {motionOn && (
             <button
@@ -418,5 +426,70 @@ export function FeaturedStage() {
         </div>
       </div>
     </section>
+  );
+}
+
+/**
+ * What the dock looks like: the covers and the lens over the chosen one. The buttons lie on top of
+ * it, so names, focus rings and the clock stay out of the glass.
+ */
+function DockGlass({ target }: { target: number }) {
+  const root = useRef<HTMLDivElement>(null);
+  const lens = useRef<HTMLDivElement>(null);
+  const tray = useRef<HTMLCanvasElement>(null);
+  const glass = useRef<Glass>(null);
+  const first = useRef(true);
+
+  // The lens leaves at once, from wherever it is; the slide itself waits for its art.
+  useLayoutEffect(() => {
+    const duration = motionOn && !first.current ? 0.32 : 0;
+    first.current = false;
+    gsap.to(lens.current, {
+      "--at": target,
+      duration,
+      ease: "power3.inOut",
+      overwrite: true,
+      onUpdate: () => glass.current?.moved(),
+    });
+    const aim = () => {
+      const box = root.current!.children[target + 1]!.getBoundingClientRect(); // after the tray
+      ribbon.x = (box.left + box.width / 2) / window.innerWidth;
+      glass.current?.moved();
+    };
+    aim();
+    window.addEventListener("resize", aim);
+    return () => window.removeEventListener("resize", aim);
+  }, [target]);
+
+  // The glass, for as long as the dock is on screen. Phones keep the lighter lens.
+  useEffect(() => {
+    if (!finePointer) return;
+    // The glass sees white where nothing lies behind it, so the tray is a picture too.
+    const pen = tray.current!.getContext("2d")!;
+    pen.fillStyle = getComputedStyle(tray.current!).backgroundColor;
+    pen.fillRect(0, 0, 1, 1);
+    const remove = () => {
+      glass.current?.remove();
+      glass.current = null;
+    };
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) glass.current ??= glaze(root.current!, lens.current!);
+      else remove();
+    });
+    watcher.observe(root.current!);
+    return () => {
+      watcher.disconnect();
+      remove();
+    };
+  }, []);
+
+  return (
+    <div className="dock-art" ref={root} aria-hidden="true">
+      <canvas className="dock-tray" ref={tray} width={1} height={1} />
+      {FEATURED.map((game) => (
+        <GameArt key={game.slug} game={game} kind="cover" sizes="96px" eager />
+      ))}
+      <div className="lens" ref={lens} />
+    </div>
   );
 }

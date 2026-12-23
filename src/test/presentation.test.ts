@@ -1,7 +1,16 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { GAMES, gamesByPain, getFloor, hardestGames, searchGames } from "@/data/catalog";
+import {
+  GAMES,
+  filterAndSortGames,
+  gamesByPain,
+  getFloor,
+  hardestGames,
+  searchGames,
+} from "@/data/catalog";
+import { LINEUP } from "@/data/lineup";
+import { paletteOf } from "@/data/palettes";
 import { fitTitle } from "@/lib/fit-title";
 import { compareRequirements } from "@/lib/requirements";
 
@@ -26,6 +35,16 @@ describe("how games are shown", () => {
     }
   });
 
+  it("has a background palette for every game, and one matched by eye for each opening scene", () => {
+    const house = paletteOf(null);
+    for (const { slug } of GAMES) {
+      expect(paletteOf(slug), slug).not.toEqual(house);
+      for (const css of paletteOf(slug))
+        expect(css, slug).toMatch(/^(#[\da-f]{6}|hsl\(\d+, \d+%, \d+%\))$/);
+    }
+    for (const slug of LINEUP) expect(paletteOf(slug)[0], slug).toMatch(/^#/);
+  });
+
   it("searches titles, studios and genres, and ranks the hardest games first", () => {
     expect(searchGames("dark souls").length).toBeGreaterThanOrEqual(3);
     expect(searchGames("FromSoftware").some((g) => g.slug === "elden-ring")).toBe(true);
@@ -33,6 +52,8 @@ describe("how games are shown", () => {
     const pain = hardestGames(10).map((g) => g.pain);
     expect(pain).toHaveLength(10);
     expect(pain).toEqual([...pain].sort((a, b) => b - a));
+    const library = filterAndSortGames({ genre: "all", pain: "all", sort: "pain" });
+    expect(library.slice(0, 10)).toEqual(hardestGames(10));
   });
 
   it("puts every game on the pain wall once, under its own level", () => {

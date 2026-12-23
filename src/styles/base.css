@@ -30,7 +30,7 @@ html {
   scroll-padding-top: 96px;
 }
 body {
-  --page: var(--now, var(--floor));
+  --page: var(--floor);
   background: var(--page);
   color: var(--bone);
   font: 400 16px/1.55 var(--font-sans);
@@ -38,15 +38,95 @@ body {
   overflow-x: clip;
   transition: background-color 0.9s var(--out);
 }
-/* Light: near white with a trace of the game's hue; art fades into the game's own dark colour. */
+/* Near black, or near white, with a trace of the game's hue. */
 @supports (color: oklch(from red l c h)) {
+  body {
+    --page: oklch(from var(--now, var(--floor)) 0.155 0.05 h);
+  }
   [data-theme="light"] body {
     --page: oklch(from var(--now, var(--floor)) 0.985 0.006 h);
   }
 }
-[data-theme="light"] :is(.stage, .banner, .spot, .drops, .review-art figure) {
+/* On a light page these keep a dark ground of their own. The opening scene and the banners stand
+   on the background instead, which is dark there. */
+[data-theme="light"] :is(.spot, .drops, .review-art figure) {
   background: var(--now, var(--floor));
   transition: background-color 0.9s var(--out);
+}
+
+/* The background (components/Backdrop.tsx): behind everything, above the body's own colour. */
+#root {
+  isolation: isolate;
+}
+@property --c1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1c1552;
+}
+@property --c2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #6a35b8;
+}
+@property --c3 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #3f62c4;
+}
+.backdrop {
+  --fade: linear-gradient(#000 30%, transparent);
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: clamp(420px, 64svh, 620px);
+  background:
+    radial-gradient(46% 70% at 82% 26%, var(--c2), transparent),
+    radial-gradient(42% 60% at 16% 62%, var(--c3), transparent), var(--c1);
+  -webkit-mask-image: var(--fade);
+  mask-image: var(--fade);
+  overflow: clip;
+  pointer-events: none;
+  transition:
+    --c1 1s var(--ease-page),
+    --c2 1s var(--ease-page),
+    --c3 1s var(--ease-page);
+}
+/* The same three colours as in BackdropScene.tsx, which does this sum for the moving one. */
+.backdrop[data-tone="light"] {
+  background:
+    radial-gradient(46% 70% at 82% 26%, color-mix(in srgb, var(--c2) 20%, #fff), transparent),
+    radial-gradient(42% 60% at 16% 62%, color-mix(in srgb, var(--c3) 20%, #fff), transparent),
+    color-mix(in srgb, var(--c1) 20%, #fff);
+}
+/* Text stands on it, so it is held down to the page's own depth. */
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--c1) 30%, #07050f);
+  opacity: 0.35;
+}
+.backdrop[data-tone="light"]::after {
+  background: var(--page);
+  opacity: 0.4;
+}
+.backdrop > div {
+  position: absolute !important; /* the canvas brings its own place with it */
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease-out;
+}
+.backdrop[data-moving] > div {
+  opacity: 1;
+}
+/* As tall as the scene in front of it, and on into the gap before the next section. */
+.backdrop[data-kind="stage"] {
+  --fade: linear-gradient(#000 calc(100% - var(--section) - 40px), transparent);
+  height: calc(var(--scene, 100svh) + var(--section));
+}
+.backdrop[data-kind="full"] {
+  --fade: linear-gradient(#000 70%, transparent);
+  height: max(100svh, 760px);
 }
 p {
   text-wrap: pretty;
@@ -475,23 +555,55 @@ option {
   gap: 24px;
   height: 72px;
   padding-inline: var(--edge);
+  border-bottom: 1px solid transparent;
   transition:
     transform 0.5s var(--out),
-    background-color 0.9s var(--out);
+    height 0.35s var(--out),
+    background-color 0.35s var(--out),
+    border-color 0.35s var(--out);
   view-transition-name: nav;
 }
 .nav.solid {
-  background: var(--page);
+  height: var(--bar);
+  border-color: var(--line);
+  background: color-mix(in oklab, var(--page) 95%, var(--hit));
 }
 /* Stays for keyboard focus only: a clicked link keeps focus too, and must not pin the header. */
 .nav.away:not(:has(:focus-visible)) {
   transform: translateY(-101%);
 }
+/* The size of the text it was traced from, 23px, so it takes its place before anything loads. */
 .wordmark {
-  font: 800 23px/1 var(--font-display);
-  font-stretch: 120%;
-  letter-spacing: -0.02em;
-  transition: font-stretch 0.5s var(--out);
+  position: relative;
+  display: block;
+  width: 156px;
+  height: 23px;
+}
+.nav-home {
+  padding-block: 10px;
+}
+.wordmark svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.wordmark stop:nth-child(1) {
+  stop-color: var(--metal-1);
+}
+.wordmark stop:nth-child(2) {
+  stop-color: var(--metal-2);
+}
+.wordmark stop:nth-child(3) {
+  stop-color: var(--metal-3);
+}
+.wordmark stop:nth-child(4) {
+  stop-color: var(--metal-4);
+}
+.wordmark > div {
+  position: absolute;
+  inset: 0;
+  filter: var(--metal);
 }
 .nav-links {
   position: relative;
@@ -614,9 +726,6 @@ option {
   font-variant-numeric: tabular-nums;
 }
 @media (hover: hover) {
-  .wordmark:hover {
-    font-stretch: 150%;
-  }
   .has-sub:hover > .sub {
     visibility: visible;
     opacity: 1;
@@ -731,19 +840,32 @@ option {
 }
 
 /* Search */
+/* An opaque pane to read on, in a rim of glass. */
 .search {
-  width: 100%;
+  width: min(1080px, 100vw - 32px);
   max-width: none;
-  height: 100dvh;
-  max-height: none;
-  margin: 0;
-  padding: clamp(16px, 3vw, 40px) var(--gutter);
-  background: var(--floor);
+  max-height: calc(100dvh - 32px);
+  margin: clamp(16px, 9dvh, 96px) auto auto;
+  padding: 8px;
+  border: 1px solid oklch(1 0 0 / 24%);
+  border-radius: 24px;
+  background: oklch(0.88 0.07 285 / 16%);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
   color: var(--bone);
-  overflow-y: auto;
+}
+.search[open] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
 }
 .search::backdrop {
-  background: oklch(0.08 0.035 285 / 70%);
+  background: oklch(0.08 0.035 285 / 62%);
+}
+.search-pane {
+  padding: 8px 24px 24px;
+  border-radius: 16px;
+  background: var(--solid);
+  overflow-y: auto;
 }
 [data-motion="on"] .search[open] {
   animation: drop-open 0.65s var(--out);
@@ -752,7 +874,10 @@ option {
   display: flex;
   align-items: center;
   gap: 16px;
-  border-bottom: 1px solid var(--bone);
+  border-bottom: 1px solid var(--line);
+}
+.search-top:focus-within {
+  border-color: var(--bone);
 }
 .search-top svg {
   width: 24px;
@@ -774,9 +899,9 @@ option {
 }
 .search-body {
   display: grid;
-  grid-template-columns: 1fr minmax(0, 340px);
-  gap: 48px;
-  padding-top: 24px;
+  grid-template-columns: 1fr minmax(0, 260px);
+  gap: 40px;
+  padding-top: 20px;
 }
 .search-list {
   margin-top: 8px;
@@ -795,7 +920,7 @@ option {
   cursor: pointer;
 }
 .search-list b {
-  font: 800 clamp(20px, 2vw, 30px) / 1.1 var(--font-display);
+  font: 800 clamp(20px, 1.7vw, 24px) / 1.1 var(--font-display);
   font-stretch: 76%;
   transition: font-stretch 0.4s var(--out);
 }
@@ -1114,6 +1239,16 @@ option {
   }
   .form {
     grid-template-columns: 1fr;
+  }
+  .search {
+    width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    margin-top: 8px;
+    padding: 4px;
+    border-radius: 20px;
+  }
+  .search-pane {
+    padding: 4px 16px 16px;
   }
   .search-list li {
     grid-template-columns: 1fr 72px;

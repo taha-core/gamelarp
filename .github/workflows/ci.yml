@@ -39,7 +39,14 @@ jobs:
   server:
     name: Server
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ci-password
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -49,6 +56,13 @@ jobs:
           cache: maven
       - name: Tests
         run: mvn -B -ntp -f backend/pom.xml test
+      - name: Tests on PostgreSQL (as on Supabase)
+        run: mvn -B -ntp -f backend/pom.xml test
+        env:
+          SPRING_PROFILES_INCLUDE: supabase
+          TEST_DB_URL: jdbc:postgresql://127.0.0.1:5432/postgres
+          TEST_DB_USERNAME: postgres
+          TEST_DB_PASSWORD: ci-password
 
   image:
     name: Docker image

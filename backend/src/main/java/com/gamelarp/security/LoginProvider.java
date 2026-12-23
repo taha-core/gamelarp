@@ -6,6 +6,7 @@ import com.gamelarp.account.TwoFactor;
 import com.gamelarp.web.RateLimit;
 import java.time.Duration;
 import java.util.Locale;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -51,6 +52,9 @@ class LoginProvider extends DaoAuthenticationProvider {
             throw new LockedException("Too many tries. Wait 15 minutes, or reset your password.");
         }
         Authentication done = super.authenticate(login);
+        // The code and the address have done their job, and a login is kept in the database.
+        // Not null: Spring would put them back.
+        ((AbstractAuthenticationToken) done).setDetails("");
         limits.forget(key);
         limits.forget("login:" + email);
         return done;

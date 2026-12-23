@@ -8,7 +8,9 @@ param(
     # Rebuild the site and the server even if nothing changed.
     [switch]$Rebuild,
     # Make this player the first administrator. Only works while there is none.
-    [string]$Admin
+    [string]$Admin,
+    # Fill the still empty database on Supabase with everything from the MySQL on this computer.
+    [switch]$CopyToSupabase
 )
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "common.ps1")
@@ -23,6 +25,9 @@ if (-not ((Test-Path $Java) -and (Test-Path $Mvn) -and (Test-Path (Join-Path $My
 $env:JAVA_HOME = $JavaHome
 
 # --- 2. MySQL ---------------------------------------------------------------------------------
+if ($CopyToSupabase -and -not $OnSupabase) { throw "Fill in Supabase's lines in $LocalProperties first (README, `"Supabase`")." }
+if ($CopyToSupabase -and -not (Test-Path $DbProperties)) { throw "There is no MySQL database on this computer to copy." }
+$NeedsMySql = $CopyToSupabase -or -not $OnSupabase
 $mysqld = Join-Path $MySqlBin "mysqld.exe"
 $mysql = Join-Path $MySqlBin "mysql.exe"
 
@@ -36,7 +41,9 @@ function Start-MySql {
     throw "MySQL did not start. See $MySqlLogs\mysqld.err"
 }
 
-if (-not (Test-Path $MySqlData)) {
+if (-not $NeedsMySql) {
+    Write-Step "Using the database on Supabase"
+} elseif (-not (Test-Path $MySqlData)) {
     Write-Step "Creating the MySQL database (one time)"
     if (Test-Port $MySqlPort) {
         throw "Port $MySqlPort is already used by another program (another MySQL?). Stop it and run this again."
@@ -85,7 +92,7 @@ GRANT ALL PRIVILEGES ON gamelarp.* TO 'gamelarp'@'localhost';
     Write-Step "Starting MySQL"
     Start-MySql
 }
-for ($i = 0; -not (Test-MySqlReady); $i++) {
+for ($i = 0; $NeedsMySql -and -not (Test-MySqlReady); $i++) {
     if ($i -ge 40) { throw "MySQL is not answering. See $MySqlLogs\mysqld.err" }
     Start-Sleep -Milliseconds 500
 }
@@ -113,12 +120,20 @@ SECRET_KEY=$(New-Password)$(New-Password)
 #IGDB_CLIENT_SECRET=
 #ITAD_API_KEY=
 #PRICE_REGIONS=US,PK
+
+# The database on Supabase instead of this computer. Fill in all four. See README, "Supabase".
+#spring.profiles.active=supabase
+#DB_URL=jdbc:postgresql://HOST:5432/postgres?sslmode=require
+#DB_USERNAME=
+#DB_PASSWORD=
 "@
 }
 
 # A copy of everybody's data before a newer version changes the tables for the first time.
-$tables = Invoke-Native {
-    & $mysql "--defaults-extra-file=$RootCnf" --batch --skip-column-names -e "SELECT table_name FROM information_schema.tables WHERE table_schema = 'gamelarp'"
+$tables = if ($NeedsMySql) {
+    Invoke-Native {
+        & $mysql "--defaults-extra-file=$RootCnf" --batch --skip-column-names -e "SELECT table_name FROM information_schema.tables WHERE table_schema = 'gamelarp'"
+    }
 }
 if ($tables -contains "users" -and $tables -notcontains "flyway_schema_history") {
     Write-Step "Copying the database before its first upgrade"
@@ -165,7 +180,15 @@ if (Test-Port $AppPort) {
 
 Write-Step "Starting GameLarp on $AppUrl  (press Ctrl+C to stop)"
 Write-Host "  This takes 10 to 60 seconds, depending on how busy the computer is."
-$propertiesUrl = ($DbProperties, $LocalProperties | ForEach-Object { "file:" + $_.Replace("\", "/") }) -join ","
+$properties = if ($OnSupabase) { $LocalProperties } else { $DbProperties, $LocalProperties }
+if ($CopyToSupabase) {
+    $login = @{}
+    Get-Content $DbProperties | ForEach-Object { if ($_ -match "^spring\.datasource\.(\w+)=(.*)$") { $login[$Matches[1]] = $Matches[2] } }
+    $env:COPY_FROM = "jdbc:mysql://127.0.0.1:$MySqlPort/gamelarp?sslMode=DISABLED&allowPublicKeyRetrieval=true&serverTimezone=UTC&characterEncoding=UTF-8"
+    $env:COPY_USERNAME = $login["username"]
+    $env:COPY_PASSWORD = $login["password"]
+}
+$propertiesUrl = ($properties | ForEach-Object { "file:" + $_.Replace("\", "/") }) -join ","
 if ($Admin) { $env:FIRST_ADMIN = $Admin }
 # Only this computer can open the site. To try it from a phone on the same network, set
 # GAMELARP_ADDRESS=0.0.0.0 first (Windows will ask whether to allow Java through the firewall).

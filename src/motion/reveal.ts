@@ -7,6 +7,9 @@ import { ScrollTrigger, SplitText, gsap } from "./core";
  *   data-rise           a group whose children come up one after another
  *   data-cards          a grid of cards, revealed row by row
  *   data-count="42"     a number that counts up
+ *
+ * What waits for its turn is see-through and never visibility: hidden, which would take its links
+ * away from the Tab key. Focus scrolls to them, and that brings them up.
  */
 export function revealPage() {
   for (const el of gsap.utils.toArray<HTMLElement>("[data-split]")) {
@@ -37,7 +40,7 @@ export function revealPage() {
   for (const el of gsap.utils.toArray<HTMLElement>("[data-rise]")) {
     gsap.from(el.children, {
       y: 16,
-      autoAlpha: 0,
+      opacity: 0,
       stagger: 0.07,
       scrollTrigger: { trigger: el, start: "top 90%", once: true },
     });
@@ -45,17 +48,17 @@ export function revealPage() {
 
   for (const grid of gsap.utils.toArray<HTMLElement>("[data-cards]")) {
     const cards = gsap.utils.toArray<HTMLElement>(grid.children);
-    gsap.set(cards, { autoAlpha: 0, y: 16 });
+    gsap.set(cards, { opacity: 0, y: 16 });
     ScrollTrigger.batch(cards, {
       start: "top 96%",
       once: true,
       onEnter: (batch) =>
         gsap.to(batch, {
-          autoAlpha: 1,
+          opacity: 1,
           y: 0,
           stagger: 0.06,
           overwrite: true,
-          clearProps: "transform,opacity,visibility",
+          clearProps: "transform,opacity",
         }),
     });
   }

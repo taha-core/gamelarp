@@ -4,7 +4,7 @@ import { GamesTab, type GamesFilter } from "@/components/library/GamesTab";
 import { Spotlight } from "@/components/library/Spotlight";
 import { Page } from "@/components/Page";
 import { Tabs, ViewLink } from "@/components/Tabs";
-import { GENRES, getFloor } from "@/data/catalog";
+import { GENRES } from "@/data/catalog";
 import { useAccountCache, useLibrary, useSession, useShelf } from "@/hooks/use-account";
 import { useFeature } from "@/hooks/use-features";
 import { ApiError } from "@/lib/api";
@@ -160,7 +160,7 @@ function MyLibraryPage() {
   }
 
   return (
-    <Page className="mylib" floor={spotlight && !view ? getFloor(spotlight.game.slug) : null}>
+    <Page className="mylib" game={spotlight && !view ? spotlight.game.slug : null}>
       <header className="wrap mylib-head">
         <h1 className="display">My library</h1>
         <dl className="tally">

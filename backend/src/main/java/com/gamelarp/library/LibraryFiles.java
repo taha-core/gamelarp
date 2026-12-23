@@ -350,7 +350,8 @@ public class LibraryFiles {
                         + "(SELECT COUNT(*) FROM playthroughs p WHERE p.entry_id = e.id AND p.completed = TRUE)) "
                         + "FROM library_entries e WHERE e.user_id = ? AND e.game_slug = ? AND e.removed_at IS NULL")
                 .params(userId, slug).query(String.class).optional().orElse("");
-        String marks = db.sql("SELECT CONCAT(favourite, wishlist, COALESCE(owned, 2)) FROM game_marks WHERE user_id = ? AND game_slug = ? "
+        String marks = db.sql("SELECT CONCAT(favourite, wishlist, CASE WHEN owned IS NULL THEN '-' WHEN owned = TRUE THEN 'y' ELSE 'n' END) "
+                        + "FROM game_marks WHERE user_id = ? AND game_slug = ? "
                         + "AND (favourite = TRUE OR wishlist = TRUE OR owned IS NOT NULL)")
                 .params(userId, slug).query(String.class).optional().orElse("");
         String tags = db.sql("SELECT t.name FROM tags t JOIN game_tags g ON g.tag_id = t.id WHERE t.user_id = ? AND g.game_slug = ? ORDER BY t.name")

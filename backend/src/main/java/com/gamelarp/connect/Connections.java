@@ -58,7 +58,7 @@ public class Connections {
 
     public record LoginPage(String url) {}
 
-    private record Pending(String provider, String state, String verifier, long userId, Instant until) {}
+    private record Pending(String provider, String state, String verifier, long userId, Instant until) implements java.io.Serializable {}
 
     private record Row(long id, String provider, String externalId, String displayName, String state, boolean showOnProfile, boolean autoSync,
                        boolean importing, Instant lastSuccessAt, String lastError) {}

@@ -2,6 +2,7 @@
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "common.ps1")
 
+if ($OnSupabase) { throw "The database is on Supabase, so this can't copy it. README, `"Supabase`", says how to." }
 if (-not (Test-MySqlReady)) { throw "GameLarp's MySQL is not running. Run start.cmd first." }
 $file = Backup-Database
 Write-Host "Database: $file"

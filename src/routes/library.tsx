@@ -6,8 +6,10 @@ import { FilterPanel } from "@/components/FilterPanel";
 import { GameGrid } from "@/components/GameGrid";
 import { Page } from "@/components/Page";
 import { Segmented } from "@/components/Segmented";
+import { Sheet } from "@/components/Sheet";
 import { GAMES, GENRES, closestTitle, type GenreSlug, type PainBucket } from "@/data/catalog";
 import { useFeature } from "@/hooks/use-features";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { usePc } from "@/hooks/use-pc";
 import { usePrices } from "@/hooks/use-prices";
 import { chipsFor, filterLibrary } from "@/lib/filters";
@@ -15,6 +17,7 @@ import { cleanLibrarySearch, type LibrarySearch, type LibrarySort } from "@/lib/
 import { toPrices } from "@/lib/prices";
 import { ratingsQueryOptions } from "@/lib/ratings";
 import { useFlip } from "@/motion/use-flip";
+import { useStuck } from "@/motion/use-stuck";
 
 const TITLE = "Library — GameLarp";
 const DESCRIPTION = `Filter all ${GAMES.length} games by genre and pain level, or sort them by name or release year.`;
@@ -34,7 +37,7 @@ export const Route = createFileRoute("/library")({
   component: LibraryPage,
 });
 
-const PAIN_OPTIONS: { value: PainBucket | "all"; label: string }[] = [
+const PAIN_OPTIONS: { value: PainBucket | "all" | "level"; label: string }[] = [
   { value: "all", label: "Any pain" },
   { value: "chill", label: "Chill" },
   { value: "mid", label: "Mid" },
@@ -71,6 +74,7 @@ function LibraryPage() {
     enabled: ratingsQueryOptions.enabled === true && discovery,
   });
   const [open, setOpen] = useState(false);
+  const narrow = useIsMobile();
   const byPrice = !!search.price || search.sort === "price";
   const { all } = usePrices(open || byPrice);
   const prices = toPrices(all.data);
@@ -79,9 +83,10 @@ function LibraryPage() {
   const filtered = chips.length > 0;
   const more =
     chips.length -
-    [search.genre !== "all", search.pain !== "all", !!q.trim()].filter(Boolean).length;
+    [search.genre !== "all", search.pain !== "all", search.level, q.trim()].filter(Boolean).length;
   const panel = useId();
   const beforeChange = useFlip(grid, results.map((g) => g.slug).join());
+  const toolbar = useStuck<HTMLDivElement>();
 
   // A link to the library (the menu, quick search) sets the box; while typing, the box leads.
   useEffect(() => {
@@ -102,6 +107,15 @@ function LibraryPage() {
 
   // Everything off, but still sorted the way it was.
   const clear = () => updateSearch({ ...cleanLibrarySearch({}), sort: search.sort });
+  const panelBody = (
+    <FilterPanel
+      search={search}
+      onChange={updateSearch}
+      rated={!!ratings}
+      pc={pc}
+      prices={prices && all.data}
+    />
+  );
   const close = results.length === 0 ? closestTitle(q) : undefined;
 
   return (
@@ -152,7 +166,7 @@ function LibraryPage() {
         </div>
       </header>
 
-      <div className="filters" role="region" aria-label="Library filters">
+      <div className="filters" ref={toolbar} role="region" aria-label="Library filters">
         <div className="wrap">
           <Segmented
             label="Genre"
@@ -162,9 +176,15 @@ function LibraryPage() {
           />
           <Segmented
             label="Pain level"
-            options={PAIN_OPTIONS}
-            value={search.pain}
-            onChange={(pain) => updateSearch({ pain })}
+            options={
+              search.level
+                ? [...PAIN_OPTIONS, { value: "level", label: `Level ${search.level}` }]
+                : PAIN_OPTIONS
+            }
+            value={search.level ? "level" : search.pain}
+            onChange={(pain) => {
+              if (pain !== "level") updateSearch({ pain, level: undefined });
+            }}
           />
           <Segmented
             label="Sort"
@@ -180,14 +200,18 @@ function LibraryPage() {
       </div>
       {discovery && (
         <div className="wrap" id={panel}>
-          {open && (
-            <FilterPanel
-              search={search}
-              onChange={updateSearch}
-              rated={!!ratings}
-              pc={pc}
-              prices={prices && all.data}
-            />
+          {open && !narrow && panelBody}
+          {open && narrow && (
+            <Sheet title="More filters" className="drawer" onClose={() => setOpen(false)}>
+              {(close) => (
+                <>
+                  {panelBody}
+                  <button type="button" className="btn" onClick={close}>
+                    {results.length === 1 ? "Show 1 game" : `Show ${results.length} games`}
+                  </button>
+                </>
+              )}
+            </Sheet>
           )}
           {chips.length > 0 && (
             <div className="chips" role="group" aria-label="Filters that are on">

@@ -39,7 +39,7 @@ function SharedPage() {
     <Page className="shared" key={shared.status}>
       {shared.isPending && <div className="wrap page-head" role="status" aria-label="Loading" />}
       {shared.isError && (
-        <div className="wrap">
+        <div className="wrap page-head">
           <div className="empty">
             <h1 className="display">This link is closed</h1>
             <p>{shared.error.message}</p>

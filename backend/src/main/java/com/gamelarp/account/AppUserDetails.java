@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 /** The logged-in player as Spring Security sees it. Kept in the session, so it holds no entity. */
 public class AppUserDetails implements UserDetails {
+    private static final long serialVersionUID = 1;
 
     private final long id;
     private final String email;

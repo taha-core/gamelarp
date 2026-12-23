@@ -179,14 +179,12 @@ export function gamesByPain(): Game[][] {
   return [1, 2, 3, 4, 5].map((pain) => GAMES.filter((g) => g.pain === pain));
 }
 
-/** The hardest games: highest pain level first, and on a tie the one that keeps it up longest. */
+/** Highest pain level first, and on a tie the one that keeps it up longest. */
+const byPain = (a: Game, b: Game) =>
+  b.pain - a.pain || timeSinkHours(b) - timeSinkHours(a) || a.title.localeCompare(b.title);
+
 export function hardestGames(count: number): Game[] {
-  return [...GAMES]
-    .sort(
-      (a, b) =>
-        b.pain - a.pain || timeSinkHours(b) - timeSinkHours(a) || a.title.localeCompare(b.title),
-    )
-    .slice(0, count);
+  return [...GAMES].sort(byPain).slice(0, count);
 }
 
 /** Lower case, without accents or punctuation: "Pokémon: Let's Go" and "pokemon lets go" match. */
@@ -299,7 +297,7 @@ export function filterAndSortGames(params: {
   } else if (params.sort === "newest") {
     copy.sort((a, b) => b.year - a.year || a.title.localeCompare(b.title));
   } else if (params.sort === "pain") {
-    copy.sort((a, b) => b.pain - a.pain || a.title.localeCompare(b.title));
+    copy.sort(byPain);
   }
   return copy;
 }

@@ -15,26 +15,6 @@
   -webkit-mask-image: linear-gradient(to top, transparent, #000 44%);
   mask-image: linear-gradient(to top, transparent, #000 44%);
 }
-/* On a pale page the art runs to the bottom edge, or it would end in a flat dark block. Phones keep
-   the shorter art: at full height it zooms in too far and sits behind the small text. */
-@media (min-width: 768px) {
-  [data-theme="light"] :is(.stage-art, .banner-art, .spot-art) {
-    height: 100%;
-    -webkit-mask-image: linear-gradient(
-      to top,
-      rgb(0 0 0 / 16%) var(--low, 30%),
-      #000 var(--high, 70%)
-    );
-    mask-image: linear-gradient(to top, rgb(0 0 0 / 16%) var(--low, 30%), #000 var(--high, 70%));
-    /* A banner this tall would put faces behind the title, so the picture itself stays as large as
-       on a dark page and fades out before the end. */
-    --short: 24%;
-  }
-  [data-theme="light"] .poster {
-    -webkit-mask-image: linear-gradient(to top, transparent, #000 40%);
-    mask-image: linear-gradient(to top, transparent, #000 40%);
-  }
-}
 .stage-art {
   position: absolute;
   inset: 0 0 auto;
@@ -173,70 +153,104 @@
   align-items: end;
   gap: 8px;
 }
-.thumbs {
-  display: flex;
-  align-items: end;
-  gap: 8px;
+/* The dock. Two layers of the same size: the covers with the lens, and the buttons over them. */
+.dock {
+  --gap: 10px;
+  --pad: 12px;
+  display: grid;
 }
+.dock-art,
+.thumbs {
+  position: relative;
+  grid-area: 1 / 1;
+  display: flex;
+  gap: var(--gap);
+  padding: var(--pad) var(--pad) 20px;
+}
+/* The lens lies above the covers, and all of it below the buttons. */
+.dock-art {
+  isolation: isolate;
+  pointer-events: none;
+}
+.dock-tray {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--r-l);
+  background: color-mix(in oklab, var(--now, var(--floor)) 62%, #07050f);
+}
+.dock-art > :is(img, .art-missing),
 .thumb {
   position: relative;
   width: 60px;
-  height: 88px;
+  height: 90px;
   border-radius: var(--r-s);
+}
+.dock-art > img {
+  object-fit: cover;
+}
+.dock-art > .art-missing {
+  padding: 4px;
+  font-size: 10px;
   overflow: hidden;
-  transition: transform 0.16s var(--out);
+}
+/* Laid over a cover and 6px of what is around it. --at is the cover's number, and moves. */
+.lens {
+  --step: calc((100% - 2 * var(--pad) + var(--gap)) / var(--n));
+  position: absolute;
+  top: calc(var(--pad) - 6px);
+  left: calc(var(--pad) - 6px + var(--at, 0) * var(--step));
+  z-index: 1;
+  width: calc(var(--step) - var(--gap) + 12px);
+  height: calc(100% - 20px - var(--pad) + 12px);
+  border-radius: 12px;
+}
+/* The rim and the light on it. All there is of the lens where the glass itself can't run. */
+.lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    145deg,
+    oklch(1 0 0 / 34%),
+    oklch(1 0 0 / 6%) 22%,
+    transparent 46%,
+    transparent 82%,
+    oklch(1 0 0 / 16%)
+  );
+  box-shadow:
+    inset 0 0 0 1px oklch(1 0 0 / 62%),
+    inset 0 1px 3px oklch(1 0 0 / 50%),
+    0 6px 16px oklch(0.05 0.02 285 / 50%);
+}
+[data-glass] > .lens::after {
+  background: linear-gradient(145deg, oklch(1 0 0 / 22%), transparent 20%);
 }
 .thumb::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 1;
-  background: oklch(0.13 0.035 285 / 45%);
-  transition: opacity 0.4s var(--out);
-}
-.thumb img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.thumb i {
-  position: absolute;
-  inset: auto 0 0;
-  z-index: 1;
-  height: 4px;
-  background: var(--glow, var(--hit));
-  transform: scaleX(0);
-  transform-origin: left;
-}
-.thumb[aria-current] {
-  transform: translateY(-12px);
+  border-radius: inherit;
+  background: oklch(0.1 0.035 285 / 36%);
+  transition: opacity 0.25s var(--out);
 }
 .thumb[aria-current]::before {
   opacity: 0;
 }
-.thumb[aria-current] {
-  box-shadow: 0 0 0 2px var(--glow, transparent);
+.thumb:focus-visible {
+  outline-offset: 5px;
 }
-/* Silksong: a thread is drawn around the thumbnail instead. */
-.thumb:has(svg) {
-  box-shadow: none;
-}
-.thumb svg {
+/* The clock: a short line under the lens that fills up until the next game comes on. */
+.thumb i {
   position: absolute;
-  inset: 0;
-  z-index: 1;
-  width: 100%;
-  height: 100%;
-  fill: none;
-  stroke: var(--glow);
-  stroke-width: 2;
-  stroke-dasharray: 1;
-  animation: draw 0.7s cubic-bezier(0.6, 0, 0.2, 1);
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
+  inset: auto 25% -13px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--glow, var(--hit));
+  transform: scaleX(0);
+  transform-origin: left;
 }
 [data-motion="off"] .thumb[aria-current] i {
   transform: none;
@@ -300,20 +314,50 @@
   height: 100%;
   object-fit: cover;
 }
-.levels .pain {
-  height: 10px;
-  gap: 4px;
-  margin-top: 12px;
-}
-.levels p {
-  margin-top: 12px;
+.level-link {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+  padding-block: 12px;
   color: var(--mute);
   font-size: 14px;
   font-variant-numeric: tabular-nums;
+  transition: color 0.16s var(--out);
 }
-.levels b {
+.level-link .pain {
+  grid-column: 1 / -1;
+  height: 10px;
+  gap: 4px;
+}
+.level-link b {
   color: var(--bone);
   font: 800 clamp(20px, 2.2vw, 32px) / 1 var(--font-display);
+}
+.level-link svg {
+  width: 20px;
+  height: 20px;
+  opacity: 0;
+  translate: -8px 0;
+  transition:
+    opacity 0.16s var(--out),
+    translate 0.35s var(--out);
+}
+/* The level being pointed at stands out from the other four. Not on the <li>, which GSAP fades in. */
+.levels > li > * {
+  transition: opacity 0.2s var(--out);
+}
+.levels:has(.level-link:is(:hover, :focus-visible))
+  > li:not(:has(.level-link:is(:hover, :focus-visible)))
+  > * {
+  opacity: 0.4;
+}
+.level-link:is(:hover, :focus-visible) {
+  color: var(--bone);
+}
+.level-link:is(:hover, :focus-visible) svg {
+  opacity: 1;
+  translate: 0;
 }
 .pain-wall .hand-label {
   margin-top: 24px;
@@ -586,6 +630,7 @@
 
 /* 7. Quick picks */
 .picks {
+  --hit: var(--mood); /* the mood that is picked leads in here */
   position: relative;
   overflow-x: clip;
   isolation: isolate;
@@ -675,7 +720,7 @@
   text-align: center;
 }
 .hand-label b {
-  color: var(--bone);
+  color: var(--mood, var(--bone));
   font-weight: 600;
 }
 
@@ -840,13 +885,15 @@
   .stage-nav {
     margin-top: 24px;
   }
-  .thumbs {
+  .dock {
+    --gap: 8px;
+    --pad: 10px;
     flex: 1;
-    gap: 4px;
   }
+  .dock-art > :is(img, .art-missing),
   .thumb {
     flex: 1;
-    width: auto;
+    width: 0;
     height: auto;
     aspect-ratio: 2 / 3;
   }

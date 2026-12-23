@@ -72,7 +72,8 @@ class CommunityTest extends ApiTestBase {
         assertThat(guest.path("displayName").asText()).isEqualTo("Ada L.");
         assertThat(guest.at("/stats/finished").asInt()).isEqualTo(1);
         assertThat(guest.path("favourites").isNull()).isTrue();
-        assertThat(guest.toString()).doesNotContain("example.com", "secret", "40", "hours");
+        // Without the time they joined, which now and then has a 40 of its own.
+        assertThat(guest.toString().replace(guest.path("since").asText(), "")).doesNotContain("example.com", "secret", "40", "hours");
         get(cleo, "/api/players/ada/games").is(404);
 
         assertThat(get(ben, "/api/players/ada").is(200).at("/favourites").toString()).contains("celeste");

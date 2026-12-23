@@ -63,17 +63,24 @@
   top: 0;
   z-index: 20;
   margin-bottom: 32px;
+  border-bottom: 1px solid transparent;
+  transition:
+    top 0.35s var(--out),
+    background-color 0.2s var(--out);
+}
+/* Solid only while covers pass under it. */
+.filters.stuck {
+  border-color: var(--line);
   background: var(--page);
-  transition: top 0.5s var(--out);
 }
 .nav:not(.away) ~ main .filters,
 .nav:has(:focus-visible) ~ main .filters {
-  top: 72px;
+  top: var(--bar);
 }
 .filters .wrap {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 20px;
+  gap: 4px 12px;
   padding-block: 12px;
 }
 .filters .seg button {
@@ -825,6 +832,16 @@
   height: 100%;
   object-fit: cover;
 }
+/* A spine in the status colour; what was put down steps back from what is being played. */
+.shelf-row .shelf-cover {
+  border-left: 4px solid var(--st);
+}
+.shelf-row:is(.st-hold, .st-dropped) .shelf-cover img {
+  filter: saturate(0.45) brightness(0.8);
+}
+.shelf-row:is(.st-hold, .st-dropped) h3 {
+  color: var(--dim);
+}
 .shelf-title h3 {
   font: 800 clamp(22px, 2.3vw, 36px) / 1.02 var(--font-display);
   font-stretch: 80%;
@@ -879,6 +896,28 @@
 }
 [data-motion="on"] .sheet[open] {
   animation: rise-in 0.5s var(--out);
+}
+/* On a phone the extra filters come up from the bottom edge, their way out always in reach. */
+.drawer {
+  width: 100%;
+  max-width: none;
+  max-height: 86dvh;
+  margin-bottom: 0;
+  padding: 24px 20px 0;
+  border-radius: 20px 20px 0 0;
+}
+.drawer .panel {
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+.drawer > .btn {
+  position: sticky;
+  bottom: 0;
+  width: 100%;
+  margin-top: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 0 0 20px var(--solid);
 }
 
 /* Log in */

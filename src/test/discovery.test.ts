@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GAMES, closestTitle, getGameBySlug, searchGames } from "@/data/catalog";
+import { GAMES, closestTitle, gamesByPain, getGameBySlug, searchGames } from "@/data/catalog";
 import { factsOf, modesOf, platformsOf } from "@/data/facts";
 import { chipsFor, filterLibrary } from "@/lib/filters";
 import { EMPTY_PC, checkPc, findParts, type Pc } from "@/lib/hardware";
@@ -56,6 +56,13 @@ describe("filters", () => {
       expect(modesOf(game)).toContain("coop");
       expect(game.year).toBeGreaterThanOrEqual(2015);
     }
+  });
+  it("lists exactly the games of a column of the pain wall", () => {
+    gamesByPain().forEach((games, i) => {
+      const listed = filter({ level: i + 1 });
+      expect(listed.map((g) => g.slug).sort()).toEqual(games.map((g) => g.slug).sort());
+    });
+    expect(filter({ level: 9 })).toEqual(GAMES);
   });
   it("only calls it crossplay when the store says so", () => {
     for (const game of filter({ cross: true })) expect(factsOf(game)?.cross).toBe(true);

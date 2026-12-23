@@ -30,6 +30,8 @@ $DbProperties = Join-Path $Tools "gamelarp-db.properties"
 $LocalProperties = Join-Path $Tools "gamelarp-local.properties"
 $DataDir = Join-Path $Tools "gamelarp-data"
 $Backups = Join-Path $Tools "backups"
+# On once the database is on Supabase: see README, "Supabase".
+$OnSupabase = (Test-Path $LocalProperties) -and (Select-String -Path $LocalProperties -Pattern "^\s*spring\.profiles\.active\s*=.*supabase" -Quiet)
 
 $MySqlPort = 3306
 $AppPort = if ($env:PORT) { [int]$env:PORT } else { 8090 }

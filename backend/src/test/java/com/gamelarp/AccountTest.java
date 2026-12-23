@@ -6,6 +6,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import com.eatthepath.otp.TimeBasedOneTimePasswordGenerator;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.gamelarp.notice.Notifier;
+import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -17,7 +18,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 /** Passwords, emails, two-factor login, settings, notifications, export and leaving. */
@@ -60,7 +60,7 @@ class AccountTest extends ApiTestBase {
         return found.group(1);
     }
 
-    private record Login(int status, JsonNode json, MockHttpSession session) {}
+    private record Login(int status, JsonNode json, Cookie session) {}
 
     private Login login(String email, String password, String code) throws Exception {
         var request = MockMvcRequestBuilders.post("/api/auth/login").with(csrf()).param("email", email).param("password", password);
@@ -69,15 +69,15 @@ class AccountTest extends ApiTestBase {
         }
         var result = mvc.perform(request).andReturn();
         String body = result.getResponse().getContentAsString(StandardCharsets.UTF_8);
-        return new Login(result.getResponse().getStatus(), mapper.readTree(body), (MockHttpSession) result.getRequest().getSession(false));
+        return new Login(result.getResponse().getStatus(), mapper.readTree(body), result.getResponse().getCookie("SESSION"));
     }
 
-    private int withSession(MockHttpSession session, String path) throws Exception {
-        return mvc.perform(MockMvcRequestBuilders.get(path).session(session)).andReturn().getResponse().getStatus();
+    private int withSession(Cookie session, String path) throws Exception {
+        return mvc.perform(MockMvcRequestBuilders.get(path).cookie(session)).andReturn().getResponse().getStatus();
     }
 
-    private Answer send(MockHttpSession session, String path, String json) throws Exception {
-        var response = mvc.perform(MockMvcRequestBuilders.post(path).session(session).with(csrf())
+    private Answer send(Cookie session, String path, String json) throws Exception {
+        var response = mvc.perform(MockMvcRequestBuilders.post(path).cookie(session).with(csrf())
                 .contentType("application/json").content(json)).andReturn().getResponse();
         String body = response.getContentAsString(StandardCharsets.UTF_8);
         return new Answer(response.getStatus(), body.isEmpty() ? mapper.nullNode() : mapper.readTree(body));
@@ -86,7 +86,7 @@ class AccountTest extends ApiTestBase {
     @Test
     void aResetLinkWorksOnceAndLogsOutEverywhere() throws Exception {
         track(ada, "hades", "CURRENTLY_PLAYING", 40);
-        MockHttpSession old = login("ada@example.com", PASSWORD, null).session();
+        Cookie old = login("ada@example.com", PASSWORD, null).session();
         assertThat(withSession(old, "/api/library")).isEqualTo(200);
 
         String known = post(null, "/api/auth/forgot", "{\"email\": \"ADA@example.com\"}").is(200).message();
@@ -142,7 +142,7 @@ class AccountTest extends ApiTestBase {
 
     @Test
     void twoFactorLoginNeedsAFreshCodeAndRecoveryCodesWorkOnce() throws Exception {
-        MockHttpSession session = login("ada@example.com", PASSWORD, null).session();
+        Cookie session = login("ada@example.com", PASSWORD, null).session();
         send(session, "/api/me/account/two-factor/start", "{\"password\": \"nope\"}").is(403);
         String typed = send(session, "/api/me/account/two-factor/start", "{\"password\": \"%s\"}".formatted(PASSWORD)).is(200).at("/secret").asText();
         // Until the first code nothing has changed.
@@ -182,13 +182,37 @@ class AccountTest extends ApiTestBase {
 
     @Test
     void changingThePasswordKeepsOnlyThisBrowserLoggedIn() throws Exception {
-        MockHttpSession here = login("ada@example.com", PASSWORD, null).session();
-        MockHttpSession elsewhere = login("ada@example.com", PASSWORD, null).session();
+        Cookie here = login("ada@example.com", PASSWORD, null).session();
+        Cookie elsewhere = login("ada@example.com", PASSWORD, null).session();
         String change = "{\"current\": \"%s\", \"password\": \"%s\", \"confirmPassword\": \"%s\"}".formatted(PASSWORD, NEW_PASSWORD, NEW_PASSWORD);
-        send(here, "/api/me/account/password", change).is(200);
+        var changed = mvc.perform(MockMvcRequestBuilders.post("/api/me/account/password").cookie(here).with(csrf())
+                .contentType("application/json").content(change)).andReturn().getResponse();
+        assertThat(changed.getStatus()).isEqualTo(200);
+        assertThat(withSession(here, "/api/library")).as("the number from before the change").isEqualTo(401);
+        here = changed.getCookie("SESSION");
         assertThat(withSession(here, "/api/library")).isEqualTo(200);
         assertThat(withSession(elsewhere, "/api/library")).isEqualTo(401);
         send(here, "/api/me/account/password", change).is(403);
+    }
+
+    @Test
+    void aLoginIsInTheDatabaseAndOneNobodyCanReadIsJustLoggedOut() throws Exception {
+        db.sql("DELETE FROM spring_session").update();
+        Cookie session = login("ada@example.com", PASSWORD, null).session();
+        assertThat(db.sql("SELECT principal_name FROM spring_session").query(String.class).list()).containsExactly("ada@example.com");
+        assertThat(session.isHttpOnly()).isTrue();
+        db.sql("UPDATE spring_session SET last_access_time = last_access_time - 60000").update();
+        long before = lastSeen();
+        assertThat(withSession(session, "/images/hades/cover.jpg")).isEqualTo(200);
+        assertThat(lastSeen()).as("a picture doesn't look the login up").isEqualTo(before);
+        assertThat(withSession(session, "/api/library")).isEqualTo(200);
+        assertThat(lastSeen()).isGreaterThan(before);
+        db.sql("UPDATE spring_session_attributes SET attribute_bytes = ?").param(new byte[] {1, 2, 3}).update();
+        assertThat(withSession(session, "/api/library")).isEqualTo(401);
+    }
+
+    private long lastSeen() {
+        return db.sql("SELECT last_access_time FROM spring_session").query(Long.class).single();
     }
 
     @Test
@@ -257,7 +281,7 @@ class AccountTest extends ApiTestBase {
         db.sql("INSERT INTO reviews (game_slug, author_name, rating, vibe, body, user_id) VALUES ('hades', 'ada', 5, '🔥 Peak', 'Written while logged in, about Hades.', ?)").param(id(ada)).update();
         db.sql("INSERT INTO reviews (game_slug, author_name, rating, vibe, body) VALUES ('hades', 'ada', 5, '🔥 Peak', 'A guest who also calls themselves ada.')").update();
         String goodbye = "{\"password\": \"%s\", \"username\": \"%s\", \"keepPosts\": true}";
-        MockHttpSession session = login("ada@example.com", PASSWORD, null).session();
+        Cookie session = login("ada@example.com", PASSWORD, null).session();
         send(session, "/api/me/account/delete", goodbye.formatted("wrong", "ada")).is(403);
         send(session, "/api/me/account/delete", goodbye.formatted(PASSWORD, "Ada")).is(400);
         send(session, "/api/me/account/delete", goodbye.formatted(PASSWORD, "ada")).is(204);
@@ -273,7 +297,7 @@ class AccountTest extends ApiTestBase {
 
     @Test
     void suspendedPlayersAreOutAtOnceAndToldWhyOnlyWithTheirPassword() throws Exception {
-        MockHttpSession session = login("ada@example.com", PASSWORD, null).session();
+        Cookie session = login("ada@example.com", PASSWORD, null).session();
         db.sql("UPDATE users SET suspended_at = CURRENT_TIMESTAMP(6), suspended_reason = 'Spam' WHERE username = 'ada'").update();
         assertThat(withSession(session, "/api/library")).isEqualTo(401);
         assertThat(login("ada@example.com", PASSWORD, null).json().path("message").asText()).contains("Spam");

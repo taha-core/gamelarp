@@ -8,7 +8,6 @@ import {
   GAMES,
   GENRES,
   gamesByPain,
-  getFloor,
   getGenreFace,
   hardestGames,
   resolveGames,
@@ -17,8 +16,10 @@ import {
   type Game,
 } from "@/data/catalog";
 import { useFeature } from "@/hooks/use-features";
+import { NO_FILTERS } from "@/lib/library-search";
 import { carryArt } from "@/motion/carry-art";
-import { DESKTOP, ScrollTrigger, gsap, setFloor, useMotion } from "@/motion/core";
+import { setGame } from "@/motion/backdrop";
+import { DESKTOP, ScrollTrigger, gsap, useMotion } from "@/motion/core";
 
 const FRESH = resolveGames(CATALOG.freshDrops);
 const STARTERS = resolveGames(CATALOG.trending);
@@ -57,7 +58,7 @@ export function PainWall() {
       <ol className="levels" data-rise="" onPointerLeave={() => setHeld(null)}>
         {BY_PAIN.map((games, i) => (
           <li key={i}>
-            {/* A shortcut for the pointer; the button above lists the same games for the keyboard. */}
+            {/* A shortcut for the pointer; the link below lists the same games for the keyboard. */}
             <div className="level-covers" aria-hidden="true">
               {games.map((game) => (
                 <Link
@@ -74,10 +75,18 @@ export function PainWall() {
                 </Link>
               ))}
             </div>
-            <PainBar pain={i + 1} />
-            <p>
-              <b>{games.length}</b> games
-            </p>
+            <Link
+              className="level-link"
+              to="/library"
+              search={{ ...NO_FILTERS, level: i + 1 }}
+              aria-label={`Pain level ${i + 1}, ${games.length} games`}
+            >
+              <PainBar pain={i + 1} />
+              <span>
+                <b>{games.length}</b> games
+              </span>
+              <ArrowRight aria-hidden="true" />
+            </Link>
           </li>
         ))}
       </ol>
@@ -174,13 +183,13 @@ export function PainChart() {
   const [active, setActive] = useState(0);
   const show = (i: number) => {
     setActive(i);
-    setFloor(getFloor(HARDEST[i]!.slug));
+    setGame(HARDEST[i]!.slug);
   };
   useMotion(ref, () => {
     gsap.utils.toArray<HTMLElement>(".rank").forEach((row, i) => {
       gsap.from(row.firstElementChild, {
         y: 16,
-        autoAlpha: 0,
+        opacity: 0,
         scrollTrigger: { trigger: row, start: "top 92%", once: true },
       });
       ScrollTrigger.create({
@@ -196,8 +205,8 @@ export function PainChart() {
       trigger: ref.current,
       start: "top 55%",
       end: "bottom 55%",
-      onLeave: () => setFloor(null),
-      onLeaveBack: () => setFloor(null),
+      onLeave: () => setGame(null),
+      onLeaveBack: () => setGame(null),
     });
   });
   return (
@@ -338,7 +347,7 @@ export function QuickPicks() {
         (el.parentElement?.clientWidth ?? 0) / 2 - el.offsetLeft - el.offsetWidth / 2,
       y: 260,
       rotation: 0,
-      autoAlpha: 0,
+      opacity: 0,
       stagger: 0.06,
       duration: 1.1,
       scrollTrigger: { trigger: ".hand", start: "top 88%", once: true },

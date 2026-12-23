@@ -15,11 +15,12 @@ import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.TransactionException;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
- * A login lives in the server's memory, the account in the database. This compares the two on every
- * API call, so a changed password, a suspension, a new role or a deleted account counts at once.
+ * A login keeps a copy of the account from when it began. This compares the two on every API call, so
+ * a changed password, a suspension, a new role or a deleted account counts at once.
  */
 class AccountStateFilter extends OncePerRequestFilter {
     private final AppUserDetailsService accounts;
@@ -39,9 +40,17 @@ class AccountStateFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        Authentication login = SecurityContextHolder.getContext().getAuthentication();
-        if (login != null && login.getPrincipal() instanceof AppUserDetails me && request.getRequestURI().startsWith("/api/")) {
-            try {
+        if (request.getRequestURI().startsWith("/api/") && !checked(request, response)) {
+            return;
+        }
+        chain.doFilter(request, response);
+    }
+
+    /** False when the database is away, which has been answered then. */
+    private boolean checked(HttpServletRequest request, HttpServletResponse response) throws IOException {
+        try {
+            Authentication login = SecurityContextHolder.getContext().getAuthentication();
+            if (login != null && login.getPrincipal() instanceof AppUserDetails me) {
                 AppUserDetails now = accounts.current(me.getId());
                 if (now == null || now.getSuspended() != null || now.getSessionVersion() != me.getSessionVersion()) {
                     session.end(request);
@@ -51,13 +60,13 @@ class AccountStateFilter extends OncePerRequestFilter {
                     }
                     countAsActive(me.getId());
                 }
-            } catch (DataAccessException e) {
-                logger.error("Could not check an account", e);
-                handlers.unavailable(response);
-                return;
             }
+            return true;
+        } catch (DataAccessException | TransactionException e) {
+            logger.error("Could not check an account", e);
+            handlers.unavailable(response);
+            return false;
         }
-        chain.doFilter(request, response);
     }
 
     private void countAsActive(long userId) {
