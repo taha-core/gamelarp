@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-NdI66nBG.js";import{n as t}from"./LostPage-CxK-_Fe9.js";var n=e(),r=()=>(0,n.jsx)(t,{title:`Game not found`,text:`That title isn't in the GameLarp catalog`});export{r as notFoundComponent};

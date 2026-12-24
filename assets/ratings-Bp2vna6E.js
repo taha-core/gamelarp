@@ -1,1 +1,0 @@
-import{B as e}from"./catalog-pqQmFM3z.js";import{i as t,n}from"./api-D3iRdxQL.js";var r=t({queryKey:[`ratings`],queryFn:()=>n(`/ratings`),staleTime:6e4,retry:1,enabled:!e});export{r as t};

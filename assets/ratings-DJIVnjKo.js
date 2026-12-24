@@ -1,0 +1,1 @@
+import{V as e}from"./catalog-l-sx1yAg.js";import{t}from"./queryOptions-Dfvzj6n2.js";import{n}from"./api-trf-mu4e.js";var r=t({queryKey:[`ratings`],queryFn:()=>n(`/ratings`),staleTime:6e4,retry:1,enabled:!e});export{r as t};

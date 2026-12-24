@@ -1,1 +1,0 @@
-import{n as e,t}from"./OverviewTab-0TGc6h10.js";export{t as GameLink,e as default};

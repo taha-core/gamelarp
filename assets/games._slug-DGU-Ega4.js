@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-NdI66nBG.js";import{t}from"./useRouter-C-0HaiL-.js";import{n}from"./LostPage-CxK-_Fe9.js";var r=e();function i(){let e=t();return(0,r.jsx)(n,{title:`Couldn't load this game`,text:`Check your connection and try again`,onRetry:()=>void e.invalidate()})}export{i as errorComponent};

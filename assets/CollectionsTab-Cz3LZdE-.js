@@ -1,1 +1,0 @@
-import{n as e,t}from"./CollectionsTab-6n4NR-Hf.js";export{e as CoverFan,t as default};
