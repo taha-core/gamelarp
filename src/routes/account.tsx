@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { Link, createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 import { Suspense, lazy, type ReactNode } from "react";
 import { Page } from "@/components/Page";
 import { Tabs, ViewLink } from "@/components/Tabs";

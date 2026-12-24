@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createRouter, rootRouteId } from "@tanstack/react-router";
-import { existsSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -49,7 +49,11 @@ describe("GameLarp catalog & rules", () => {
     // The two places the server's security policy lets pictures come from.
     const steam =
       /^https:\/\/shared\.akamai\.steamstatic\.com\/store_item_assets\/steam\/apps\/\d+\/[\w./-]+\.jpg$/;
-    const imagesRoot = path.resolve(__dirname, "../../backend/src/main/resources/public");
+    const root = path.resolve(__dirname, "../../backend/src/main/resources/public/images");
+    // Read once: asking for thousands of files one by one takes seconds.
+    const served = new Set(
+      readdirSync(root, { recursive: true }).map((file) => `/images/${file}`.replaceAll("\\", "/")),
+    );
     for (const game of GAMES) {
       const away = game.heroUrl!.startsWith("https:");
       const small = away ? ["cover-120.webp", "hero-960.webp"] : [];
@@ -60,7 +64,7 @@ describe("GameLarp catalog & rules", () => {
           continue;
         }
         expect(url).toMatch(/^\/images\/[a-z0-9-]+\/[a-z0-9-]+\.(jpg|webp)$/);
-        expect(existsSync(path.join(imagesRoot, url ?? "")), `${url} exists`).toBe(true);
+        expect(served.has(url!), `${url} exists`).toBe(true);
       }
     }
   });

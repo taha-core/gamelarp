@@ -67,16 +67,57 @@ export default async function ({ page, step }) {
       },
     );
     await step("going back and forth doesn't pile up canvases or contexts", async () => {
-      const canvases = await tab.eval(`document.querySelectorAll("canvas").length`);
+      // Those of Pick your pain depend on how far the page is scrolled: the next step has them.
+      const COUNT = `document.querySelectorAll("canvas:not(.hurt canvas)").length`;
+      const canvases = await tab.eval(COUNT);
       for (let i = 0; i < 5; i++) {
         await tab.click("Library", ".nav");
         await tab.until(`location.pathname.endsWith("/library")`);
         await tab.click("GameLarp home", ".nav");
         await tab.until(`document.querySelector(".dock-art")?.dataset.glass === "on"`, "the lens");
       }
-      equal(await tab.eval(`document.querySelectorAll("canvas").length`), canvases, "canvases");
+      equal(await tab.eval(COUNT), canvases, "canvases");
       const live = await tab.eval(LIVE);
-      ok(live <= 4, `${live} WebGL contexts are alive`); // one of them is this test's own
+      // The logo, the gradient, the lens, the air of the next section, and this test's own.
+      ok(live <= 5, `${live} WebGL contexts are alive`);
+    });
+    await step("all of Pick your pain shares one canvas for its air", async () => {
+      const seen = `[...document.querySelectorAll(".hurt canvas")].map((el) =>
+        el.closest(".hurt-air, .hurt-lens, .hurt-track").className).sort().join()`;
+      await tab.eval(`document.querySelector(".hurt").scrollIntoView({ behavior: "instant" })`);
+      await tab.until(
+        `${seen} === "hurt-air,hurt-lens,hurt-track" && !!document.querySelector(".hurt-air[data-drawn]")`,
+        "the air and the glass handle",
+        25_000,
+      );
+      const live = await tab.eval(LIVE);
+      await tab.click("Library", ".nav");
+      await tab.until(`location.pathname.endsWith("/library")`);
+      ok((await tab.eval(LIVE)) < live, "the contexts of the section are still alive");
+      await tab.click("GameLarp home", ".nav");
+      await tab.until(`document.querySelector(".dock-art")?.dataset.glass === "on"`, "the lens");
+    });
+    await step("a slow machine keeps a coarser air, unless it is late at rest too", async () => {
+      const width = `document.querySelector(".hurt-air canvas")?.width ?? 0`;
+      await tab.eval(`document.querySelector(".hurt").scrollIntoView({ behavior: "instant" })`);
+      await tab.until(`!!document.querySelector(".hurt-air[data-drawn]")`, "the air", 25_000);
+      const fine = await tab.eval(width);
+      await tab.eval(`document.querySelector(".hurt-meter input").focus();
+        window.slow = true;
+        (function hold(start = performance.now()) {
+          while (performance.now() - start < 34);
+          if (window.slow) requestAnimationFrame(() => hold());
+        })()`);
+      await tab.until(`${width} < ${fine}`, "a coarser air", 20_000);
+      const coarse = await tab.eval(width);
+      // Longer than it takes to give up, but there is always a panel on its way.
+      for (const key of ["Right", "Left", "Right", "Left", "Right", "Left"]) {
+        await tab.press(`Arrow${key}`);
+        await sleep(900);
+      }
+      equal(await tab.eval(width), coarse, "canvas after six levels");
+      await tab.until(`${width} === 0`, "the light without the canvas", 20_000);
+      await tab.eval(`window.slow = false`);
     });
     await step("the page works on when the browser takes WebGL away", async () => {
       tab.ignore.push(/WebGL context lost/i);
@@ -96,9 +137,12 @@ export default async function ({ page, step }) {
     await other.call("Page.addScriptToEvaluateOnNewDocument", { source: NO_WEBGL });
     await other.goto("/");
     await sleep(3000);
-    await other.eval(`document.querySelectorAll(".thumb")[4].click()`);
+    await other.eval(`document.querySelectorAll(".thumb")[4].focus()`);
+    await other.press("Enter");
     await other.until(`document.querySelectorAll(".slide")[4].classList.contains("on")`);
+    await sleep(800);
     const seen = await other.eval(`({
+      clock: new DOMMatrix(getComputedStyle(document.querySelector(".thumb[aria-current] i")).transform).a,
       logo: document.querySelector(".wordmark svg").getBoundingClientRect().width > 100,
       gradient: getComputedStyle(document.querySelector(".backdrop")).backgroundImage !== "none",
       ring: document.querySelector(".lens").checkVisibility(),
@@ -106,9 +150,30 @@ export default async function ({ page, step }) {
       code: performance.getEntriesByType("resource")
         .filter(({ name }) => /BackdropScene|LogoMetal/.test(name)).length,
     })`);
-    equal(seen, { logo: true, gradient: true, ring: true, canvases: 0, code: 0 });
+    // The clock stands still for as long as the keyboard is on the scene.
+    equal(seen, { clock: 0, logo: true, gradient: true, ring: true, canvases: 0, code: 0 });
   });
+  await step(
+    "without WebGL the panels keep a light around them and a handle on the meter",
+    async () => {
+      const other = await page();
+      await other.call("Page.addScriptToEvaluateOnNewDocument", { source: NO_WEBGL });
+      await other.goto("/");
+      await other.click("Level 5, ", ".hurt");
+      await other.until(`document.querySelector(".hurt-light i:nth-child(5)").matches(".on")`);
+      await sleep(1500);
+      const seen = await other.eval(`({
+      light: getComputedStyle(document.querySelector(".hurt-light .on")).opacity,
+      handle: document.querySelector(".hurt-lens").checkVisibility(),
+      canvases: document.querySelectorAll(".hurt-air canvas, .hurt-lens canvas").length,
+      code: performance.getEntriesByType("resource")
+        .filter(({ name }) => /ShaderLight/.test(name)).length,
+    })`);
+      equal(seen, { light: "1", handle: true, canvases: 0, code: 0 });
+    },
+  );
   await step("an unknown address has a plain page and not the dark stage of Home", async () => {
+    tab.ignore.push(/^404 .*nothing-here$/);
     for (const address of ["/nothing-here", "/games/nothing-here"]) {
       await tab.goto(address);
       await tab.until(

@@ -67,6 +67,8 @@ export interface Answers {
   time?: Time | undefined;
   mode?: Company | undefined;
   pain?: "chill" | "mid" | "hard" | undefined;
+  /** One exact pain level, 1 to 5: the home page asks for these. */
+  level?: number | undefined;
   platform?: Platform | undefined;
   from?: From | undefined;
   /** Finished games may come back. */
@@ -108,6 +110,7 @@ export function poolFor(answers: Answers, player: Player): Game[] {
     if (answers.mood && !MOODS.find((m) => m.value === answers.mood)?.fits(game)) return false;
     if (answers.time && !TIMES.find((t) => t.value === answers.time)?.fits(game)) return false;
     if (answers.pain && game.painBucket !== answers.pain) return false;
+    if (answers.level && game.pain !== answers.level) return false;
     if (answers.platform && !platformsOf(game).includes(answers.platform)) return false;
     if (answers.mode === "solo" && !modesOf(game).includes("solo")) return false;
     if (answers.mode === "together" && modesOf(game).every((mode) => mode === "solo")) return false;

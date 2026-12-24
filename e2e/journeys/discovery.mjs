@@ -30,15 +30,18 @@ export default async function ({ page, step }) {
     await tab.click("Clear all");
     await tab.until(`!location.search.includes("platform")`);
   });
-  await step("a column of the pain wall leads to exactly its games", async () => {
+  await step("a panel of Pick your pain leads to exactly its games", async () => {
     await tab.goto("/");
-    const said = await tab.eval(`document.querySelectorAll(".level-link")[4].ariaLabel`);
-    await tab.eval(`document.querySelectorAll(".level-link")[4].focus()`);
-    await tab.press("Enter");
+    await tab.click("Level 5, ", ".hurt");
+    const said = await tab.eval(`document.querySelectorAll(".hurt-pick")[4].ariaLabel`);
+    await tab.click("Explore games", ".hurt-copies > [data-open]");
     await tab.until(`location.search.includes("level=5")`);
     const count = await tab.until(`document.querySelector(".library-count b")?.textContent`);
     await tab.see("Level 5");
-    equal(said, `Level 5, ${count} games`);
+    equal(said, `Level 5, Nightmare, ${count} games`);
+    await tab.eval("history.back()");
+    await tab.click("View all", ".hurt-next");
+    await tab.until(`document.querySelector(".library-count b")?.textContent === "${count}"`);
     await tab.click("Any pain", ".filters");
     await tab.until(`!location.search.includes("level")`);
   });

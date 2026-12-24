@@ -6,14 +6,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.gamelarp.catalog.GameCatalog;
+import com.gamelarp.media.MediaStore;
 import com.gamelarp.web.Tokens;
-import jakarta.annotation.PostConstruct;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -24,8 +22,10 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
+import org.springframework.context.SmartLifecycle;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronization;
@@ -37,11 +37,9 @@ import org.springframework.web.server.ResponseStatusException;
  * changed here, and a newer file never undoes a row, so edits and archived games survive updates.
  * A game's slug is what players' rows point at; renaming moves those along and keeps the old
  * address working (slug_aliases).
- *
- * shortcut: other running copies of the server see an edit after their restart; reload on a timer once there is more than one.
  */
 @Service
-public class CatalogAdmin {
+public class CatalogAdmin implements SmartLifecycle {
     public enum State { DRAFT, PUBLISHED, ARCHIVED }
 
     record Row(String slug, State state, String content, String draft, int revision, Instant updatedAt) {}
@@ -67,6 +65,8 @@ public class CatalogAdmin {
     private final Audit audit;
     private volatile String overlay;
     private volatile String version;
+    /** What the tables looked like when they were read. */
+    private volatile String stamp;
 
     public CatalogAdmin(JdbcClient db, ObjectMapper mapper, GameCatalog catalog, GameCheck check, Audit audit) {
         this.db = db;
@@ -91,9 +91,29 @@ public class CatalogAdmin {
 
     // --- What everybody gets ---------------------------------------------------------------------
 
+    /** Once everything is set up (a practice start without a database ends there, see the Dockerfile) and before the first request. */
+    @Override
+    public void start() {
+        reload();
+    }
+
+    @Override
+    public void stop() {}
+
+    @Override
+    public boolean isRunning() {
+        return overlay != null;
+    }
+
+    @Override
+    public int getPhase() {
+        return 0;
+    }
+
     /** Lays the rows over the file, for the API and for GET /api/catalog. */
-    @PostConstruct
-    public void reload() {
+    public synchronized void reload() {
+        // Before the rows: a change in between is then noticed by the next refresh.
+        stamp = stamp();
         Map<String, JsonNode> all = new LinkedHashMap<>(catalog.bundledGames());
         Set<String> hidden = new HashSet<>();
         ObjectNode out = mapper.createObjectNode();
@@ -124,6 +144,19 @@ public class CatalogAdmin {
         catalog.overlay(all, published, aliases);
         overlay = out.toString();
         version = Tokens.hash(overlay).substring(0, 16);
+    }
+
+    /** Reads the rows again if another copy of the server changed them. */
+    @Scheduled(fixedDelay = 30_000, initialDelay = 30_000)
+    public void refresh() {
+        if (!stamp().equals(stamp)) {
+            reload();
+        }
+    }
+
+    private String stamp() {
+        return db.sql("SELECT CONCAT_WS('|', (SELECT COUNT(*) FROM catalog_games), (SELECT MAX(updated_at) FROM catalog_games), "
+                + "(SELECT COUNT(*) FROM slug_aliases), (SELECT MAX(updated_at) FROM site_content))").query(String.class).single();
     }
 
     public String overlay() {
@@ -384,8 +417,9 @@ public class CatalogAdmin {
      * A ZIP to unpack over the source folder: catalog.json with everything that is published, and
      * the uploaded pictures it shows. Drafts, archived games, people and settings stay out.
      */
-    public byte[] export(Path media) {
-        Map<String, Path> pictures = new LinkedHashMap<>();
+    public byte[] export(MediaStore media) {
+        // Where each one goes in the project, and which upload it is.
+        Map<String, String> pictures = new LinkedHashMap<>();
         ObjectNode out = catalog.bundled().deepCopy();
         ArrayNode games = mapper.createArrayNode();
         Set<String> live = new HashSet<>();
@@ -393,7 +427,7 @@ public class CatalogAdmin {
         Map<String, String> aliases = aliases();
         for (JsonNode game : catalog.published()) {
             ObjectNode copy = game.deepCopy();
-            takePictures(copy, media, pictures);
+            takePictures(copy, pictures);
             relink(copy, "related", aliases, live);
             games.add(copy);
         }
@@ -416,7 +450,9 @@ public class CatalogAdmin {
         try (var zip = new ZipOutputStream(bytes)) {
             put(zip, "src/data/catalog.json", (mapper.writerWithDefaultPrettyPrinter().writeValueAsString(out) + "\n").getBytes(StandardCharsets.UTF_8));
             for (var picture : pictures.entrySet()) {
-                put(zip, "backend/src/main/resources/public" + picture.getKey(), Files.readAllBytes(picture.getValue()));
+                byte[] content = media.content(picture.getValue()).orElseThrow(() -> new ResponseStatusException(HttpStatus.CONFLICT,
+                        "An uploaded picture is gone. Upload it again: " + picture.getKey()));
+                put(zip, "backend/src/main/resources/public" + picture.getKey(), content);
             }
             put(zip, "READ ME.txt", """
                     The published catalog of this GameLarp, for the next build.
@@ -438,12 +474,12 @@ public class CatalogAdmin {
     }
 
     /** Uploads get the names the build's scripts expect: cover.jpg, hero.jpg, screenshot-07.jpg. */
-    private static void takePictures(ObjectNode game, Path media, Map<String, Path> pictures) {
+    private static void takePictures(ObjectNode game, Map<String, String> pictures) {
         String folder = "/images/" + game.path("slug").asText() + "/";
         for (var art : Map.of("coverUrl", "cover.jpg", "heroUrl", "hero.jpg").entrySet()) {
             var upload = UPLOAD.matcher(game.path(art.getKey()).asText(""));
             if (upload.matches()) {
-                pictures.put(folder + art.getValue(), media.resolve(upload.group(1)));
+                pictures.put(folder + art.getValue(), upload.group(1));
                 game.put(art.getKey(), folder + art.getValue());
             }
         }
@@ -457,7 +493,7 @@ public class CatalogAdmin {
                 do {
                     name = folder + "screenshot-%02d.jpg".formatted(next++);
                 } while (shots.contains(name));
-                pictures.put(name, media.resolve(upload.group(1)));
+                pictures.put(name, upload.group(1));
                 renamed.add(name);
             } else {
                 renamed.add(shot);

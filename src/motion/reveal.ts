@@ -89,6 +89,8 @@ export function revealPage(context: gsap.Context): () => void {
   for (const el of gsap.utils.toArray<HTMLElement>("[data-count]")) {
     const end = Number(el.dataset["count"]);
     const value = { n: 0 };
+    // As wide as it will be, or what stands beside it moves along and may drop to the next line.
+    el.style.minWidth = `${String(end).length}ch`;
     gsap.to(value, {
       n: end,
       duration: 1,

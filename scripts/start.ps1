@@ -103,7 +103,7 @@ if (-not (Test-Path $LocalProperties)) {
 # GameLarp on this computer (made by scripts\start.ps1, read on every start). Not part of the project.
 # All of the newer parts of the site are on. FEATURE_COMMUNITY=false and so on turns one off.
 FEATURES=true
-# Uploaded pictures and test emails.
+# Test emails, and pictures that were uploaded before they went into the database.
 DATA_DIR=$($DataDir.Replace("\", "/"))
 # Emails are written to files in DATA_DIR/mail. Nothing is sent.
 MAIL_MODE=folder

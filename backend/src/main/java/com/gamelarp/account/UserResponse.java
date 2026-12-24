@@ -7,7 +7,7 @@ public record UserResponse(Long id, String username, String email, Instant creat
                            boolean emailVerified) {
 
     public static UserResponse from(User user) {
-        return new UserResponse(user.getId(), user.getUsername(), user.getEmail(), user.getCreatedAt(),
-                user.getDisplayName(), user.getRole(), user.getEmailVerifiedAt() != null);
+        return new UserResponse(user.id(), user.username(), user.email(), user.createdAt(),
+                user.displayName(), user.role(), user.emailVerifiedAt() != null);
     }
 }

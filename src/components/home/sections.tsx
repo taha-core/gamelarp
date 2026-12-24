@@ -1,13 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { memo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import { GameArt, PainBar } from "@/components/GameArt";
 import { GameCard } from "@/components/GameCard";
 import {
   CATALOG,
   GAMES,
   GENRES,
-  gamesByPain,
   getGenreFace,
   hardestGames,
   resolveGames,
@@ -17,8 +16,6 @@ import {
 } from "@/data/catalog";
 import { CAST, figureOf, figureUrl, type Figure } from "@/data/figures";
 import { useFeature } from "@/hooks/use-features";
-import { useMedia } from "@/hooks/use-mobile";
-import { NO_FILTERS } from "@/lib/library-search";
 import { carryArt } from "@/motion/carry-art";
 import { setGame } from "@/motion/backdrop";
 import { DESKTOP, ScrollTrigger, gsap, useMotion } from "@/motion/core";
@@ -33,195 +30,11 @@ const FRESH = resolveGames(CATALOG.freshDrops);
 const STARTERS = resolveGames(CATALOG.trending);
 const HARDEST = hardestGames(10);
 const LONGEST = Math.max(...HARDEST.map(timeSinkHours));
-const BY_PAIN = gamesByPain();
 
 /** The pain bar's own colours for a whole mood: blue for easy hands, violet for hard ones. */
 function moodColor(games: Game[]): string {
   const pain = games.reduce((sum, game) => sum + game.pain, 0) / games.length;
   return pain < 2.5 ? "var(--cool)" : pain < 4 ? "var(--mid)" : "var(--hit)";
-}
-
-/** Covers side by side in a stack, and how many games one stands for with a mouse and without. */
-const ACROSS = 9;
-const GAMES_PER_COVER = 4;
-const GAMES_PER_COVER_ON_TOUCH = 32;
-
-const every = (n: number, games: Game[]) => games.filter((_, i) => i % n === 0);
-const ON_WALL = BY_PAIN.map((games) => every(GAMES_PER_COVER, games));
-const ON_PHONE = BY_PAIN.map((games) => every(GAMES_PER_COVER_ON_TOUCH, games));
-
-/**
- * One level as a stack of covers, each a link to its game. Memo, because naming the cover under the
- * pointer would otherwise draw all of the links again.
- */
-const Covers = memo(function Covers({
-  games,
-  first,
-  onHold,
-}: {
-  games: Game[];
-  /** Holds the one cover that the Tab key stops at to begin with. */
-  first: boolean;
-  onHold: (game: Game) => void;
-}) {
-  return (
-    <div className="level-covers" style={{ "--across": ACROSS } as CSSProperties}>
-      {games.map((game, i) => (
-        <Link
-          key={game.slug}
-          to="/games/$slug"
-          params={{ slug: game.slug }}
-          aria-label={game.title}
-          tabIndex={first && i === 0 ? 0 : -1}
-          onPointerEnter={() => onHold(game)}
-          onFocus={() => onHold(game)}
-          onClick={(e) => carryArt(e.currentTarget, game.slug)}
-        >
-          <span data-art={game.slug}>
-            <GameArt game={game} kind="cover" sizes="28px" />
-          </span>
-        </Link>
-      ))}
-    </div>
-  );
-});
-
-/** Arrow keys walk over the covers, which count from the bottom left of each stack. */
-function walkCovers(e: KeyboardEvent<HTMLElement>) {
-  const cover = (e.target as Element).closest<HTMLElement>(".level-covers a");
-  if (!cover || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-  const stacks = [...e.currentTarget.querySelectorAll(".level-covers")];
-  const at = stacks.indexOf(cover.parentElement!);
-  const covers = stacks[at]!.children;
-  const i = [...covers].indexOf(cover);
-  const column = i % ACROSS;
-  /** The same height in the stack beside this one, on the side nearest to it. */
-  const beside = (by: 1 | -1) => {
-    const next = stacks[at + by]?.children;
-    const start = i - column;
-    return next?.[Math.min(by > 0 ? start : start + ACROSS - 1, next.length - 1)];
-  };
-  const moves: Record<string, () => Element | undefined> = {
-    ArrowUp: () => covers[i + ACROSS],
-    ArrowDown: () => covers[i - ACROSS],
-    ArrowLeft: () => (column ? covers[i - 1] : beside(-1)),
-    ArrowRight: () => (column < ACROSS - 1 && covers[i + 1]) || beside(1),
-    Home: () => covers[0],
-    End: () => covers[covers.length - 1],
-  };
-  const move = moves[e.key];
-  if (!move) return;
-  e.preventDefault();
-  const next = move() as HTMLElement | undefined;
-  if (!next) return;
-  // The Tab key comes back to the cover that was left last.
-  cover.tabIndex = -1;
-  next.tabIndex = 0;
-  next.focus();
-}
-
-/**
- * The catalog stacked by pain level: a chart of the games made of their covers, one for every few of
- * them. Where there is no mouse to point at a stamp-sized cover, each stack is one link to its games
- * instead, with fewer and larger covers. The stacks build themselves up when they come into view.
- */
-export function PainWall() {
-  const ref = useRef<HTMLElement>(null);
-  const [held, setHeld] = useState<Game | null>(null);
-  const pointing = useMedia(DESKTOP);
-  const most = BY_PAIN.reduce((a, b) => (b.length > a.length ? b : a));
-  const lowest = BY_PAIN.findIndex((games) => games.length > 0);
-  useMotion(ref, () => {
-    for (const stack of gsap.utils.toArray<HTMLElement>(".level-covers")) {
-      // The covers' own quick transitions would run after every step of this.
-      gsap.set(stack.children, { transition: "none" });
-      gsap.from(stack.children, {
-        // The stacks are upside down (home.css), so this is from above.
-        y: 90,
-        opacity: 0,
-        duration: 0.5,
-        ease: "power3.out",
-        stagger: { amount: 0.9 },
-        clearProps: "transform,opacity,transition",
-        scrollTrigger: { trigger: ref.current, start: "top 70%", once: true },
-      });
-    }
-  }, [pointing]);
-  return (
-    <section className="pain-wall wrap" aria-labelledby="wall-title" ref={ref}>
-      <header className="split-head">
-        <div>
-          <h2 id="wall-title" className="display" data-split="">
-            How much will it hurt
-          </h2>
-          <p className="lead">
-            All {GAMES.length} games by pain level. Each cover stands for{" "}
-            {pointing ? GAMES_PER_COVER : GAMES_PER_COVER_ON_TOUCH}
-          </p>
-          <p id="wall-keys" className="meta">
-            {pointing
-              ? "Point at a cover to see its name, or move between them with the arrow keys"
-              : "Tap a stack to see its games"}
-          </p>
-        </div>
-        <Link
-          className="btn ghost"
-          to="/library"
-          search={{ genre: "all", pain: "all", sort: "pain" }}
-        >
-          See the hardest first
-          <ArrowRight aria-hidden="true" />
-        </Link>
-      </header>
-      <div
-        role="group"
-        aria-labelledby="wall-title"
-        aria-describedby="wall-keys"
-        onKeyDown={walkCovers}
-        onPointerLeave={() => setHeld(null)}
-        onBlur={() => setHeld(null)}
-      >
-        <ol className="levels" data-rise="">
-          {BY_PAIN.map((games, i) => (
-            <li key={i}>
-              {pointing && <Covers games={ON_WALL[i]!} first={i === lowest} onHold={setHeld} />}
-              <Link
-                className="level-link"
-                to="/library"
-                search={{ ...NO_FILTERS, level: i + 1 }}
-                aria-label={`Level ${i + 1}, ${games.length} games`}
-              >
-                {!pointing && (
-                  <span className="level-covers">
-                    {ON_PHONE[i]!.map((game) => (
-                      <span key={game.slug}>
-                        <GameArt game={game} kind="cover" sizes="32px" />
-                      </span>
-                    ))}
-                  </span>
-                )}
-                <PainBar pain={i + 1} />
-                <strong>Level {i + 1}</strong>
-                <span className="level-count">
-                  <b>{games.length}</b> games
-                </span>
-                <ArrowRight aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <p className="hand-label" aria-hidden={held ? true : undefined}>
-        {held ? (
-          <>
-            <b>{held.title}</b> {held.timeSink}
-          </>
-        ) : (
-          `${most.length} sit at level ${most[0]!.pain}, and ${BY_PAIN[4]!.length} go all the way to 5`
-        )}
-      </p>
-    </section>
-  );
 }
 
 /** Fresh drops: a gallery wall that travels sideways as you scroll; a plain swipe row on touch. */
@@ -263,7 +76,7 @@ export function FreshDrops() {
     });
   });
   return (
-    <div ref={ref}>
+    <div ref={ref} className="drops-hold">
       <section className="drops" aria-labelledby="drops-title">
         <div className="drops-track">
           <header className="drops-head">
@@ -543,7 +356,7 @@ export function QuickPicks() {
     const cards = gsap.utils.toArray<HTMLElement>(".hand > *");
     if (cards.length === 0) return;
     gsap.from(cards, {
-      x: (i: number, el: HTMLElement) =>
+      x: (_: number, el: HTMLElement) =>
         (el.parentElement?.clientWidth ?? 0) / 2 - el.offsetLeft - el.offsetWidth / 2,
       y: 260,
       rotation: 0,

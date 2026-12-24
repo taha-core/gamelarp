@@ -8,15 +8,15 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.util.Iterator;
-import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
@@ -27,20 +27,20 @@ import javax.imageio.stream.ImageOutputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.support.TransactionSynchronization;
-import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
- * Uploaded pictures, in &lt;gamelarp.data-dir&gt;/media and served from /media/. Every upload is
- * decoded and written again as a new JPEG, so nothing that isn't a picture survives, and neither
- * does what a camera hides in one (place, time, model). Names are random and never the player's.
+ * Uploaded pictures, in the table media and served from /media/. Every upload is decoded and
+ * written again as a new JPEG, so nothing that isn't a picture survives, and neither does what a
+ * camera hides in one (place, time, model). Names are random and never the player's.
  */
 @Component
 public class MediaStore {
@@ -68,16 +68,12 @@ public class MediaStore {
 
     private final JdbcClient db;
     private final RateLimit limits;
-    private final Path folder;
+    private final Path oldFolder;
 
     public MediaStore(JdbcClient db, RateLimit limits, @Value("${gamelarp.data-dir}") Path dataDir) {
         this.db = db;
         this.limits = limits;
-        this.folder = dataDir.resolve("media").toAbsolutePath();
-    }
-
-    public Path folder() {
-        return folder;
+        this.oldFolder = dataDir.resolve("media");
     }
 
     /** Also writes a small version, named like thumb(). */
@@ -94,15 +90,14 @@ public class MediaStore {
         try {
             BufferedImage picture = fit(read(bytes, kind), kind.width, kind.height, kind.cut);
             String name = Tokens.random().substring(0, 24) + ".jpg";
-            Files.createDirectories(folder);
-            write(picture, folder.resolve(name));
-            write(fit(picture, THUMB, THUMB, false), folder.resolve(thumb(name)));
-            db.sql("INSERT INTO media (name, owner_id, kind, width, height, bytes) VALUES (?, ?, ?, ?, ?, ?)")
-                    .params(name, owner, kind.name(), picture.getWidth(), picture.getHeight(), Files.size(folder.resolve(name)))
+            byte[] content = jpeg(picture);
+            db.sql("INSERT INTO media (name, owner_id, kind, width, height, bytes, content, thumb) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+                    .params(name, owner, kind.name(), picture.getWidth(), picture.getHeight(), content.length, content,
+                            jpeg(fit(picture, THUMB, THUMB, false)))
                     .update();
             return new Saved(name, picture.getWidth(), picture.getHeight());
         } catch (IOException e) {
-            log.warn("Could not store an upload in {}", folder, e);
+            log.warn("Could not write an upload again", e);
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "The picture couldn't be saved. Try again.");
         }
     }
@@ -111,32 +106,37 @@ public class MediaStore {
         return name.replace(".jpg", "-s.jpg");
     }
 
+    /** The picture, or its small version for a name from thumb(). */
+    public Optional<byte[]> content(String name) {
+        // Asks for both names at once: a random one may end in -s, too.
+        return db.sql("SELECT CASE WHEN name = :name THEN content ELSE thumb END FROM media WHERE name IN (:name, :large)")
+                .param("name", name).param("large", name.replace("-s.jpg", ".jpg")).query(byte[].class).optional();
+    }
+
+    /** Pictures from before they were kept in the database. Their files stay where they are. */
+    @EventListener(ApplicationReadyEvent.class)
+    public void fetchOldFiles() {
+        if (!Files.isDirectory(oldFolder)) {
+            return;
+        }
+        for (String name : db.sql("SELECT name FROM media WHERE content IS NULL").query(String.class).list()) {
+            try {
+                db.sql("UPDATE media SET content = ?, thumb = ? WHERE name = ?")
+                        .params(Files.readAllBytes(oldFolder.resolve(name)), Files.readAllBytes(oldFolder.resolve(thumb(name))), name).update();
+            } catch (IOException | DataAccessException e) {
+                log.warn("The uploaded picture {} could not be moved into the database", name, e);
+            }
+        }
+    }
+
     public void delete(String name) {
         db.sql("DELETE FROM media WHERE name = ?").param(name).update();
-        deleteFiles(name);
     }
 
-    /** A deleted account takes its own pictures along, but only once the deletion went through. */
+    /** A deleted account takes its own pictures along. */
     @EventListener
     public void closing(AccountEvents.Closing e) {
-        List<String> names = db.sql("SELECT name FROM media WHERE owner_id = ? AND kind IN ('AVATAR', 'BANNER')")
-                .param(e.userId()).query(String.class).list();
         db.sql("DELETE FROM media WHERE owner_id = ? AND kind IN ('AVATAR', 'BANNER')").param(e.userId()).update();
-        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-            @Override
-            public void afterCommit() {
-                names.forEach(MediaStore.this::deleteFiles);
-            }
-        });
-    }
-
-    private void deleteFiles(String name) {
-        try {
-            Files.deleteIfExists(folder.resolve(name));
-            Files.deleteIfExists(folder.resolve(thumb(name)));
-        } catch (IOException e) {
-            log.warn("Could not delete {}", name, e);
-        }
     }
 
     /** Uploads that nothing shows anymore, a week after they arrived. */
@@ -205,10 +205,10 @@ public class MediaStore {
         return to;
     }
 
-    private static void write(BufferedImage picture, Path to) throws IOException {
+    private static byte[] jpeg(BufferedImage picture) throws IOException {
         var writer = ImageIO.getImageWritersByFormatName("jpeg").next();
-        // Closing the image stream leaves the file open, so both are named.
-        try (OutputStream file = Files.newOutputStream(to); ImageOutputStream out = ImageIO.createImageOutputStream(file)) {
+        var bytes = new ByteArrayOutputStream();
+        try (ImageOutputStream out = ImageIO.createImageOutputStream(bytes)) {
             ImageWriteParam param = writer.getDefaultWriteParam();
             param.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
             param.setCompressionQuality(0.86f);
@@ -217,6 +217,7 @@ public class MediaStore {
         } finally {
             writer.dispose();
         }
+        return bytes.toByteArray();
     }
 
     private static ResponseStatusException refused(String why) {

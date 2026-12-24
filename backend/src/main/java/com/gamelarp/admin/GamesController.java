@@ -102,6 +102,6 @@ public class GamesController {
     public ResponseEntity<byte[]> export() {
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("gamelarp-catalog.zip").build().toString())
-                .header(HttpHeaders.CONTENT_TYPE, "application/zip").body(catalog.export(media.folder()));
+                .header(HttpHeaders.CONTENT_TYPE, "application/zip").body(catalog.export(media));
     }
 }

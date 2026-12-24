@@ -12,6 +12,7 @@ import java.time.ZoneOffset;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -76,9 +77,13 @@ class AccountStateFilter extends OncePerRequestFilter {
             today = day;
         }
         if (seenToday.add(userId)) {
-            db.sql("INSERT INTO daily_active (active_on, user_id) SELECT :day, u.id FROM users u WHERE u.id = :id "
-                            + "AND NOT EXISTS (SELECT 1 FROM daily_active d WHERE d.active_on = :day AND d.user_id = :id)")
-                    .param("day", day).param("id", userId).update();
+            try {
+                db.sql("INSERT INTO daily_active (active_on, user_id) SELECT :day, u.id FROM users u WHERE u.id = :id "
+                                + "AND NOT EXISTS (SELECT 1 FROM daily_active d WHERE d.active_on = :day AND d.user_id = :id)")
+                        .param("day", day).param("id", userId).update();
+            } catch (DuplicateKeyException e) {
+                // Another copy of the server counted them at the same moment.
+            }
         }
     }
 }

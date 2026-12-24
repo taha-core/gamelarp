@@ -1,3 +1,7 @@
+import { readFile, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { promisify } from "node:util";
+import { brotliCompress } from "node:zlib";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
@@ -27,9 +31,26 @@ const earlyAnswers: Plugin = {
     ),
 };
 
+const pack = promisify(brotliCompress);
+
+/** A copy of every script and stylesheet as small as it gets, which the server sends (WebConfig). */
+const packedCopies: Plugin = {
+  name: "packed-copies",
+  async writeBundle({ dir }, bundle) {
+    const files = Object.keys(bundle).filter((name) => /\.(js|css)$/.test(name));
+    await Promise.all(
+      files.map(async (name) => {
+        const file = path.join(dir!, name);
+        await writeFile(`${file}.br`, await pack(await readFile(file)));
+      }),
+    );
+  },
+};
+
 export default defineConfig({
   plugins: [
     earlyAnswers,
+    packedCopies,
     gameDetails(),
     // Generates src/routeTree.gen.ts from the files in src/routes and code-splits each page.
     tanstackRouter({ target: "react", autoCodeSplitting: true }),

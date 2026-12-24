@@ -85,12 +85,12 @@ export const Route = createFileRoute("/games/$slug")({
   component: GameDetailPage,
 });
 
-function GameRouteError({ error }: { error: unknown }) {
+function GameRouteError() {
   const router = useRouter();
   return (
     <LostPage
       title="Couldn't load this game"
-      text={error instanceof Error ? error.message : "Something went wrong loading this page."}
+      text="Check your connection and try again"
       onRetry={() => void router.invalidate()}
     />
   );

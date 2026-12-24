@@ -112,3 +112,14 @@ it("says which of three or four games are on screen", async () => {
   expect(pages.getByLabelText("Previous game")).toHaveAttribute("aria-disabled", "true");
   expect(pages.getByLabelText("Next game")).toHaveAttribute("aria-disabled", "false");
 });
+
+it("calls something gone only when the server does", async () => {
+  open("/shared/abc");
+  await screen.findByRole("heading", { name: /didn't\s*load/ });
+
+  const gone = () => Promise.resolve(new Response("{}", { status: 404 }));
+  vi.stubGlobal("fetch", gone);
+  fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+  await screen.findByRole("heading", { name: /is\s*closed/ });
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});

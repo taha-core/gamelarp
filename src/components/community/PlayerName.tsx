@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { mediaUrl } from "@/lib/api";
 import { playerName, type Player } from "@/lib/community";
 
@@ -11,7 +11,9 @@ export function Avatar({
   size?: number;
 }) {
   const style = { width: size, height: size, fontSize: size * 0.44 };
-  if (player?.avatar) {
+  // Uploads from before they were kept in the database can be gone.
+  const [lost, setLost] = useState<string | null>(null);
+  if (player?.avatar && player.avatar !== lost) {
     return (
       <img
         className="avatar"
@@ -21,6 +23,7 @@ export function Avatar({
         height={size}
         style={style}
         loading="lazy"
+        onError={() => setLost(player.avatar)}
       />
     );
   }

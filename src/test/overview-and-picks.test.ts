@@ -101,6 +101,13 @@ describe("what should I play next", () => {
     for (const { game } of calm) expect(game.pain).toBeLessThanOrEqual(2);
     expect(slugs(calm)).not.toEqual(slugs(suggest({ mood: "hard" }, nobody)));
   });
+  it("stays on one pain level when the home page asks for one", () => {
+    for (const level of [1, 2, 3, 4, 5]) {
+      const picks = suggest({ level }, nobody, 12);
+      expect(picks).toHaveLength(12);
+      expect(picks.every(({ game }) => game.pain === level)).toBe(true);
+    }
+  });
   it("only cites what the player really did", () => {
     const player = {
       ...nobody,

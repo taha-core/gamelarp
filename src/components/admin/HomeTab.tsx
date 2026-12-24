@@ -30,7 +30,7 @@ const LISTS = {
 type List = keyof typeof LISTS;
 
 const SECTIONS = [
-  ["wall", "How much will it hurt"],
+  ["wall", "Pick your pain"],
   ["fresh", "Fresh drops"],
   ["top", "Top 10 that hurt"],
   ["start", "Start here"],

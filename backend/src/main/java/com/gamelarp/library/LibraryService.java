@@ -73,7 +73,7 @@ public class LibraryService {
                 .param(userId)
                 .query((rs, n) -> runs.computeIfAbsent(rs.getLong(1), id -> new ArrayList<>()).add(run(rs)))
                 .list();
-        return library.findByUserIdOrderByAddedAtDescIdDesc(userId).stream()
+        return library.all(userId).stream()
                 .map(e -> entry(e, dated.getOrDefault(e.getId(), Dated.NONE), runs.getOrDefault(e.getId(), List.of())))
                 .toList();
     }
@@ -92,7 +92,7 @@ public class LibraryService {
         if (!catalog.isPublished(slug)) {
             throw error(HttpStatus.NOT_FOUND, "There is no game called \"" + slug + "\".");
         }
-        if (library.existsByUserIdAndGameSlug(userId, slug)) {
+        if (library.exists(userId, slug)) {
             throw error(HttpStatus.CONFLICT, "That game is already in your library.");
         }
         // Added again instead of undone: a fresh start, without what the removed one held.
@@ -101,7 +101,7 @@ public class LibraryService {
         entry.setHoursPlayed(hours == null ? 0 : hours);
         entry.setUndatedMinutes(entry.getHoursPlayed() * 60);
         entry.setNotes(cleanNotes(notes));
-        library.saveAndFlush(entry);
+        library.save(entry);
         if (status == LibraryStatus.COMPLETED) {
             // It was finished before it got here, and nobody said when.
             insertRun(entry, 1, true, Completion.MAIN, null, null);
@@ -123,7 +123,7 @@ public class LibraryService {
         int restored = db.sql("UPDATE library_entries SET removed_at = NULL "
                         + "WHERE user_id = ? AND game_slug = ? AND removed_at IS NOT NULL")
                 .params(userId, slug).update();
-        if (restored == 0 && !library.existsByUserIdAndGameSlug(userId, slug)) {
+        if (restored == 0 && !library.exists(userId, slug)) {
             throw error(HttpStatus.NOT_FOUND, "There is nothing to undo for that game.");
         }
         return changed(find(userId, slug));
@@ -341,7 +341,7 @@ public class LibraryService {
 
     /** Forgets a disconnected account's numbers; the total it gave stays as the player's own. */
     public void dropProvider(long userId, String provider) {
-        for (LibraryEntry entry : library.findByUserIdOrderByAddedAtDescIdDesc(userId)) {
+        for (LibraryEntry entry : library.all(userId)) {
             if (provider.equals(entry.getProvider())) {
                 int dated = dated(entry).minutes();
                 int total = total(entry, dated);
@@ -366,7 +366,7 @@ public class LibraryService {
     // --- Shared ----------------------------------------------------------------------------------
 
     LibraryEntry find(long userId, String slug) {
-        LibraryEntry entry = library.findByUserIdAndGameSlug(userId, slug)
+        LibraryEntry entry = library.find(userId, slug)
                 .orElseThrow(() -> error(HttpStatus.NOT_FOUND, "That game is not in your library."));
         // An older version of the server only knows hours_played. If it changed the total since
         // (after a rollback), that total is the right one.
@@ -385,7 +385,7 @@ public class LibraryService {
             throw error(HttpStatus.BAD_REQUEST, LibraryRequests.HOURS);
         }
         entry.setHoursPlayed(toHours(total));
-        library.saveAndFlush(entry);
+        library.save(entry);
         events.publishEvent(new LibraryChanged(entry.getUserId(), entry.getGameSlug()));
         return entry(entry, dated, runs(entry));
     }

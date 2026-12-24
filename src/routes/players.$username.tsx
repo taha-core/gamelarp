@@ -5,7 +5,7 @@ import { useState } from "react";
 import { BadgeMark } from "@/components/BadgeMark";
 import { GameArt } from "@/components/GameArt";
 import { GameCard } from "@/components/GameCard";
-import { LostPage } from "@/components/LostPage";
+import { GonePage } from "@/components/LostPage";
 import { Page } from "@/components/Page";
 import { Stars } from "@/components/Reviews";
 import { AskSheet } from "@/components/community/FinderTab";
@@ -44,7 +44,8 @@ function PlayerPage() {
   const own = user?.username.toLowerCase() === username.toLowerCase();
   if (!on || profile.isError) {
     return (
-      <LostPage
+      <GonePage
+        query={profile}
         title={own ? "Nobody can see this" : "No player here"}
         text={
           own

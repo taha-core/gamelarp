@@ -85,10 +85,7 @@ export async function api<T>(
     });
   } catch (err) {
     if (options.signal?.aborted) throw err;
-    throw new ApiError(
-      "Can't reach the GameLarp server. Check that it is running and try again.",
-      0,
-    );
+    throw new ApiError("GameLarp can't be reached. Check your connection and try again.", 0);
   }
   if (response.status === 204) return undefined as T;
   if (options.text && response.ok) return (await response.text()) as T;
@@ -97,7 +94,7 @@ export async function api<T>(
     const message =
       data && typeof data === "object" && "message" in data && typeof data.message === "string"
         ? data.message
-        : `The server answered ${response.status} ${response.statusText}.`;
+        : `Something went wrong on our side (${response.status}). Try again in a moment.`;
     throw new ApiError(message, response.status, data);
   }
   return data as T;

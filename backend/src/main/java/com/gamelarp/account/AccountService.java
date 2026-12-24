@@ -65,15 +65,15 @@ public class AccountService {
     public User confirm(long userId, String password, String code) {
         User user = users.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please log in to continue."));
         limits.check("confirm:" + userId, 10, Duration.ofMinutes(15));
-        if (user.getPasswordHash() == null) {
+        if (user.passwordHash() == null) {
             if (!session.fresh()) {
                 throw new ResponseStatusException(HttpStatus.FORBIDDEN,
                         "Log out and come back with Steam or Discord first. After that you have 15 minutes for this.");
             }
-        } else if (password == null || !passwords.matches(password, user.getPasswordHash())) {
+        } else if (password == null || !passwords.matches(password, user.passwordHash())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "That isn't your current password.");
         }
-        if (user.getTotpEnabledAt() != null && !twoFactor.use(userId, code)) {
+        if (user.totpEnabledAt() != null && !twoFactor.use(userId, code)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Enter a fresh code from your authenticator app, or a recovery code.");
         }
         limits.forget("confirm:" + userId);
@@ -88,24 +88,24 @@ public class AccountService {
 
     @Transactional
     public void rename(User user, String username) {
-        if (username.equals(user.getUsername())) {
+        if (username.equals(user.username())) {
             return;
         }
-        if (usernameTaken(username, user.getId())) {
+        if (usernameTaken(username, user.id())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "That username is already taken.");
         }
         db.sql("DELETE FROM username_history WHERE user_id = ? AND LOWER(username) IN (LOWER(?), LOWER(?))")
-                .params(user.getId(), username, user.getUsername()).update();
-        if (!username.equalsIgnoreCase(user.getUsername())) {
+                .params(user.id(), username, user.username()).update();
+        if (!username.equalsIgnoreCase(user.username())) {
             // A few names per account, because nobody else can have them afterwards.
-            int kept = db.sql("SELECT COUNT(*) FROM username_history WHERE user_id = ?").param(user.getId()).query(Integer.class).single();
+            int kept = db.sql("SELECT COUNT(*) FROM username_history WHERE user_id = ?").param(user.id()).query(Integer.class).single();
             if (kept >= 5) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "You have changed your username five times. That is the limit.");
             }
-            db.sql("INSERT INTO username_history (username, user_id) VALUES (?, ?)").params(user.getUsername(), user.getId()).update();
+            db.sql("INSERT INTO username_history (username, user_id) VALUES (?, ?)").params(user.username(), user.id()).update();
         }
-        db.sql("UPDATE users SET username = ? WHERE id = ?").params(username, user.getId()).update();
-        notifier.send(user.getId(), Notifier.ACCOUNT, "name:" + UUID.randomUUID(), "Your username is now " + username, "/account");
+        db.sql("UPDATE users SET username = ? WHERE id = ?").params(username, user.id()).update();
+        notifier.send(user.id(), Notifier.ACCOUNT, "name:" + UUID.randomUUID(), "Your username is now " + username, "/account");
     }
 
     /** From now on an email and a password work too. */
@@ -117,11 +117,11 @@ public class AccountService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with that email already exists.");
         }
         if (db.sql("UPDATE users SET email = ?, password_hash = ? WHERE id = ? AND password_hash IS NULL")
-                .params(email, passwords.encode(password), user.getId()).update() == 0) {
+                .params(email, passwords.encode(password), user.id()).update() == 0) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "You have a password already.");
         }
         if (mailer.on()) {
-            sendVerification(users.findById(user.getId()).orElseThrow(), null);
+            sendVerification(users.findById(user.id()).orElseThrow(), null);
         }
     }
 
@@ -157,15 +157,15 @@ public class AccountService {
     @Transactional
     public void sendReset(String email) {
         users.findByEmail(email.trim().toLowerCase(Locale.ROOT)).ifPresent(user -> {
-            if (limits.allow("reset:" + user.getId(), 3, Duration.ofHours(1))) {
-                mailer.send(user.getEmail(), "Reset your GameLarp password", """
+            if (limits.allow("reset:" + user.id(), 3, Duration.ofHours(1))) {
+                mailer.send(user.email(), "Reset your GameLarp password", """
                         Hi %s,
 
                         Pick a new password here. The link works once, for an hour:
                         %s/reset?token=%s
 
                         If you didn't ask for this, ignore it. Your password stays as it is."""
-                        .formatted(user.getUsername(), siteUrl, newToken(user.getId(), RESET, null, RESET_LASTS)));
+                        .formatted(user.username(), siteUrl, newToken(user.id(), RESET, null, RESET_LASTS)));
             }
         });
     }
@@ -184,25 +184,25 @@ public class AccountService {
         if (!mailer.on()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE, NO_MAIL);
         }
-        limits.check("verify:" + user.getId(), 5, Duration.ofHours(1));
-        db.sql("DELETE FROM account_tokens WHERE user_id = ? AND kind = ?").params(user.getId(), VERIFY).update();
-        mailer.send(newEmail == null ? user.getEmail() : newEmail, "Confirm your email for GameLarp", """
+        limits.check("verify:" + user.id(), 5, Duration.ofHours(1));
+        db.sql("DELETE FROM account_tokens WHERE user_id = ? AND kind = ?").params(user.id(), VERIFY).update();
+        mailer.send(newEmail == null ? user.email() : newEmail, "Confirm your email for GameLarp", """
                 Hi %s,
 
                 Confirm this address here. The link works once, for 24 hours:
                 %s/verify?token=%s
 
-                If this wasn't you, ignore it and nothing changes.""".formatted(user.getUsername(), siteUrl,
-                newToken(user.getId(), VERIFY, newEmail, VERIFY_LASTS)));
+                If this wasn't you, ignore it and nothing changes.""".formatted(user.username(), siteUrl,
+                newToken(user.id(), VERIFY, newEmail, VERIFY_LASTS)));
     }
 
     @Transactional
     public void changeEmail(User user, String typed) {
         String email = typed.toLowerCase(Locale.ROOT);
-        if (user.getEmail() == null) {
+        if (user.email() == null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, NO_EMAIL);
         }
-        if (email.equals(user.getEmail())) {
+        if (email.equals(user.email())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "That is already your address.");
         }
         if (users.existsByEmail(email)) {
@@ -216,20 +216,20 @@ public class AccountService {
         Token proof = find(token, VERIFY);
         User user = users.findById(proof.userId()).orElseThrow();
         if (proof.newEmail() == null) {
-            db.sql("UPDATE users SET email_verified_at = CURRENT_TIMESTAMP(6) WHERE id = ?").param(user.getId()).update();
+            db.sql("UPDATE users SET email_verified_at = CURRENT_TIMESTAMP(6) WHERE id = ?").param(user.id()).update();
             return;
         }
         if (users.existsByEmail(proof.newEmail())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with that email already exists.");
         }
-        db.sql("UPDATE users SET email = ?, email_verified_at = CURRENT_TIMESTAMP(6) WHERE id = ?").params(proof.newEmail(), user.getId()).update();
-        db.sql("DELETE FROM account_tokens WHERE user_id = ? AND kind = ?").params(user.getId(), RESET).update();
-        notifier.send(user.getId(), Notifier.ACCOUNT, "email:" + UUID.randomUUID(), "You now log in with " + proof.newEmail(), "/account");
-        mailer.send(user.getEmail(), "Your GameLarp email was changed", """
+        db.sql("UPDATE users SET email = ?, email_verified_at = CURRENT_TIMESTAMP(6) WHERE id = ?").params(proof.newEmail(), user.id()).update();
+        db.sql("DELETE FROM account_tokens WHERE user_id = ? AND kind = ?").params(user.id(), RESET).update();
+        notifier.send(user.id(), Notifier.ACCOUNT, "email:" + UUID.randomUUID(), "You now log in with " + proof.newEmail(), "/account");
+        mailer.send(user.email(), "Your GameLarp email was changed", """
                 Hi %s,
 
                 Your account now uses another email address, so this one no longer logs you in.
-                If that wasn't you, write to us: %s/contact""".formatted(user.getUsername(), siteUrl));
+                If that wasn't you, write to us: %s/contact""".formatted(user.username(), siteUrl));
     }
 
     /** The address waiting to be confirmed, or null. */
@@ -244,7 +244,7 @@ public class AccountService {
      */
     @Transactional
     public void delete(User user, boolean keepPosts) {
-        long id = user.getId();
+        long id = user.id();
         requireAnotherAdmin(id);
         events.publishEvent(new AccountEvents.Closing(id));
         if (keepPosts) {
@@ -258,7 +258,7 @@ public class AccountService {
             db.sql("DELETE FROM replies WHERE user_id = ?").param(id).update();
         }
         db.sql("DELETE FROM users WHERE id = ?").param(id).update();
-        mailer.send(user.getEmail(), "Your GameLarp account is deleted", "Hi %s,\n\nYour account and your library are gone, as you asked. Take care.".formatted(user.getUsername()));
+        mailer.send(user.email(), "Your GameLarp account is deleted", "Hi %s,\n\nYour account and your library are gone, as you asked. Take care.".formatted(user.username()));
     }
 
     /** Somebody has to be able to run the site. */

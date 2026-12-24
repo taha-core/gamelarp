@@ -283,6 +283,7 @@ function NextPage() {
                 about you
               </p>
             )}
+            <h2 className="sr-only">Suggestions</h2>
             <ul className="suggestions">
               {found.map(({ game, reason }) => (
                 <li key={game.slug}>

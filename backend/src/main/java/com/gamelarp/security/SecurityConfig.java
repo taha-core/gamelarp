@@ -37,8 +37,7 @@ public class SecurityConfig {
             "default-src 'self'",
             "script-src 'self'",
             // React style={...} props and the toast library's injected <style> are inline styles.
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-            "font-src 'self' https://fonts.gstatic.com",
+            "style-src 'self' 'unsafe-inline'",
             // The moving logo turns its own outline into a blob: picture in the browser.
             // Steam has the large banners and screenshots of most games.
             "img-src 'self' data: blob: https://shared.akamai.steamstatic.com",
@@ -113,7 +112,8 @@ public class SecurityConfig {
             .headers(headers -> headers
                 .contentSecurityPolicy(csp -> csp.policyDirectives(CONTENT_SECURITY_POLICY))
                 .frameOptions(HeadersConfigurer.FrameOptionsConfig::deny)
-                .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.SAME_ORIGIN)));
+                .referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.SAME_ORIGIN))
+                .permissionsPolicyHeader(allow -> allow.policy("camera=(), microphone=(), geolocation=(), payment=(), usb=()")));
         return http.build();
     }
 }

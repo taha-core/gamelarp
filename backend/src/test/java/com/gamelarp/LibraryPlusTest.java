@@ -256,6 +256,31 @@ class LibraryPlusTest extends ApiTestBase {
     }
 
     @Test
+    void aFileCannotBringImpossibleDaysOrEmptyRows() throws Exception {
+        JsonNode report = importFile(ada, "json", """
+                {"format": "gamelarp-library", "version": 1, "games": [null,
+                  {"slug": "hades", "status": "COMPLETED", "playthroughs": [{"run": 1, "completion": "MAIN", "completedOn": "2999-01-01"}]},
+                  {"slug": "stray", "status": "COMPLETED", "sessions": [null]},
+                  {"slug": "celeste", "status": "COMPLETED", "sessions": [{"playedOn": "0024-05-01", "minutes": 60}]},
+                  {"slug": "sekiro", "status": "COMPLETED", "playthroughs": [{"run": 1, "completion": "MAIN", "completedOn": "2025-02-01"}]}]}""",
+                "MERGE", false);
+        assertThat(report.path("summary").toString()).isEqualTo("{\"ADDED\":1,\"FAILED\":4}");
+        assertThat(report.at("/rows/1/message").asText()).isEqualTo("A playthrough needs days in the past");
+        assertThat(get(ada, "/api/library").json()).hasSize(1);
+    }
+
+    /** Pages sort by the last change, so saving the same thing again must not count as one. */
+    @Test
+    void savingWithoutAChangeKeepsTheDateOfTheLastOne() throws Exception {
+        track(ada, "hades", "CURRENTLY_PLAYING", 5);
+        String before = entry(ada, "hades").path("updatedAt").asText();
+        patch(ada, "/api/library/hades", "{\"notes\": \"\"}").is(200);
+        assertThat(entry(ada, "hades").path("updatedAt").asText()).isEqualTo(before);
+        patch(ada, "/api/library/hades", "{\"notes\": \"Harder than it looks\"}").is(200);
+        assertThat(entry(ada, "hades").path("updatedAt").asText()).isGreaterThan(before);
+    }
+
+    @Test
     void aConnectedAccountNeverReplacesTheTimeAPlayerEntered() throws Exception {
         track(ada, "hades", "CURRENTLY_PLAYING", 40);
         service.providerTime(id(ada), "hades", "STEAM", 100 * 60, false);

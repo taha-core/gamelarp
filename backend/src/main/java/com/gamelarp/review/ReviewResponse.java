@@ -25,17 +25,8 @@ public record ReviewResponse(
      */
     public record Extra(Player player, boolean mine, Instant editedAt, int likes, int dislikes, Boolean liked, int replies) {}
 
-    static ReviewResponse from(Review review) {
-        return new ReviewResponse(
-                review.getId(),
-                review.getGameSlug(),
-                review.getRating(),
-                review.getVibe(),
-                review.getAuthorName(),
-                review.getHoursPlayed(),
-                review.getBody(),
-                review.isContainsSpoilers(),
-                review.getCreatedAt(),
-                null);
+    /** Without the community's part. */
+    ReviewResponse plain() {
+        return new ReviewResponse(id, gameSlug, rating, vibe, authorName, hoursPlayed, body, containsSpoilers, createdAt, null);
     }
 }

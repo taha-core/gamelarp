@@ -18,7 +18,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -80,9 +79,10 @@ public class HomeContent {
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         List<Announcement> live = db.sql("SELECT id, text, link, starts_at, ends_at FROM announcements WHERE starts_at <= :now AND ends_at > :now "
                 + "ORDER BY starts_at DESC LIMIT 1").param("now", now).query(Announcement.class).list();
+        admin.refresh();
         String notice = live.isEmpty() ? "null" : mapper.valueToTree(live.getFirst()).toString();
         String overlay = admin.overlay();
-        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).cacheControl(CacheControl.noCache())
+        return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON)
                 .eTag(admin.version() + "-" + Integer.toHexString(notice.hashCode()))
                 .body(overlay.substring(0, overlay.length() - 1) + ",\"announcement\":" + notice + "}");
     }

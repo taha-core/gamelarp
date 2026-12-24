@@ -169,23 +169,26 @@ export async function launch({ motion = true } = {}) {
     tab.goto = async (url) => {
       await call("Page.navigate", { url });
       await sleep(60);
+      // The page itself, not the note in its place while it loads (Waiting.tsx).
       await tab.until(
         `location.href !== "about:blank" && document.readyState === "complete" &&
-         !!document.querySelector("#main > *")`,
+         !!document.querySelector("#main > :not([role=status])")`,
         `${url} to load`,
         20_000,
       );
     };
     tab.text = () => tab.eval("document.body.innerText");
+    // Large titles are set on several lines.
+    const words = `document.body.innerText.toLowerCase().replace(/\\s+/g, " ")`;
     tab.see = (text, ms) =>
       tab.until(
-        `document.body.innerText.toLowerCase().includes(${JSON.stringify(text.toLowerCase())})`,
+        `${words}.includes(${JSON.stringify(text.toLowerCase())})`,
         `the text "${text}"`,
         ms,
       );
     tab.gone = (text, ms) =>
       tab.until(
-        `!document.body.innerText.toLowerCase().includes(${JSON.stringify(text.toLowerCase())})`,
+        `!${words}.includes(${JSON.stringify(text.toLowerCase())})`,
         `"${text}" to go away`,
         ms,
       );

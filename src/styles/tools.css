@@ -60,6 +60,7 @@
 }
 .tabs .n {
   margin-left: 6px;
+  opacity: 1;
 }
 
 /* Small choices that are on or off */
@@ -907,6 +908,7 @@ fieldset.fld legend {
   font-weight: 500;
 }
 .text-link {
+  padding-block: 2px;
   font-weight: 500;
 }
 .text-link svg {

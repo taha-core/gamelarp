@@ -1,11 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { FeaturedStage } from "@/components/home/FeaturedStage";
+import { PickYourPain } from "@/components/home/PickYourPain";
 import {
   FreshDrops,
   Lanes,
   Cast,
   PainChart,
-  PainWall,
   QuickPicks,
   Spill,
   StartHere,
@@ -37,7 +37,7 @@ function HomePage() {
   return (
     <Page className="home">
       <FeaturedStage />
-      {shown("wall") && <PainWall />}
+      {shown("wall") && <PickYourPain />}
       {shown("fresh") && <FreshDrops />}
       {shown("top") && <PainChart />}
       {shown("start") && <StartHere />}

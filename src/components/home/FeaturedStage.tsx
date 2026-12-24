@@ -228,6 +228,11 @@ export function FeaturedStage() {
     const el = root.current!;
     const bar = el.querySelector(".thumb[aria-current] i");
     if (!bar) return;
+    // Nobody loses the game they picked: it stands still while somebody points at the scene, is in
+    // it with the keyboard or has one of its menus open.
+    const held = () =>
+      (finePointer && el.matches(":hover")) ||
+      el.querySelector(":focus-visible, [aria-expanded='true']") !== null;
     const tween = gsap.fromTo(
       bar,
       { scaleX: 0 },
@@ -236,13 +241,13 @@ export function FeaturedStage() {
         duration: SECONDS_PER_GAME,
         delay: 0.4,
         ease: "none",
-        paused: !playing,
+        paused: !playing || held(),
         onComplete: () => go(target + 1),
       },
     );
     const hold = () => tween.pause();
     const resume = () => {
-      if (playing && !document.hidden && !el.matches(":hover, :focus-within")) tween.resume();
+      if (playing && !document.hidden && !held()) tween.resume();
     };
     const watcher = new IntersectionObserver(
       ([entry]) => (entry?.isIntersecting ? resume() : hold()),

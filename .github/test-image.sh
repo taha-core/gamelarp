@@ -50,6 +50,8 @@ wait_for_app() {
   fail "the server did not start within 2 minutes"
 }
 wait_for_app
+# Java goes on without its list of classes when a file changed since, only more slowly.
+if docker logs app 2>&1 | grep "\[cds"; then fail "the list of classes made in the Dockerfile is not used"; fi
 
 node .github/smoke-test.mjs http://127.0.0.1:8090
 echo "Memory in use: $(docker stats --no-stream --format '{{.MemUsage}}' app)"

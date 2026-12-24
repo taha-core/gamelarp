@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Bell, ChevronDown, LogOut, Menu, Palette, Search, X } from "lucide-react";
 import {
@@ -18,6 +19,7 @@ import { GAMES, GENRES, getGameBySlug } from "@/data/catalog";
 import { useAccountCache, useLogout, useSession } from "@/hooks/use-account";
 import { useFeature } from "@/hooks/use-features";
 import { useNotices, usePreferenceSync, useSaveSettings } from "@/hooks/use-settings";
+import { rememberLogin, sessionQueryOptions } from "@/lib/auth";
 import { openGameDialog, useGameDialog } from "@/lib/game-dialog";
 import { gsap, useMotion } from "@/motion/core";
 import { finePointer, keepMotionOff, motionOn, offBySystem, setMotion } from "@/motion/prefs";
@@ -88,15 +90,21 @@ function OpenGameDialog() {
   );
 }
 
-/** Someone else logged in from another tab: drop what this tab loaded for the last player. */
+/**
+ * Keeps in mind whether somebody is logged in here. When it is someone else than before, who logged
+ * in from another tab, what this tab loaded for the last player is dropped.
+ */
 function AccountWatcher() {
-  const { user } = useSession();
+  const { data } = useQuery(sessionQueryOptions);
   const { forget } = useAccountCache();
-  const last = useRef(user?.id);
+  const last = useRef(data?.user?.id);
   useEffect(() => {
-    if (last.current !== undefined && user && user.id !== last.current) forget();
-    if (user) last.current = user.id;
-  }, [user, forget]);
+    if (!data) return;
+    rememberLogin(data.authenticated);
+    const id = data.user?.id;
+    if (last.current !== undefined && id !== undefined && id !== last.current) forget();
+    last.current = id ?? last.current;
+  }, [data, forget]);
   return null;
 }
 

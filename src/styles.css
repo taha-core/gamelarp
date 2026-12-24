@@ -6,10 +6,15 @@
  */
 @import "tailwindcss" source(none);
 @source "../src";
+/* Two of these are in use. The styles of the others were a quarter of the file every visitor loads. */
+@source not "../src/components/ui";
+@source "../src/components/ui/dropdown-menu.tsx";
+@source "../src/components/ui/sonner.tsx";
 @import "tw-animate-css";
 @import "./styles/base.css";
 @import "./styles/games.css";
 @import "./styles/home.css";
+@import "./styles/pain.css";
 @import "./styles/pages.css";
 @import "./styles/tools.css";
 @import "./styles/community.css";
@@ -95,6 +100,7 @@
 .stage,
 .banner,
 .spot,
+.hurt,
 .drops,
 .review-art figure,
 .slat,

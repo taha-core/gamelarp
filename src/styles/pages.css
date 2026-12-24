@@ -83,9 +83,15 @@
   gap: 4px 12px;
   padding-block: 12px;
 }
+/* Seven, so that all three rows of choices fit on one line at 1440. Below that the genres get their own. */
 .filters .seg button {
-  padding-inline: 8px;
+  padding-inline: 7px;
   font-size: 14px;
+}
+@media (max-width: 1439px) {
+  .filters .seg:first-child {
+    flex-basis: 100%;
+  }
 }
 .filters .seg:last-child {
   margin-left: auto;

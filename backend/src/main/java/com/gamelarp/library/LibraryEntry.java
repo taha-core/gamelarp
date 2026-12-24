@@ -1,105 +1,87 @@
 package com.gamelarp.library;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.PrePersist;
-import jakarta.persistence.PreUpdate;
-import jakarta.persistence.Table;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Instant;
-import org.hibernate.annotations.SQLRestriction;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.Arrays;
+import java.util.List;
 
-/** One game in one player's library. Table definition: src/main/resources/db/migration. */
-@Entity
-@Table(name = "library_entries")
-@SQLRestriction("removed_at IS NULL")
-public class LibraryEntry {
+/** One game in one player's library: a row of library_entries. Its dates are UTC. */
+class LibraryEntry {
+    /** Null until it is saved. */
+    Long id;
+    final long userId;
+    final String gameSlug;
+    /** What the row holds now, to tell whether there is anything to save. */
+    List<Object> saved;
+    LocalDateTime updatedAt;
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
-
-    @Column(name = "user_id", nullable = false)
-    private Long userId;
-
-    @Column(name = "game_slug", nullable = false)
-    private String gameSlug;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private LibraryStatus status;
-
-    @Column(name = "hours_played", nullable = false)
     private int hoursPlayed;
-
     private String notes;
-
     /** Time without a date; dated time is in play_sessions. */
-    @Column(name = "undated_minutes", nullable = false)
     private int undatedMinutes;
-
     /** What a connected account reports, or null. */
-    @Column(name = "provider_minutes")
     private Integer providerMinutes;
-
     private String provider;
-
-    @Column(name = "provider_synced_at")
-    private Instant providerSyncedAt;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "time_source", nullable = false)
+    private LocalDateTime providerSyncedAt;
     private TimeSource timeSource = TimeSource.MANUAL;
-
-    @Column(name = "time_conflict", nullable = false)
     private boolean timeConflict;
+    private LocalDateTime addedAt = LocalDateTime.now(ZoneOffset.UTC);
 
-    @Column(name = "added_at", nullable = false)
-    private Instant addedAt;
-
-    @Column(name = "updated_at", nullable = false)
-    private Instant updatedAt;
-
-    protected LibraryEntry() {
-        // for JPA
-    }
-
-    LibraryEntry(Long userId, String gameSlug, LibraryStatus status) {
+    LibraryEntry(long userId, String gameSlug, LibraryStatus status) {
         this.userId = userId;
         this.gameSlug = gameSlug;
         this.status = status;
     }
 
-    @PrePersist
-    void onCreate() {
-        if (addedAt == null) {
-            addedAt = Instant.now();
-        }
-        updatedAt = Instant.now();
+    LibraryEntry(ResultSet rs, int row) throws SQLException {
+        id = rs.getLong("id");
+        userId = rs.getLong("user_id");
+        gameSlug = rs.getString("game_slug");
+        status = LibraryStatus.valueOf(rs.getString("status"));
+        hoursPlayed = rs.getInt("hours_played");
+        notes = rs.getString("notes");
+        undatedMinutes = rs.getInt("undated_minutes");
+        providerMinutes = rs.getObject("provider_minutes", Integer.class);
+        provider = rs.getString("provider");
+        providerSyncedAt = rs.getObject("provider_synced_at", LocalDateTime.class);
+        timeSource = TimeSource.valueOf(rs.getString("time_source"));
+        timeConflict = rs.getBoolean("time_conflict");
+        addedAt = rs.getObject("added_at", LocalDateTime.class);
+        updatedAt = rs.getObject("updated_at", LocalDateTime.class);
+        saved = values();
     }
 
-    @PreUpdate
-    void onUpdate() {
-        updatedAt = Instant.now();
+    /** Everything that can change, in the order LibraryRepository writes it. */
+    List<Object> values() {
+        return Arrays.asList(status.name(), hoursPlayed, notes, undatedMinutes, providerMinutes, provider, providerSyncedAt,
+                timeSource.name(), timeConflict, addedAt);
     }
 
-    public Long getId() {
+    private static Instant instant(LocalDateTime utc) {
+        return utc == null ? null : utc.toInstant(ZoneOffset.UTC);
+    }
+
+    private static LocalDateTime utc(Instant time) {
+        return time == null ? null : LocalDateTime.ofInstant(time, ZoneOffset.UTC);
+    }
+
+    Long getId() {
         return id;
     }
 
-    public Long getUserId() {
+    long getUserId() {
         return userId;
     }
 
-    public String getGameSlug() {
+    String getGameSlug() {
         return gameSlug;
     }
 
-    public LibraryStatus getStatus() {
+    LibraryStatus getStatus() {
         return status;
     }
 
@@ -107,7 +89,7 @@ public class LibraryEntry {
         this.status = status;
     }
 
-    public int getHoursPlayed() {
+    int getHoursPlayed() {
         return hoursPlayed;
     }
 
@@ -115,7 +97,7 @@ public class LibraryEntry {
         this.hoursPlayed = hoursPlayed;
     }
 
-    public String getNotes() {
+    String getNotes() {
         return notes;
     }
 
@@ -140,13 +122,13 @@ public class LibraryEntry {
     }
 
     Instant getProviderSyncedAt() {
-        return providerSyncedAt;
+        return instant(providerSyncedAt);
     }
 
     void setProviderTime(String provider, Integer minutes, Instant syncedAt) {
         this.provider = provider;
         this.providerMinutes = minutes;
-        this.providerSyncedAt = syncedAt;
+        this.providerSyncedAt = utc(syncedAt);
     }
 
     TimeSource getTimeSource() {
@@ -166,15 +148,15 @@ public class LibraryEntry {
         this.timeConflict = timeConflict;
     }
 
-    public Instant getAddedAt() {
-        return addedAt;
+    Instant getAddedAt() {
+        return instant(addedAt);
     }
 
     void setAddedAt(Instant addedAt) {
-        this.addedAt = addedAt;
+        this.addedAt = utc(addedAt);
     }
 
-    public Instant getUpdatedAt() {
-        return updatedAt;
+    Instant getUpdatedAt() {
+        return instant(updatedAt);
     }
 }

@@ -4,7 +4,7 @@ import { Page } from "@/components/Page";
 import { GAMES, GENRES, TOTAL_SCREENSHOTS, resolveGames } from "@/data/catalog";
 
 const TITLE = "About — GameLarp";
-const DESCRIPTION = `${GAMES.length} games, each with a pain level, real screenshots and player reviews. Built with React, Spring Boot and MySQL.`;
+const DESCRIPTION = `${GAMES.length} games, each with a pain level, real screenshots and player reviews. Built with React, Spring Boot and PostgreSQL.`;
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -53,12 +53,12 @@ const STACK = [
   {
     title: "Back end",
     text: "A Java server that hosts the site and its API: reviews, contact messages, logins and every player's library. Passwords are stored only as bcrypt hashes, and every change is protected against cross-site forgery.",
-    tools: ["Java 21", "Spring Boot", "Spring Security", "Spring Data JPA"],
+    tools: ["Java 21", "Spring Boot", "Spring Security", "Flyway"],
   },
   {
     title: "Database",
-    text: "Accounts, libraries, reviews and messages are saved in MySQL, and the tables enforce the same rules the forms check.",
-    tools: ["MySQL 8.4"],
+    text: "Accounts, libraries, reviews and messages are saved in PostgreSQL on Supabase, and the tables enforce the same rules the forms check. MySQL works as well.",
+    tools: ["PostgreSQL", "Supabase", "MySQL"],
   },
 ];
 
@@ -95,8 +95,8 @@ function AboutPage() {
           </p>
           <p>
             What began as static pages is now a full web app, with a React front end, a Java back
-            end and a MySQL database. Reviews are saved for real, players can log in and keep their
-            own library, and the pages move.
+            end and a PostgreSQL database. Reviews are saved for real, players can log in and keep
+            their own library, and the pages move.
           </p>
           <dl className="tally">
             <div>

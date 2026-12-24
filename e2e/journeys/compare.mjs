@@ -56,7 +56,7 @@ export default async function ({ page, step }) {
     await phone.eval("location.reload()");
     await sleep(300);
     await phone.until(`document.querySelectorAll(".compare-table thead th").length === 3`);
-    equal(await phone.eval(rows), all, "rows after opening the link again");
+    await phone.until(`${rows} === ${all}`, "every row after opening the link again");
   });
   await step("the third and fourth game are announced and a button away", async () => {
     await phone.goto("/compare?games=elden-ring,sekiro,hades,celeste");

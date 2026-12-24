@@ -229,6 +229,16 @@ class AdminTest extends ApiTestBase {
     }
 
     @Test
+    void aChangeFromAnotherCopyOfTheServerIsNoticed() throws Exception {
+        assertThat(get(null, "/api/catalog").at("/archived")).isEmpty();
+        db.sql("INSERT INTO catalog_games (slug, state) VALUES ('hades', 'ARCHIVED')").update();
+        assertThat(get(null, "/api/catalog").at("/archived").toString()).isEqualTo("[\"hades\"]");
+        assertThat(games.isPublished("hades")).isFalse();
+        db.sql("DELETE FROM catalog_games").update();
+        assertThat(get(null, "/api/catalog").at("/archived")).isEmpty();
+    }
+
+    @Test
     void theExportHoldsWhatIsPublishedAndNothingElse() throws Exception {
         publish("test-of-patience", "Test of Patience");
         post(boss, "/api/admin/games", fresh("secret-draft", game("Secret Draft"))).is(201);

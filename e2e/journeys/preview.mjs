@@ -28,8 +28,8 @@ export default async function ({ page, step, site }) {
     await tab.click("Most pain", ".filters");
     await tab.until(`location.search.includes("sort=")`);
     await tab.fill("Search the library", "fromsoftware");
-    await tab.until(`document.querySelectorAll("[data-cards] > li").length > 1`);
-    ok((await tab.text()).toLowerCase().includes("elden ring"), "a studio finds nothing");
+    await tab.until(`location.search.includes("fromsoftware")`);
+    await tab.see("Elden Ring");
   });
   await step("pictures of the first, a middle and the last game load", async () => {
     await tab.goto("/library?sort=az");

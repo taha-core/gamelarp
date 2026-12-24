@@ -1,4 +1,4 @@
-import { early } from "@/lib/early";
+import { early, pastCopies } from "@/lib/early";
 import { API_ORIGIN } from "@/lib/mode";
 import type { CatalogData, Game } from "./catalog";
 import { askForArt } from "./opening";
@@ -25,7 +25,7 @@ askForArt();
  */
 export const overlay: Overlay = {
   ...NOTHING,
-  ...(await early<Partial<Overlay>>("/catalog", (text) =>
+  ...(await early<Partial<Overlay>>(pastCopies("/catalog"), (text) =>
     text.replaceAll('"/media/', `"${API_ORIGIN}/media/`),
   )),
 };

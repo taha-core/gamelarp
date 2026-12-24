@@ -99,12 +99,12 @@ public class ProviderLogin {
         String name = Connections.shortened(who.name());
         Known known = known(pending.provider(), who.id());
         User user = known == null ? null : users.findById(known.userId()).orElseThrow();
-        if (user != null && user.getSuspendedAt() != null) {
+        if (user != null && user.suspendedAt() != null) {
             return "outcome=suspended";
         }
-        if (user == null || user.getTotpEnabledAt() != null) {
+        if (user == null || user.totpEnabledAt() != null) {
             request.getSession().setAttribute(VISITOR,
-                    new Visitor(pending.provider(), who.id(), name, user == null ? null : user.getId(), Instant.now().plusSeconds(900)));
+                    new Visitor(pending.provider(), who.id(), name, user == null ? null : user.id(), Instant.now().plusSeconds(900)));
             return "step=finish";
         }
         enter(known, name, request, response);
@@ -133,7 +133,7 @@ public class ProviderLogin {
         // Read again: it may have been disconnected or suspended while the page was open.
         Known known = known(visitor.provider(), visitor.externalId());
         User user = known == null ? null : users.findById(known.userId()).orElse(null);
-        if (user == null || user.getSuspendedAt() != null) {
+        if (user == null || user.suspendedAt() != null) {
             throw gone();
         }
         enter(known, visitor.name(), request, response);
@@ -149,10 +149,10 @@ public class ProviderLogin {
         }
         // Both or neither: without the connection nobody could log in to the account.
         together.executeWithoutResult(tx -> {
-            User user = users.save(new User(username, null, null));
+            User user = users.add(username, null, null);
             try {
                 db.sql("INSERT INTO connections (user_id, provider, external_id, display_name) VALUES (?, ?, ?, ?)")
-                        .params(user.getId(), visitor.provider(), visitor.externalId(), visitor.name()).update();
+                        .params(user.id(), visitor.provider(), visitor.externalId(), visitor.name()).update();
             } catch (DuplicateKeyException e) {
                 throw gone();
             }

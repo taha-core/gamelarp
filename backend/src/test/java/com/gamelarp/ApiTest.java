@@ -10,19 +10,17 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.gamelarp.catalog.GameCatalog;
-import com.gamelarp.contact.ContactMessageRepository;
-import com.gamelarp.review.Review;
-import com.gamelarp.review.ReviewRepository;
-import com.gamelarp.review.ReviewRequest;
-import java.time.Instant;
+import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -35,14 +33,17 @@ class ApiTest {
             """;
 
     @Autowired MockMvc mvc;
-    @Autowired ReviewRepository reviews;
-    @Autowired ContactMessageRepository contactMessages;
+    @Autowired JdbcClient db;
     @Autowired GameCatalog catalog;
 
     @BeforeEach
     void clean() {
-        reviews.deleteAll();
-        contactMessages.deleteAll();
+        db.sql("DELETE FROM reviews").update();
+        db.sql("DELETE FROM contact_messages").update();
+    }
+
+    private int count(String table) {
+        return db.sql("SELECT COUNT(*) FROM " + table).query(Integer.class).single();
     }
 
     @Test
@@ -76,9 +77,9 @@ class ApiTest {
 
     @Test
     void listsNewestFirstAndHidesUnpublishedReviews() throws Exception {
-        saveReview("Older review", Instant.parse("2026-01-01T00:00:00Z"), true);
-        saveReview("Newer review", Instant.parse("2026-06-01T00:00:00Z"), true);
-        saveReview("Hidden review", Instant.parse("2026-07-01T00:00:00Z"), false);
+        saveReview("Older review", "2026-01-01T00:00:00", true);
+        saveReview("Newer review", "2026-06-01T00:00:00", true);
+        saveReview("Hidden review", "2026-07-01T00:00:00", false);
 
         mvc.perform(get("/api/games/elden-ring/reviews"))
                 .andExpect(jsonPath("$", hasSize(2)))
@@ -104,7 +105,7 @@ class ApiTest {
         expectReviewError(VALID_REVIEW.replace("Hard, fair and endlessly rewarding to explore.", "   too short    "),
                 "Write at least 20 characters (max 1200) for your review.");
         expectReviewError("{not json", "The request body is not valid JSON for this form.");
-        assertThat(reviews.count()).isZero();
+        assertThat(count("reviews")).isZero();
     }
 
     @Test
@@ -114,7 +115,7 @@ class ApiTest {
                 .andExpect(jsonPath("$.message").value("There is no game called \"not-a-game\"."));
         mvc.perform(post("/api/games/not-a-game/reviews").with(csrf()).contentType(MediaType.APPLICATION_JSON).content(VALID_REVIEW))
                 .andExpect(status().isNotFound());
-        assertThat(reviews.count()).isZero();
+        assertThat(count("reviews")).isZero();
     }
 
     @Test
@@ -123,10 +124,33 @@ class ApiTest {
                         .content("{\"name\": \" Ada \", \"email\": \"ada@example.com\", \"message\": \"Love the site!\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.message").isString());
-        assertThat(contactMessages.findAll()).singleElement().satisfies(m -> {
-            assertThat(m.getName()).isEqualTo("Ada");
-            assertThat(m.getEmail()).isEqualTo("ada@example.com");
-            assertThat(m.getCreatedAt()).isNotNull();
+        assertThat(db.sql("SELECT CONCAT(name, '|', email, '|', message) FROM contact_messages").query(String.class).list())
+                .containsExactly("Ada|ada@example.com|Love the site!");
+    }
+
+    /** What anybody can send without an account is limited per address, and only there. */
+    @Test
+    void oneAddressCannotFloodTheSite() throws Exception {
+        String message = "{\"name\": \"Ada\", \"email\": \"ada@example.com\", \"message\": \"Love the site!\"}";
+        flood("/api/contact", message, 5);
+        flood("/api/games/elden-ring/reviews", VALID_REVIEW, 10);
+        assertThat(count("contact_messages")).isEqualTo(5);
+        assertThat(count("reviews")).isEqualTo(10);
+        mvc.perform(from("203.0.113.8", "/api/contact", message)).andExpect(status().isCreated());
+    }
+
+    private void flood(String path, String body, int allowed) throws Exception {
+        for (int i = 0; i < allowed; i++) {
+            mvc.perform(from("203.0.113.7", path, body)).andExpect(status().isCreated());
+        }
+        mvc.perform(from("203.0.113.7", path, body)).andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.message").value("That was a lot of tries. Wait a few minutes and try again."));
+    }
+
+    private static MockHttpServletRequestBuilder from(String address, String path, String body) {
+        return post(path).with(csrf()).contentType(MediaType.APPLICATION_JSON).content(body).with(request -> {
+            request.setRemoteAddr(address);
+            return request;
         });
     }
 
@@ -140,7 +164,7 @@ class ApiTest {
                 "Enter a valid email address.");
         expectContactError("{\"name\": \"Ada\", \"email\": \"ada@example.com\", \"message\": \"Hi\"}",
                 "Write a message of at least 5 characters (max 4000).");
-        assertThat(contactMessages.count()).isZero();
+        assertThat(count("contact_messages")).isZero();
     }
 
     @Test
@@ -148,12 +172,9 @@ class ApiTest {
         mvc.perform(get("/api/contact")).andExpect(status().isMethodNotAllowed());
     }
 
-    private void saveReview(String author, Instant createdAt, boolean published) {
-        Review review = new Review("elden-ring",
-                new ReviewRequest(4, "🥱 Mid", author, null, "A review body that is long enough.", false));
-        review.setCreatedAt(createdAt);
-        review.setPublished(published);
-        reviews.save(review);
+    private void saveReview(String author, String createdAt, boolean published) {
+        db.sql("INSERT INTO reviews (game_slug, author_name, rating, vibe, body, created_at, is_published) VALUES ('elden-ring', ?, 4, '🥱 Mid', ?, ?, ?)")
+                .params(author, "A review body that is long enough.", LocalDateTime.parse(createdAt), published).update();
     }
 
     private void expectReviewError(String body, String message) throws Exception {

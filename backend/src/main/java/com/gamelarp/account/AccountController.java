@@ -89,7 +89,7 @@ public class AccountController {
     @GetMapping
     public Account account(@AuthenticationPrincipal AppUserDetails me) {
         User user = users.findById(me.getId()).orElseThrow();
-        return new Account(UserResponse.from(user), accounts.pendingEmail(me.getId()), user.getPasswordHash() != null, user.getTotpEnabledAt() != null,
+        return new Account(UserResponse.from(user), accounts.pendingEmail(me.getId()), user.passwordHash() != null, user.totpEnabledAt() != null,
                 twoFactor.available(), twoFactor.recoveryCodesLeft(me.getId()), mailer.on());
     }
 
@@ -147,7 +147,7 @@ public class AccountController {
         User user = accounts.confirm(me.getId(), proof.password(), proof.code());
         String secret = TwoFactor.newSecret();
         http.setAttribute(PENDING, new Pending(secrets.encrypt(secret), Instant.now().plusSeconds(900)));
-        return TwoFactor.setup(secret, user.getEmail() == null ? user.getUsername() : user.getEmail());
+        return TwoFactor.setup(secret, user.email() == null ? user.username() : user.email());
     }
 
     @PostMapping("/two-factor/confirm")
@@ -175,7 +175,7 @@ public class AccountController {
 
     @PostMapping("/recovery-codes")
     public Codes newCodes(@RequestBody Proof proof, @AuthenticationPrincipal AppUserDetails me) {
-        if (accounts.confirm(me.getId(), proof.password(), proof.code()).getTotpEnabledAt() == null) {
+        if (accounts.confirm(me.getId(), proof.password(), proof.code()).totpEnabledAt() == null) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Two-factor login is off.");
         }
         tell(me, "You made new recovery codes. The old ones no longer work");
@@ -192,7 +192,7 @@ public class AccountController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@RequestBody Goodbye goodbye, @AuthenticationPrincipal AppUserDetails me, HttpServletRequest request) {
         User user = accounts.confirm(me.getId(), goodbye.password(), goodbye.code());
-        if (!user.getUsername().equals(goodbye.username())) {
+        if (!user.username().equals(goodbye.username())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type your username exactly to confirm.");
         }
         accounts.delete(user, goodbye.keepPosts());

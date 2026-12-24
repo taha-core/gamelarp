@@ -28,9 +28,11 @@ final class SpaCsrfTokenRequestHandler implements CsrfTokenRequestHandler {
         this.xor.handle(request, response, csrfToken);
         // Load the token now, so the XSRF-TOKEN cookie is written with the response. API calls
         // only: pages, scripts and images must not set cookies, or shared caches (CDNs, proxies)
-        // would refuse them, or worse, hand one visitor's token to everyone. The site calls
-        // GET /api/auth/me first whenever it needs the cookie and doesn't have it yet.
-        if (request.getRequestURI().startsWith(request.getContextPath() + "/api/")) {
+        // would refuse them, or worse, hand one visitor's token to everyone. The same goes for the
+        // two answers that are the same for everybody (WebConfig.FirstScreen). The site calls
+        // GET /api/auth/csrf first whenever it needs the cookie and doesn't have it yet.
+        String address = request.getRequestURI().substring(request.getContextPath().length());
+        if (address.startsWith("/api/") && !address.equals("/api/catalog") && !address.equals("/api/features")) {
             csrfToken.get();
         }
     }

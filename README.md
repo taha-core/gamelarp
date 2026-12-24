@@ -6,7 +6,7 @@ suggestions for what to play next, and, if they want, share it with friends.
 
 - **Frontend:** React 19, TanStack Router and React Query, Tailwind CSS v4, built with Vite. GSAP 3
   animations.
-- **Backend:** Spring Boot 3.5 (Java 21) with Spring Data JPA and Spring Security, serving the
+- **Backend:** Spring Boot 3.5 (Java 21) with plain SQL and Spring Security, serving the
   site, the game images and a small JSON API.
 - **Database:** MySQL 8.4 on this computer, or [Supabase](#supabase) (PostgreSQL). It holds everything players
   and administrators save.
@@ -66,6 +66,11 @@ Animations start switched off when the system asks for reduced motion. On Window
 **Settings → Accessibility → Visual effects → Animation effects**. The site then says so and offers
 to turn them on, and the **Motion** switch in the footer changes it at any time.
 
+**Pick your pain** on the home page is a level select: five panels, a meter, a game drawn at random and a row of
+suggestions, all following one pain level. The counts, the games and the links come from the catalog, so an
+edit in Admin shows up there. Its colours and picked games are in `src/data/pain-levels.ts`;
+[docs/effects.md](docs/effects.md#pick-your-pain) says how it works.
+
 After adding a game's `cover.jpg`, `hero.jpg` and screenshots, run `node scripts/make-art.mjs` (needs
 ffmpeg). It makes the smaller WebP copies the pages load and updates `art.json`. Most games only have
 the WebP files (`cover.webp`, `hero-1920.webp`, `screenshot-01.webp`, ...), to keep the project small.
@@ -84,8 +89,7 @@ The featured games also have a background and a transparent character in front o
 script makes their copies from the masters in `art/`;
 [docs/character-art.md](docs/character-art.md) says where they come from and how to change one. The most
 reviewed games beside them have a smaller figure cut out of their banner (`src/data/figures.json`).
-The silver logo, the moving background and the glass lens over the covers are in
-[docs/effects.md](docs/effects.md).
+The silver logo, the moving backgrounds and the glass are in [docs/effects.md](docs/effects.md).
 
 ## Run it
 
@@ -105,7 +109,7 @@ The first run takes a few minutes. It:
    checksum. Nothing is installed system-wide, nothing needs admin rights, and deleting `..\tools`
    removes all of it.
 2. Creates the MySQL database `gamelarp` with random passwords (see [Database](#database)).
-3. Writes `..\tools\gamelarp-local.properties`: the switches (all on), where uploads go, and empty lines for
+3. Writes `..\tools\gamelarp-local.properties`: the switches (all on), where test emails go, and empty lines for
    the keys of Steam and others. It is yours to edit, and isn't part of the project.
 4. Builds the React site and the Spring Boot server.
 
@@ -224,6 +228,8 @@ scripts/              start, stop, backup and tool setup (PowerShell); make-art.
 Spring Boot serves everything from one address:
 
 - `/api/...` is the JSON API.
+- Games, genres and comparisons have their own title, text and picture for Discord and search engines, which
+  don't run the site (`PlainPages.java`). `/sitemap.xml` and `/robots.txt` come from there too.
 - `/images/...` is the game art, cached by browsers for 7 days. `/media/...` is what was uploaded.
 - `/assets/...` holds the site's JavaScript and CSS. File names change on every build, so browsers
   cache them for a year.
@@ -273,7 +279,7 @@ accepts connections from this computer (127.0.0.1, port 3306).
   `..\tools\gamelarp-db.properties`
 - **Root login:** `..\tools\mysql-root.cnf`
 
-To copy it, with the uploads, to `..\tools\backups` while it runs:
+To copy it, uploaded pictures included, to `..\tools\backups` while it runs:
 
 ```
 powershell -ExecutionPolicy Bypass -File scripts\backup.ps1
@@ -397,10 +403,12 @@ Steps 1 to 3 of [Supabase](#supabase). Pick **Central EU (Frankfurt)**, to match
 What is different there:
 
 - Running a `Dockerfile` is a beta feature of Vercel, and its free plan is for personal or non-commercial use.
-- **Uploaded pictures don't last**: there is no disk, so they are gone when the site sleeps.
 - Jobs that run by themselves (points, prices, Steam) only run while somebody uses the site.
 - Vercel may run several copies of the server. Each counts wrong passwords for itself, and a change made
-  under Admin, Games reaches the other copies when they start again.
+  under Admin, Games reaches the others within half a minute.
+- The server sleeps when nobody visits. Vercel answers with its last copy of a page and of the catalog, so the
+  site still opens at once, and wakes the server meanwhile. The first visitor after a change under Admin can
+  therefore see the old version once.
 
 #### On Render
 
@@ -418,9 +426,8 @@ To read contact messages or manage accounts online, open the **SQL Editor** in S
 queries from [Database](#database) with the schema in front, for example
 `SELECT * FROM gamelarp.contact_messages;`.
 
-**Newer parts:** they are off until `FEATURES` is `true`, in `render.yaml` for Render. Uploaded pictures need a
-disk mounted at `/data`, which Render's free plan doesn't have. Email needs `MAIL_MODE=smtp` and
-`SMTP_PASSWORD`. [The reference](docs/gamelarp-expansion.md#other-services) has every setting.
+**Newer parts:** they are off until `FEATURES` is `true`, in `render.yaml` for Render. Email needs
+`MAIL_MODE=smtp` and `SMTP_PASSWORD`. [The reference](docs/gamelarp-expansion.md#other-services) has every setting.
 
 **Other regions:** pick another Supabase region (for example Singapore, Oregon or N. Virginia), and set
 `region:` in `render.yaml` to the nearest Render region (`singapore`, `oregon` or `virginia`) before

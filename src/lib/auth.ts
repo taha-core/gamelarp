@@ -26,6 +26,29 @@ export const sessionQueryOptions = queryOptions({
   retry: 1,
 });
 
+const LOGGED_IN = "gamelarp.loggedIn";
+
+/**
+ * Whether somebody was logged in when this browser last asked. It only decides what to show until
+ * the server answers, which takes ten seconds when it was asleep.
+ */
+export function wasLoggedIn(): boolean {
+  try {
+    return localStorage.getItem(LOGGED_IN) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function rememberLogin(on: boolean) {
+  try {
+    if (on) localStorage.setItem(LOGGED_IN, "1");
+    else localStorage.removeItem(LOGGED_IN);
+  } catch {
+    // Storage is blocked: a player sees "Log in" until the server has answered.
+  }
+}
+
 export const PASSWORD_RULES =
   "Password must be 8 to 72 characters and include an uppercase letter, a lowercase letter and a number.";
 

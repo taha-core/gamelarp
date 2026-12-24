@@ -134,9 +134,10 @@ body {
 p {
   text-wrap: pretty;
 }
+/* A full screen, so the footer isn't in view and pushed down again while a page loads. */
 main {
   display: block;
-  min-height: 70svh;
+  min-height: 100svh;
 }
 main,
 dialog {
@@ -537,7 +538,7 @@ option {
 }
 .n {
   margin-left: 4px;
-  opacity: 0.6;
+  opacity: 0.78;
   font-size: 14px;
   font-variant-numeric: tabular-nums;
 }

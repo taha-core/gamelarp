@@ -74,6 +74,8 @@ async function run({ name, default: journey, calm = false }) {
     }
   }
   console.log(`${name}\n${lines.join("\n")}`);
+  // An open page keeps moving, whether anybody looks or not, and slows down the journeys after it.
+  await Promise.all(tabs.map((tab) => tab.close().catch(() => {})));
 }
 
 // Four at a time: each journey has its own cookies, so they don't get in each other's way.

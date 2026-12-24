@@ -7,6 +7,7 @@ import { Tabs, ViewLink } from "@/components/Tabs";
 import { useSession } from "@/hooks/use-account";
 import { useFeature } from "@/hooks/use-features";
 import { waitingQueryOptions } from "@/lib/admin";
+import { goPastCopies } from "@/lib/early";
 
 const StatsTab = lazy(() => import("@/components/admin/StatsTab"));
 const GamesTab = lazy(() => import("@/components/admin/GamesTab"));
@@ -38,6 +39,7 @@ export const Route = createFileRoute("/admin")({
     view: VIEWS.find((view) => view === search["view"]),
     game: typeof search["game"] === "string" ? search["game"] : undefined,
   }),
+  beforeLoad: goPastCopies,
   head: () => ({
     meta: [{ title: "Admin — GameLarp" }, { name: "robots", content: "noindex" }],
   }),

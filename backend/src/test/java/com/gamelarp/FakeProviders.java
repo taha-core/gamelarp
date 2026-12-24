@@ -114,7 +114,8 @@ public class FakeProviders {
         set.accept("gamelarp.igdb.image-url", url() + "/igdb/image");
         set.accept("gamelarp.prices.key", "deals-key");
         set.accept("gamelarp.prices.api-url", url() + "/deals");
-        set.accept("gamelarp.remote-timeout", "1s");
+        // Far less than on the real site, and still enough for a busy computer.
+        set.accept("gamelarp.remote-timeout", "3s");
     }
 
     /** What Steam adds to the return address after a login. */
@@ -154,7 +155,7 @@ public class FakeProviders {
         boolean login = path.equals("/mood") || path.equals("/stay") || path.equals("/sell") || path.endsWith("/login") || path.endsWith("/token") || path.contains("GetPlayerSummaries")
                 || newPeople && path.startsWith("/deals");
         if (!login && mood.equals("SLOW")) {
-            pause(1500);
+            pause(4000);
         }
         if (!login && !mood.equals("OK") && !mood.equals("HIDDEN")) {
             if (mood.equals("BUSY")) {

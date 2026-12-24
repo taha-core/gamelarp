@@ -415,12 +415,21 @@
   display: grid;
   align-content: start;
   gap: 8px;
+}
+/* A card has depth from the first time it leans (motion/pointer.ts). Before that it would only
+   split every card into four layers, which have to be moved and drawn one by one. */
+.gcard[data-leans] {
   transform-style: preserve-3d;
+}
+/* Just behind the link that covers the card, or a tilted card's cover takes the click. */
+.gcard[data-leans] .gcard-frame {
+  transform: translateZ(-1px);
+}
+.gcard[data-leans] .libctl.compact {
+  transform: translateZ(32px);
 }
 .gcard-frame {
   position: relative;
-  /* Just behind the link that covers the card, or a tilted card's cover takes the click. */
-  transform: translateZ(-1px);
   aspect-ratio: 2 / 3;
   border-radius: var(--r-m);
   background: var(--raise);
@@ -510,7 +519,6 @@
   border-radius: 8px;
   background: oklch(0.13 calc(0.035 * var(--tint)) var(--hue) / 88%);
   color: var(--bone);
-  transform: translateZ(32px);
   transition:
     opacity 0.25s var(--out),
     background-color 0.25s var(--out),

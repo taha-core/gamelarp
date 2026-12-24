@@ -13,7 +13,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.gamelarp.account.UserRepository;
-import com.gamelarp.library.LibraryRepository;
 import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -33,12 +33,15 @@ class AccountAndLibraryTest {
 
     @Autowired MockMvc mvc;
     @Autowired UserRepository users;
-    @Autowired LibraryRepository library;
+    @Autowired JdbcClient db;
 
     @BeforeEach
     void clean() {
-        library.deleteAll();
-        users.deleteAll();
+        db.sql("DELETE FROM users").update();
+    }
+
+    private int count(String table) {
+        return db.sql("SELECT COUNT(*) FROM " + table).query(Integer.class).single();
     }
 
     // ------------------------------------------------------------------ registration
@@ -53,7 +56,7 @@ class AccountAndLibraryTest {
                 .andExpect(jsonPath("$.password").doesNotExist());
 
         assertThat(users.findByEmail("andy@example.com")).hasValueSatisfying(user -> {
-            assertThat(user.getPasswordHash()).startsWith("{bcrypt}").doesNotContain(PASSWORD);
+            assertThat(user.passwordHash()).startsWith("{bcrypt}").doesNotContain(PASSWORD);
         });
     }
 
@@ -71,7 +74,7 @@ class AccountAndLibraryTest {
         expectError(register("player_one", "a@example.com", "😀".repeat(19) + "aA1", "😀".repeat(19) + "aA1"), 400,
                 "Password must be 8 to 72 characters and include an uppercase letter, a lowercase letter and a number.");
         expectError(register("player_one", "a@example.com", PASSWORD, PASSWORD + "x"), 400, "Passwords do not match.");
-        assertThat(users.count()).isZero();
+        assertThat(count("users")).isZero();
     }
 
     @Test
@@ -80,7 +83,7 @@ class AccountAndLibraryTest {
         expectError(register("PLAYER_ONE", "other@example.com", PASSWORD, PASSWORD), 409, "That username is already taken.");
         expectError(register("player_two", "ONE@example.com", PASSWORD, PASSWORD), 409,
                 "An account with that email already exists.");
-        assertThat(users.count()).isEqualTo(1);
+        assertThat(count("users")).isEqualTo(1);
     }
 
     @Test
@@ -89,7 +92,7 @@ class AccountAndLibraryTest {
                         .content(registerJson("player_one", "one@example.com", PASSWORD, PASSWORD)))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("Your session expired. Refresh the page and try again."));
-        assertThat(users.count()).isZero();
+        assertThat(count("users")).isZero();
     }
 
     // ------------------------------------------------------------------ login / logout

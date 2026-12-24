@@ -56,8 +56,9 @@ export default async function ({ page, step }) {
     equal(hands.size, 3, "different hands");
   });
   await step("the hardest first, by pain and then hours", async () => {
-    await tab.click("See the hardest first");
-    await tab.until(`location.pathname.endsWith("/library") && location.search.includes("sort=")`);
+    await tab.goto("/library");
+    await tab.click("Most pain", ".filters");
+    await tab.until(`location.search.includes("sort=")`);
     await tab.until(`!!document.querySelector(".library [data-cards] h3")`, "the library's cards");
     const top = await tab.eval(
       `[...document.querySelectorAll(".library [data-cards] h3")].slice(0, 3).map((h) => h.innerText)`,

@@ -11,7 +11,7 @@ export type TimeBand = "evening" | "week" | "month" | "life";
 export interface LibrarySearch {
   genre: GenreSlug | "all";
   pain: PainBucket | "all";
-  /** One exact pain level, 1 to 5: a column of the wall on the home page. */
+  /** One exact pain level, 1 to 5: a panel of Pick your pain on the home page. */
   level?: number | undefined;
   sort: LibrarySort;
   q?: string | undefined;

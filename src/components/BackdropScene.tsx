@@ -1,15 +1,15 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { ShaderGradient, ShaderGradientCanvas } from "@shadergradient/react";
-import { memo, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { ShaderGradientCanvas } from "@shadergradient/react";
+import { useEffect, useMemo, useRef } from "react";
+import { AdditiveBlending, Color, type Group, type ShaderMaterial } from "three";
 import {
-  AdditiveBlending,
-  Color,
-  SRGBColorSpace,
-  type Group,
-  type IUniform,
-  type Mesh,
-  type ShaderMaterial,
-} from "three";
+  Gradient,
+  channelsOf,
+  recolour,
+  usePace,
+  useWarmUp,
+  type Tone,
+} from "@/components/ShaderLight";
 import type { Palette } from "@/data/palettes";
 import { ribbon } from "@/motion/backdrop";
 import { gsap } from "@/motion/core";
@@ -17,82 +17,16 @@ import { finePointer } from "@/motion/prefs";
 
 /** Canvas pixels per screen pixel, best first. The picture is all slow slopes, so few are enough. */
 const DENSITY = [0.6, 0.4];
-/** Slow drift doesn't need more; the ribbon gets every frame while it travels. */
-const FRAME = 1 / 30;
-const CHANNELS = ["uC1r", "uC1g", "uC1b", "uC2r", "uC2g", "uC2b", "uC3r", "uC3g", "uC3b"];
-
-type Tone = "light" | "dark";
-
-/**
- * The palette as ShaderGradient keeps it: nine numbers. Pale versions for a light page. Its shader
- * runs past its third colour, into the opposite of it, so that has to be the darkest of the three.
- */
-function channelsOf(palette: Palette, tone: Tone): number[] {
-  const [ground, moving, light] = palette.map((css) => new Color(css)) as [Color, Color, Color];
-  // Turned down on a dark page, which should be coloured and not lit.
-  const dim = tone === "dark" ? 0.36 : 1; // in linear light, so about 0.6 to the eye
-  return [moving.multiplyScalar(dim), light.multiplyScalar(dim), ground].flatMap((color) => {
-    const { r, g, b } = color.getRGB({ r: 0, g: 0, b: 0 }, SRGBColorSpace);
-    // The pale ones a little over the top, for what the light in the scene takes off again.
-    return [r, g, b].map((v) => (tone === "light" ? (v + (1 - v) * 0.82) * 1.16 : v));
-  });
-}
-
-/** Its props never change: every change would build a new material. The Rig recolours the one it has. */
-const Gradient = memo(function Gradient() {
-  return (
-    <ShaderGradient
-      control="props"
-      type="waterPlane"
-      animate="on"
-      color1="#6a35b8"
-      color2="#3f62c4"
-      color3="#1c1552"
-      uSpeed={0.12}
-      uStrength={1.7}
-      uDensity={1.1}
-      uFrequency={5.5}
-      uAmplitude={0}
-      positionX={0}
-      positionY={0}
-      positionZ={0}
-      rotationX={0}
-      rotationY={0}
-      rotationZ={225}
-      cAzimuthAngle={180}
-      cPolarAngle={95}
-      cDistance={2.6}
-      cameraZoom={1}
-      // The other kind of light downloads its pictures from somebody else's server.
-      lightType="3d"
-      brightness={1.1}
-      reflection={0.1}
-      grain="off"
-      enableTransition={false}
-    />
-  );
-});
+/** The ribbon gets every frame while it travels. */
+const busy = () => travelling.now;
 
 /** Colours, pace and quality of the gradient, from inside its own canvas. */
 function Rig({ palette, tone }: { palette: Palette; tone: Tone }) {
-  const { gl, scene, camera, setDpr, setFrameloop, invalidate } = useThree();
+  const { gl, scene } = useThree();
   const depth = useRef<Group>(null);
   const colors = useRef<number[]>(null);
   colors.current ??= channelsOf(palette, tone);
   const drawn = useRef(0);
-
-  // Drawing something for the first time would hold up the page until its shader is compiled, so
-  // that is left to the graphics driver first, with nothing in the scene to draw.
-  useLayoutEffect(() => {
-    const meshes: Mesh[] = [];
-    scene.traverse((object) => {
-      if ((object as Mesh).isMesh) meshes.push(object as Mesh);
-    });
-    const show = (visible: boolean) => meshes.forEach((mesh) => (mesh.visible = visible));
-    show(false);
-    void gl.compileAsync(scene, camera).then(() => show(true));
-    return () => show(true);
-  }, [gl, scene, camera]);
 
   useEffect(() => {
     // GSAP tweens the array in place; a new palette takes over from wherever the last one had got.
@@ -105,59 +39,11 @@ function Rig({ palette, tone }: { palette: Palette; tone: Tone }) {
     return () => void tween.kill();
   }, [palette, tone]);
 
-  useEffect(() => {
-    setFrameloop("demand");
-    let seen = true;
-    const watcher = new IntersectionObserver(([entry]) => (seen = entry?.isIntersecting ?? true));
-    watcher.observe(gl.domElement);
-    let last = 0;
-    let before = performance.now();
-    const started = before;
-    let late = 0;
-    let counted = 0;
-    let step = 0;
-    const tick = (time: number) => {
-      const now = performance.now();
-      const took = now - before;
-      before = now;
-      if (!seen || document.hidden || step > DENSITY.length) return;
-      // While the page is loading everything is late, so that says nothing about this.
-      if (now - started > 4000 && took < 250) {
-        counted++;
-        if (took > 26) late++;
-        if (counted === 120) {
-          // Slower twice over: fewer pixels first, then the last picture stays where it is.
-          if (late > 40) {
-            step++;
-            const density = DENSITY[step];
-            if (density) setDpr(density);
-            else step = DENSITY.length + 1;
-          }
-          counted = late = 0;
-        }
-      }
-      if (time - last < FRAME && !travelling.now) return;
-      last = time;
-      invalidate();
-    };
-    gsap.ticker.add(tick);
-    return () => {
-      gsap.ticker.remove(tick);
-      watcher.disconnect();
-    };
-  }, [gl, setDpr, setFrameloop, invalidate]);
+  useWarmUp();
+  usePace(DENSITY, busy);
 
-  useFrame((state, delta) => {
-    const mesh = scene.getObjectByName("shadergradient-mesh") as Mesh | undefined;
-    if (!mesh?.visible) return;
-    const uniforms = (
-      state.gl.properties.get(mesh.material) as { uniforms?: Record<string, IUniform<number>> }
-    ).uniforms;
-    if (!uniforms) return; // the shader is built by the first frame
-    CHANNELS.forEach((name, i) => {
-      const channel = uniforms[name];
-      if (channel) channel.value = colors.current![i]!;
-    });
+  useFrame((_, delta) => {
+    if (!recolour(gl, scene, colors.current!)) return; // the shader is built by the first frame
     // The scene comes a step closer while the page moves on to another game.
     if (depth.current) {
       const target = travelling.now ? 0.18 : 0;

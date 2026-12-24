@@ -38,7 +38,9 @@ export const GameCard = memo(function GameCard({
         <GameArt
           game={game}
           kind={wide ? "shot" : "cover"}
-          sizes={wide ? "(max-width: 640px) 92vw, 480px" : "(max-width: 640px) 46vw, 240px"}
+          // Less than the 46vw it takes up on a phone: twice the pixels is sharp enough there, and
+          // the next larger file is four times the size.
+          sizes={wide ? "(max-width: 640px) 92vw, 480px" : "(max-width: 640px) 30vw, 240px"}
         />
         {cut && character === "wanted" && (
           <Character game={game} cut={cut} sizes="320px" onLost={() => setCharacter("lost")} />

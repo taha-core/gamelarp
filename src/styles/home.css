@@ -279,118 +279,9 @@
   }
 }
 
-/* 2. The pain wall: every cover stacked over the pain bar it belongs to */
+/* 2. The space between the sections. Pick your pain has a file of its own (pain.css). */
 .home > * + * {
   margin-top: var(--section);
-}
-.pain-wall .lead {
-  margin-top: 12px;
-}
-.pain-wall .meta {
-  margin-top: 4px;
-}
-.levels {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  align-items: end;
-  gap: clamp(8px, 2.4vw, 32px);
-}
-.level-covers {
-  display: grid;
-  grid-template-columns: repeat(var(--across), minmax(0, 1fr));
-  gap: 3px;
-  /* Upside down and each cover turned back, so a level fills from the bar up. */
-  transform: scaleY(-1);
-}
-.level-covers > * {
-  transform: scaleY(-1);
-  transition:
-    opacity 0.16s var(--out),
-    transform 0.16s var(--out);
-}
-.level-covers a > span,
-.level-covers > span {
-  display: block;
-  aspect-ratio: 2 / 3;
-  border-radius: 2px;
-  background: var(--raise);
-  overflow: hidden;
-}
-.level-covers img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.level-link {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: baseline;
-  gap: 12px;
-  padding-block: 12px;
-  color: var(--mute);
-  font-size: 14px;
-  font-variant-numeric: tabular-nums;
-  transition: color 0.16s var(--out);
-}
-.level-link .level-covers {
-  --across: 4;
-  grid-column: 1 / -1;
-}
-.level-link strong {
-  color: var(--bone);
-  font-weight: 600;
-}
-.level-link .pain {
-  grid-column: 1 / -1;
-  height: 10px;
-  gap: 4px;
-}
-.level-link b {
-  color: var(--bone);
-  font: 800 clamp(20px, 2.2vw, 32px) / 1 var(--font-display);
-}
-.level-link svg {
-  width: 20px;
-  height: 20px;
-  opacity: 0;
-  translate: -8px 0;
-  transition:
-    opacity 0.16s var(--out),
-    translate 0.35s var(--out);
-}
-/* The level being pointed at stands out from the other four. Not on the <li>, which GSAP fades in,
-   and not while the pointer is between two of them. */
-.levels {
-  pointer-events: none;
-}
-.levels > li {
-  pointer-events: auto;
-}
-.levels > li > * {
-  transition: opacity 0.2s var(--out);
-}
-.level-link:is(:hover, :focus-visible) {
-  color: var(--bone);
-}
-.level-link:is(:hover, :focus-visible) svg {
-  opacity: 1;
-  translate: 0;
-}
-.pain-wall .hand-label {
-  margin-top: 24px;
-}
-/* Five columns too narrow for everything on one line. */
-@media (max-width: 1199px) {
-  .level-link {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
-  }
-  .level-link svg {
-    display: none;
-  }
-  .level-count b {
-    display: block;
-  }
 }
 
 /* 3. Fresh drops */
@@ -858,17 +749,6 @@
   .mood:hover {
     color: var(--bone);
   }
-  .levels:hover > li:not(:hover, :focus-within) > * {
-    opacity: 0.4;
-  }
-  /* The covers are stamp-sized, so the one under the pointer comes up close. */
-  .level-covers a:is(:hover, :focus-visible) {
-    z-index: 1;
-    transform: scale(2.6, -2.6);
-  }
-  .level-covers:has(a:is(:hover, :focus-visible)) a:not(:hover, :focus-visible) {
-    opacity: 0.45;
-  }
   .held:hover {
     z-index: 1;
     translate: 0 -28px;
@@ -1005,9 +885,6 @@
     width: 0;
     height: auto;
     aspect-ratio: 2 / 3;
-  }
-  .level-link .level-covers {
-    --across: 2;
   }
   .rank a {
     grid-template-columns: 1.1em 48px minmax(0, 1fr) 88px;

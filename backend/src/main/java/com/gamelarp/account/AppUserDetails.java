@@ -21,13 +21,13 @@ public class AppUserDetails implements UserDetails {
     private final boolean twoFactor;
 
     AppUserDetails(User user) {
-        this.id = user.getId();
-        this.email = user.getEmail() == null ? "#" + user.getId() : user.getEmail();
-        this.passwordHash = user.getPasswordHash();
-        this.role = user.getRole();
-        this.sessionVersion = user.getSessionVersion();
-        this.suspended = user.getSuspendedAt() == null ? null : Objects.requireNonNullElse(user.getSuspendedReason(), "");
-        this.twoFactor = user.getTotpEnabledAt() != null;
+        this.id = user.id();
+        this.email = user.email() == null ? "#" + user.id() : user.email();
+        this.passwordHash = user.passwordHash();
+        this.role = user.role();
+        this.sessionVersion = user.sessionVersion();
+        this.suspended = user.suspendedAt() == null ? null : Objects.requireNonNullElse(user.suspendedReason(), "");
+        this.twoFactor = user.totpEnabledAt() != null;
     }
 
     /** Not a Long: two of those are only equal with == up to 127. */

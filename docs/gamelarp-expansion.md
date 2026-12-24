@@ -80,6 +80,7 @@ finds its tables and changes nothing. Everything after it only adds tables, colu
 | `V8`           | offers, price history, alerts                                                                                                                                                                                      |
 | `V9`           | logins, in Spring Session's two tables                                                                                                                                                                             |
 | `V10`          | email and password may be empty, for players who only use Steam or Discord                                                                                                                                         |
+| `V11`          | the uploaded pictures themselves, which were files before                                                                                                                                                          |
 
 **PostgreSQL (Supabase)** has its own folder, `db/postgresql`, because the two write tables differently. Its `V8`
 is everything from `V1` to `V8`. A later change needs a file in both folders, with the same number, and
@@ -91,7 +92,7 @@ Hours: `library_entries.hours_played` stays correct for an older server. The exa
 
 ### Backup
 
-`powershell -ExecutionPolicy Bypass -File scripts\backup.ps1` writes the database and the uploads to
+`powershell -ExecutionPolicy Bypass -File scripts\backup.ps1` writes the database, with the uploads in it, to
 `..\tools\backups`. `start.cmd` does the database part by itself before the first upgrade. Keep
 `..\tools\gamelarp-local.properties` too: it holds the key for two-factor logins.
 
@@ -158,8 +159,9 @@ an archived game back. Drafts are visible to administrators only.
   project, run `node scripts/make-art.mjs` and build. Nothing is published by that.
 
 Uploads are JPEG or PNG up to 8 MB and 40 megapixels. The server decodes and writes them again, which also
-removes hidden data such as a location, and gives them random names under `DATA_DIR/media`. Files nobody uses
-for a week are deleted. `DATA_DIR` must survive a restart: on a host with temporary disks, mount a volume.
+removes hidden data such as a location, and gives them random names. They are in the table `media`, so every
+copy of the server and every backup has them. What nobody uses for a week is deleted. Pictures from before
+`V11`, which were files in `DATA_DIR/media`, move there when the server starts. The files stay.
 
 ## How things are counted
 

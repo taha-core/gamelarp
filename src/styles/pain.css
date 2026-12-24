@@ -1,0 +1,1104 @@
+/* Pick your pain: the home page's level select. Dark in every look, like the art it is made of. */
+.hurt {
+  position: relative;
+  padding-bottom: 64px;
+}
+/* Reaches under the end of the opening scene, which fades out there, so the two run into each other. */
+.hurt-ground {
+  position: absolute;
+  inset: calc(var(--section) * -1 - 80px) 0 0;
+  z-index: -2;
+  background: var(--floor);
+}
+.hurt > :not(.hurt-ground, .hurt-light) {
+  position: relative;
+  z-index: 2;
+}
+.hurt > .hurt-stage {
+  z-index: 1;
+}
+
+/* The light around the panels, one layer for each level. It stays below the moving one, and is all
+   there is without WebGL. */
+.hurt-light {
+  position: absolute;
+  inset: calc(var(--section) * -0.5) 0 0;
+  z-index: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.hurt-light i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    radial-gradient(
+      46% 24% at var(--spot) 24%,
+      color-mix(in oklab, var(--c2) 46%, transparent),
+      transparent
+    ),
+    radial-gradient(
+      60% 34% at calc(var(--spot) + 6%) 60%,
+      color-mix(in oklab, var(--c3) 34%, transparent),
+      transparent
+    ),
+    linear-gradient(
+      transparent,
+      color-mix(in oklab, var(--c1) 80%, transparent) 26% 60%,
+      transparent
+    );
+  transition: opacity 0.8s var(--ease-page);
+}
+.hurt-light .on {
+  opacity: 1;
+}
+
+.hurt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 32px;
+}
+.hurt-head h2 {
+  font-stretch: 104%;
+  text-transform: uppercase;
+}
+
+/* Where a panel starts and how much of it shows (lib/pain-row.ts). They change together with the
+   level, and what is inside the panels has no use for them, so it isn't styled again. */
+@property --from {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --share {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+/* Sums of sums. Registered, each is worked out once and not again in everything that uses it. */
+@property --row {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --slip {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --all {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --open {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --shown {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+@property --art {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
+/* The row of panels. Every panel is as wide as an open one and cut to size by two frames that slide
+   over each other, so opening one moves things and never measures the page again. */
+.hurt-stage {
+  --row: clamp(440px, 60svh, 680px);
+  --lean: 6deg;
+  --slip: calc(var(--row) * 0.105); /* how far the lean goes from top to bottom: tan(6deg) */
+  margin-top: 32px;
+}
+.hurt-row {
+  position: relative;
+  height: var(--row);
+  container-type: inline-size;
+}
+.hurt-backs,
+.hurt-fronts,
+.hurt-copies {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+}
+.hurt-fronts {
+  z-index: 2;
+  pointer-events: none;
+}
+.hurt-copies {
+  z-index: 3;
+}
+.hurt-slot,
+.hurt-copies > li {
+  --gap: 6px;
+  /* The row starts and ends outside of the screen, where nobody sees the slanted ends. */
+  --all: calc(100cqw + var(--slip));
+  --open: calc(var(--all) * 0.45 - var(--gap));
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--open);
+  height: 100%;
+  transform: translateX(calc(var(--from) * var(--all) - var(--slip) / 2));
+  transition: transform 0.6s var(--out);
+  will-change: transform; /* most of them only move aside, and then nothing is drawn again */
+}
+.hurt-slot,
+.hurt-pick {
+  --shown: calc(var(--share) * var(--all) - var(--gap));
+}
+.hurt-slot {
+  /* Past the end of the row, which cuts it straight. Its own cut is soft: the art would shine through. */
+  height: calc(100% + 4px);
+  overflow: hidden;
+  transform: translateX(calc(var(--from) * var(--all) - var(--slip) / 2))
+    skewX(calc(var(--lean) * -1));
+}
+.hurt-pane {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  transform: translateX(calc(var(--shown) - var(--open)));
+  transition: transform 0.6s var(--out);
+}
+.hurt-hold {
+  position: absolute;
+  inset: 0 calc(var(--slip) / -2);
+  transform: translateX(calc(var(--open) - var(--shown))) skewX(var(--lean));
+  transition: transform 0.6s var(--out);
+}
+/* The scenery ends a pixel before the shade that lies over it. The shade has a soft edge, and bright
+   art would shine through it in steps, like a dashed line. */
+.hurt-backs .hurt-pane {
+  inset: 0 1px;
+}
+.hurt-backs .hurt-hold {
+  inset: 0 calc(var(--slip) / -2 - 1px);
+}
+
+/* The art: always as large as in the open panel. A closed one shows the strip its figure is in. */
+.hurt-cam {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+}
+.hurt-art {
+  --art: max(calc(var(--row) * 1.672), calc(var(--open) + var(--slip) + 40px));
+  --stand: 0.5;
+  position: absolute;
+  top: -4%;
+  left: 0;
+  width: var(--art);
+  height: 108%;
+  opacity: 0;
+  transform: translateX(
+      clamp(
+        var(--shown) + var(--slip) - var(--art) + 18px,
+        var(--slip) / 2 + var(--shown) * var(--stand) - var(--at) * var(--art),
+        -18px
+      )
+    )
+    scale(1.1);
+  transform-origin: calc(var(--at) * 100%) 30%;
+  transition:
+    transform 0.6s var(--out),
+    opacity 0s 0.6s;
+}
+.hurt-art.on {
+  z-index: 1;
+  opacity: 1;
+  transition:
+    transform 0.6s var(--out),
+    opacity 0.6s var(--ease-page);
+}
+[data-peek] .hurt-art {
+  transform: translateX(
+      clamp(
+        var(--shown) + var(--slip) - var(--art) + 18px,
+        var(--slip) / 2 + var(--shown) * var(--stand) - var(--at) * var(--art),
+        -18px
+      )
+    )
+    scale(1.05);
+}
+[data-open] .hurt-art {
+  --stand: 0.6;
+  transform: translateX(
+      clamp(
+        var(--shown) + var(--slip) - var(--art) + 18px,
+        var(--slip) / 2 + var(--shown) * var(--stand) - var(--at) * var(--art),
+        -18px
+      )
+    )
+    scale(1);
+}
+/* A figure can't lie under the next one, so it leaves while that one comes. */
+.near .hurt-art:not(.on) {
+  transition:
+    transform 0.6s var(--out),
+    opacity 0.3s ease-in;
+}
+.hurt-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: calc(var(--at) * 100%) 50%;
+  transition: opacity 0.4s var(--ease-page);
+}
+.hurt-dim,
+.hurt-scrim {
+  position: absolute;
+  inset: 0;
+}
+.hurt-dim {
+  background: oklch(0.1 0.02 285);
+  opacity: 0.38;
+  transition: opacity 0.45s var(--out);
+}
+[data-peek] .hurt-dim {
+  opacity: 0.12;
+}
+[data-open] .hurt-dim {
+  opacity: 0;
+}
+.hurt-scrim {
+  top: 20%;
+  background: linear-gradient(
+    transparent,
+    color-mix(in oklab, var(--shade) 62%, transparent) 46%,
+    color-mix(in oklab, var(--shade) 94%, transparent) 82%
+  );
+}
+/* The number stands behind the figure. Closed panels have a small one in front of it. */
+.hurt-no {
+  position: absolute;
+  top: 0;
+  left: calc(var(--slip) + 8px);
+  color: var(--lit);
+  font: 800 calc(var(--row) * 0.56) / 0.86 var(--font-display);
+  font-stretch: 88%;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  transform: translate(8px, 14px) scale(0.2);
+  transform-origin: 0 0;
+  opacity: 0;
+  transition:
+    transform 0.6s var(--out),
+    opacity 0.16s;
+}
+.hurt-no > span {
+  display: block;
+}
+[data-open] .hurt-no {
+  transform: none;
+  opacity: 0.9;
+}
+.hurt-mark {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  color: var(--lit);
+  font: 800 calc(var(--row) * 0.112) / 0.86 var(--font-display);
+  font-stretch: 88%;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  transform: skewX(var(--lean));
+  transition: opacity 0.3s var(--out) 0.18s;
+}
+[data-open] > .hurt-pick .hurt-mark {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+/* The moving air (PainAir): between the scenery and the figures, and out into the page. */
+.hurt-air {
+  position: absolute;
+  inset: -200px 0 -400px;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s;
+}
+.hurt-air[data-drawn] {
+  opacity: 1;
+}
+
+/* The words. A closed panel is one button as large as what shows of it. */
+.hurt-copies > li {
+  pointer-events: none;
+}
+.hurt-pick {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--shown);
+  color: inherit;
+  text-align: left;
+  transform: skewX(calc(var(--lean) * -1));
+  pointer-events: auto;
+}
+.hurt-pick:focus-visible {
+  outline-offset: -6px;
+}
+.hurt-label {
+  position: absolute;
+  inset: auto 16px 20px 16px;
+  display: grid;
+  gap: 8px;
+  transform: skewX(var(--lean));
+  transition:
+    opacity 0.3s var(--out) 0.18s,
+    translate 0.45s var(--out) 0.12s;
+}
+.hurt-label strong {
+  font: 800 clamp(24px, 2.7cqw, 44px) / 1 var(--font-display);
+  font-stretch: 62%;
+  text-transform: uppercase;
+}
+.hurt-label > span:not(.pain) {
+  color: var(--dim);
+  font-size: 14px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+li[data-level="1"] .hurt-label {
+  left: calc(var(--slip) + 12px);
+}
+[data-open] > .hurt-pick .hurt-label {
+  opacity: 0;
+  translate: 0 16px;
+  transition:
+    opacity 0.12s,
+    translate 0.2s var(--out);
+}
+.hurt .pain {
+  --bar: var(--lit);
+  height: 6px;
+  transform: skewX(-20deg);
+}
+.hurt .gcard .pain {
+  transform: none;
+}
+
+.hurt-open {
+  position: absolute;
+  inset: auto calc(var(--slip) / 2 + 20px) 20px 20px;
+  display: grid;
+  gap: 12px;
+}
+/* The outer two line up with the rest of the page. */
+li[data-level="1"] > .hurt-open {
+  left: calc(var(--slip) / 2 + var(--edge));
+}
+li[data-level="5"] > .hurt-open {
+  right: calc(var(--slip) / 2 - var(--gap) + var(--edge));
+}
+.hurt-open :is(a, button) {
+  pointer-events: auto;
+}
+/* Everything rises into place one after the other, and leaves at once. */
+.hurt-open > * {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.12s,
+    transform 0.2s var(--out);
+}
+/* By name: with a star here, the browser would style the whole panel again whenever one opens. */
+[data-open] > .hurt-open > :is(.hurt-lock, .hurt-name, .hurt-line, .hurt-facts, .hurt-now) {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.36s var(--out) var(--wait),
+    transform 0.42s var(--out) var(--wait);
+}
+.hurt-open > * {
+  --wait: 0.32s;
+}
+.hurt-open > .hurt-name {
+  --wait: 0.14s;
+}
+.hurt-open > .hurt-line {
+  --wait: 0.2s;
+}
+.hurt-open > .hurt-facts {
+  --wait: 0.26s;
+}
+.hurt-name {
+  container-type: inline-size;
+}
+.hurt-name .fit {
+  --cap: calc(var(--row) * 0.2);
+  transform: scaleX(0.6);
+  transform-origin: 0 50%;
+  transition: transform 0.3s var(--out);
+}
+[data-open] > .hurt-open .fit {
+  transform: none;
+  transition: transform 0.55s var(--out) 0.12s;
+}
+.hurt-line {
+  font-size: clamp(16px, 1.35vw, 20px);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.hurt-facts {
+  display: grid;
+  grid-template-columns: minmax(56px, 160px) max-content 1fr;
+  align-items: center;
+  gap: 16px;
+}
+.hurt-facts .btn {
+  justify-self: end;
+}
+.hurt-facts .pain {
+  height: 10px;
+  gap: 4px;
+}
+.hurt-facts p {
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.hurt-facts b {
+  color: var(--bone);
+  font-weight: 600;
+}
+.hurt-lock {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 4px 8px;
+  border-radius: var(--r-s);
+  background: var(--shade); /* the art behind it can be white */
+  color: var(--lit);
+  font-size: 14px;
+  font-weight: 500;
+}
+.hurt-lock svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* The game in the panel, and the way to the next one. */
+.hurt-now {
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.hurt-dots {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.hurt-dots i {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  background: var(--raise-3);
+  overflow: hidden;
+  transition: background-color 0.3s var(--out);
+}
+.hurt-dots i.done {
+  background: var(--dim);
+}
+.hurt-dots b {
+  position: absolute;
+  inset: 0;
+  background: var(--lit);
+  transform-origin: 0 50%;
+}
+.hurt-dots b.running {
+  animation: hurt-clock 7s linear both;
+}
+@keyframes hurt-clock {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* Nobody loses the game they are about to open, and nothing runs where nobody looks. */
+.hurt-now:is(:hover, :focus-within) .running,
+.hurt[data-away] .running {
+  animation-play-state: paused;
+}
+.hurt-game {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  padding-inline: 8px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.hurt-game span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hurt-game .in {
+  animation: hurt-in 0.42s var(--out) 0.08s both;
+}
+.hurt-game .out {
+  position: absolute;
+  inset: 0 8px;
+  animation: hurt-out 0.24s var(--out) both;
+}
+.hurt-game.back span {
+  --way: -1;
+}
+@keyframes hurt-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--way, 1) * 100%));
+  }
+}
+@keyframes hurt-out {
+  to {
+    opacity: 0;
+    transform: translateY(calc(var(--way, 1) * -100%));
+  }
+}
+
+/* The meter, and the button beside it */
+.hurt-dash {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px clamp(24px, 4vw, 64px);
+  margin-top: 28px;
+}
+.hurt-meter {
+  position: relative;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.hurt-meter[data-held] {
+  cursor: grabbing;
+}
+.hurt-meter input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.hurt-track {
+  position: relative;
+  height: 64px;
+}
+.hurt-track > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 14px;
+}
+.hurt-lens {
+  position: absolute;
+  top: 2px;
+  left: -32px;
+  width: 64px;
+  height: 44px;
+  border-radius: 12px;
+  transform: translateX(var(--x));
+}
+/* The light it gives off, then its rim. */
+.hurt-lens::before {
+  content: "";
+  position: absolute;
+  inset: -26px -34px;
+  background: radial-gradient(closest-side, var(--now-tone, var(--tone)), transparent);
+  opacity: 0.42;
+  pointer-events: none;
+}
+.hurt-lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1.5px var(--now-tone, var(--tone)),
+    inset 0 1px 0 1px rgb(255 255 255 / 55%),
+    inset 0 -8px 14px -8px rgb(255 255 255 / 40%);
+  transition: scale 0.2s var(--out);
+}
+.hurt-meter[data-held] .hurt-lens::after {
+  scale: 1.08;
+}
+.hurt-meter input:focus-visible + .hurt-track .hurt-lens {
+  outline: 2px solid var(--bone);
+  outline-offset: 4px;
+}
+.hurt-stops {
+  display: grid;
+  grid-template-columns: repeat(var(--count), 1fr);
+  margin-top: 8px;
+  padding-inline: 14px;
+  color: var(--dim);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+  text-align: center;
+}
+.hurt-stops span {
+  transition: color 0.7s var(--out);
+}
+.hurt-stops .on {
+  color: var(--bone);
+}
+.hurt-roll {
+  min-width: 208px;
+  min-height: 56px;
+  background: var(--tone);
+  color: #0d0710;
+  font: 800 18px/1 var(--font-display);
+  font-stretch: 92%;
+  text-transform: uppercase;
+  transition:
+    background-color 0.7s var(--ease-page),
+    scale 0.2s var(--out);
+}
+.hurt-roll svg {
+  width: 22px;
+  height: 22px;
+  transition: rotate 0.25s var(--out);
+}
+
+/* Test my luck: over the panels, exactly as large */
+.luck {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: clip;
+  background: var(--deep);
+  animation: luck-on 0.4s var(--out) both;
+}
+@keyframes luck-on {
+  from {
+    opacity: 0;
+  }
+}
+.luck-art,
+.luck-shade {
+  position: absolute;
+  inset: 0;
+}
+.luck-art {
+  opacity: 0;
+  scale: 1.14;
+}
+.luck[data-open] .luck-art {
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 0.6s var(--ease-page),
+    scale 1.4s var(--out);
+}
+.luck-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: calc(var(--at, 0.5) * 100%) 50%;
+}
+.luck-shade {
+  --foot: 8%;
+  --head: 76%;
+  background:
+    linear-gradient(
+      to top,
+      color-mix(in oklab, var(--deep) 88%, #000) var(--foot),
+      transparent var(--head)
+    ),
+    linear-gradient(to right, color-mix(in oklab, var(--deep) 72%, #000) 6%, transparent 66%);
+}
+/* Only seen when the covers take their time. */
+.luck-wait {
+  position: absolute;
+  inset: 50% var(--edge) auto;
+  translate: 0 -50%;
+  color: var(--tone);
+  font-size: 18px;
+  font-weight: 500;
+  text-align: center;
+  animation: luck-on 0.3s 0.5s backwards;
+}
+.luck[data-drawing] .luck-wait {
+  opacity: 0;
+}
+.luck-strip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  perspective: 1200px;
+}
+.luck-strip li {
+  position: absolute;
+  top: calc(var(--row) * -0.27);
+  left: 0;
+  width: calc(var(--row) * 0.36);
+  height: calc(var(--row) * 0.54);
+  margin-left: calc(var(--row) * -0.18);
+  border-radius: var(--r-m);
+  background: var(--raise-2);
+  overflow: hidden;
+}
+.luck-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.luck-game {
+  position: absolute;
+  inset: auto var(--edge) 32px;
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+  visibility: hidden;
+}
+.luck[data-open] .luck-game {
+  visibility: visible;
+}
+.luck-cover {
+  flex: none;
+  width: calc(var(--row) * 0.4);
+  aspect-ratio: 2 / 3;
+  border-radius: var(--r-m);
+  overflow: hidden;
+  box-shadow: 0 16px 48px rgb(0 0 0 / 45%);
+}
+.luck-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.luck[data-open] .luck-copy > :is(h3, dl, .btns) {
+  animation: luck-in 0.5s var(--out) var(--wait, 0.1s) both;
+}
+.luck-copy > dl {
+  --wait: 0.18s;
+}
+.luck-copy > .btns {
+  --wait: 0.26s;
+}
+@keyframes luck-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.luck-copy {
+  min-width: 0;
+}
+/* Any game can come up, and some of the art is white. */
+.luck-copy :is(h3, dl) {
+  --halo: color-mix(in oklab, var(--deep) 80%, #000);
+  text-shadow:
+    0 0 12px var(--halo),
+    0 0 36px var(--halo);
+}
+.luck-copy h3 {
+  max-width: 18ch;
+  font: 800 clamp(32px, 4.4vw, 72px) / 0.96 var(--font-display);
+  font-stretch: 84%;
+  text-wrap: balance;
+}
+.luck-copy h3:focus {
+  outline: none;
+}
+.luck-copy dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 40px;
+  margin-block: 20px 24px;
+}
+.luck-copy dt {
+  color: var(--dim);
+  font-size: 14px;
+}
+.luck-copy dd {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.luck-copy .pain {
+  --lit: var(--tone);
+  width: 96px;
+}
+.luck-close {
+  position: absolute;
+  top: 16px;
+  right: var(--edge);
+  background: var(--deep); /* some of the art is white here */
+}
+
+/* The next section is as dark as this one, so no bright stripe goes between them. */
+.hurt + .drops-hold {
+  margin-top: 0;
+}
+
+/* Your next challenge */
+.hurt-next {
+  margin-top: 48px;
+}
+.hurt-next header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 32px;
+}
+.hurt-next header h3 {
+  font: 800 clamp(24px, 2.2vw, 36px) / 1.1 var(--font-display);
+  font-stretch: 96%;
+  text-transform: uppercase;
+}
+.hurt-next header p {
+  margin-top: 4px;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+.hurt-next header b {
+  color: var(--tone);
+  font-weight: 600;
+  transition: color 0.7s var(--ease-page);
+}
+.hurt-cards {
+  --card: clamp(152px, 11.4vw, 200px);
+  display: flex;
+  /* As tall as with the cards, which come later. */
+  min-height: calc(var(--card) * 1.5 + 116px);
+  gap: 16px;
+  /* Room for a card that leans out, and for its focus ring. */
+  margin-top: 8px;
+  padding: 16px var(--edge) 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--edge);
+  scrollbar-width: none;
+}
+.hurt-cards > li {
+  flex: none;
+  width: var(--card);
+  scroll-snap-align: start;
+  /* They come and go one after the other. Without this their text is drawn again in every frame. */
+  will-change: transform, opacity;
+}
+/* Titles take one line or two, and the row stays as tall as it is. */
+.hurt-cards .gcard-copy h3 {
+  height: 2.5em;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.hurt-cards .gcard .pain {
+  --bar: var(--tone);
+}
+
+@media (hover: hover) {
+  .hurt-roll:hover svg {
+    rotate: 40deg;
+  }
+}
+
+/* Where the title and the buttons don't fit on one line: not on a phone on its side, whose cards
+   are wide and low. */
+@media (max-width: 599px), (max-width: 1199px) and (min-height: 481px) {
+  .hurt-now > :is(a, button) {
+    grid-row: 3;
+  }
+  .hurt-game {
+    grid-area: 2 / 1 / auto / -1;
+    padding-inline: 0;
+  }
+  .hurt-game .out {
+    inset: 0;
+  }
+}
+
+/* Phones and narrow windows: one card at a time, with its neighbours looking in. */
+@media (max-width: 999px) {
+  .hurt-head {
+    display: block;
+  }
+  .hurt-head .lead {
+    margin-top: 8px;
+  }
+  .hurt-stage {
+    --row: clamp(264px, 100svh - 72px, 340px); /* under the menu of a phone on its side */
+    margin-top: 24px;
+  }
+  .hurt-deck {
+    --card: min(82vw, 560px);
+    display: flex;
+    gap: 12px;
+    height: var(--row);
+    padding-inline: calc((100vw - var(--card)) / 2);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .hurt-deck > li {
+    --open: var(--card);
+    --shown: var(--card);
+    --slip: 0px;
+    position: relative;
+    flex: none;
+    width: var(--card);
+    scroll-snap-align: center;
+    border-radius: var(--r-l);
+    overflow: hidden;
+  }
+  /* It grows into the game page's banner, so it is cut to size here and not by the card alone. A
+     little rounder than the card, or bright art draws a fine line around the dark corners. */
+  .hurt-deck .hurt-cam {
+    overflow: hidden;
+    border-radius: calc(var(--r-l) + 2px);
+  }
+  .hurt-deck .dust > i {
+    background: linear-gradient(to right, transparent, var(--glow));
+  }
+  .hurt-deck .dust > .air-low {
+    bottom: 0; /* its glow would end in a line above the edge of the card */
+  }
+  .hurt-deck .hurt-art {
+    --stand: 0.58;
+    transition-duration: 0s, 0.6s;
+  }
+  .hurt-deck .hurt-no {
+    top: 8px;
+    left: 12px;
+    /* small enough for both digits to show beside a head */
+    font-size: min(var(--card) * 0.44, var(--row) * 0.5);
+    transform: none;
+  }
+  .hurt-deck .hurt-scrim {
+    top: -34%; /* the words reach higher up in a low picture */
+  }
+  .hurt-deck .hurt-open {
+    inset: auto 16px 16px;
+  }
+  .hurt-deck .hurt-name .fit {
+    --cap: min(72px, var(--row) * 0.16);
+  }
+  .hurt-deck .hurt-facts p {
+    color: var(--bone); /* higher up in the picture than on a wide screen */
+  }
+  .hurt-deck .hurt-now > :is(a, button) {
+    height: 44px;
+  }
+  .hurt-deck .hurt-now > button {
+    width: 44px;
+  }
+  .hurt-dash {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 16px;
+  }
+  .hurt-stops {
+    font-size: 12px;
+  }
+  .hurt-lens {
+    left: -28px;
+    width: 56px;
+  }
+  .hurt-next {
+    margin-top: 40px;
+  }
+  .hurt-next header .btns {
+    width: 100%;
+  }
+  .hurt-next header .btn {
+    flex: 1;
+  }
+  .luck-game {
+    bottom: 20px;
+  }
+  .luck-shade {
+    --foot: 28%;
+    --head: 104%;
+  }
+  .luck-copy h3 {
+    max-width: 22ch;
+    font-stretch: 66%;
+  }
+  .luck-copy dl {
+    margin-block: 12px 16px;
+  }
+  .luck-copy .btns > * {
+    padding-inline: 12px;
+  }
+}
+
+/* The same, held upright: tall cards, and what they say stands below each other. */
+@media (max-width: 599px), (max-width: 999px) and (min-height: 481px) {
+  .hurt-stage {
+    --row: clamp(460px, 66svh, 620px);
+  }
+  .hurt-deck .hurt-scrim {
+    top: 12%;
+  }
+  .hurt-deck .hurt-facts {
+    grid-template-columns: 1fr max-content;
+  }
+  .hurt-deck .hurt-facts .btn {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+  }
+  .hurt-deck .hurt-now {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+  }
+  .luck-game {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px;
+  }
+  /* The title stands next to the cover, where a long one takes no more height. */
+  .luck-copy {
+    display: contents;
+  }
+  .luck-copy h3 {
+    font-size: clamp(24px, 8vw, 40px);
+    overflow-wrap: anywhere;
+  }
+  .luck-copy > :is(dl, .btns) {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+  .luck-cover {
+    width: calc(var(--row) * 0.22);
+  }
+  .luck-art {
+    bottom: 34%;
+  }
+  .luck-shade {
+    background: linear-gradient(
+      to top,
+      color-mix(in oklab, var(--deep) 80%, #000) 42%,
+      transparent
+    );
+  }
+  .luck-copy .btns > * {
+    flex: 1 1 auto;
+  }
+}
+/* The smallest phones: the word needs all of its button. */
+@media (max-width: 359px) {
+  .hurt-deck .hurt-now > a {
+    padding: 0;
+  }
+  .hurt-deck .hurt-now > a svg {
+    display: none;
+  }
+}

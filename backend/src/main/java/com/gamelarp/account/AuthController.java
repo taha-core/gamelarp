@@ -2,8 +2,10 @@ package com.gamelarp.account;
 
 import com.gamelarp.feature.Features;
 import com.gamelarp.notice.Mailer;
+import com.gamelarp.web.RateLimit;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.time.Duration;
 import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -31,13 +33,16 @@ public class AuthController {
     private final AccountService accounts;
     private final Features features;
     private final Mailer mailer;
+    private final RateLimit limits;
 
-    public AuthController(UserRepository users, PasswordEncoder passwordEncoder, AccountService accounts, Features features, Mailer mailer) {
+    public AuthController(UserRepository users, PasswordEncoder passwordEncoder, AccountService accounts, Features features, Mailer mailer,
+                          RateLimit limits) {
         this.users = users;
         this.passwordEncoder = passwordEncoder;
         this.accounts = accounts;
         this.features = features;
         this.mailer = mailer;
+        this.limits = limits;
     }
 
     /** Whether someone is logged in. The response also sets the XSRF-TOKEN cookie. */
@@ -64,7 +69,9 @@ public class AuthController {
     @PostMapping("/register")
     @ResponseStatus(HttpStatus.CREATED)
     @Transactional
-    public UserResponse register(@Valid @RequestBody RegisterRequest request) {
+    public UserResponse register(@Valid @RequestBody RegisterRequest request, HttpServletRequest http) {
+        // Each one sends an email, and Gmail only lets us send so many a day.
+        limits.checkAddress("register", http.getRemoteAddr(), 20, Duration.ofHours(1));
         String passwordProblem = PasswordPolicy.check(request.password());
         if (passwordProblem != null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, passwordProblem);
@@ -79,7 +86,7 @@ public class AuthController {
         if (users.existsByEmail(email)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with that email already exists.");
         }
-        User user = users.save(new User(request.username(), email, passwordEncoder.encode(request.password())));
+        User user = users.add(request.username(), email, passwordEncoder.encode(request.password()));
         if (features.on("account") && mailer.on()) {
             accounts.sendVerification(user, null);
         }

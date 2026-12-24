@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useMemo } from "react";
 import { useFeature } from "@/hooks/use-features";
 import { ApiError } from "@/lib/api";
-import { ANONYMOUS, logout, sessionQueryOptions, type User } from "@/lib/auth";
+import { ANONYMOUS, logout, sessionQueryOptions, wasLoggedIn, type User } from "@/lib/auth";
 import {
   addToLibrary,
   changesFor,
@@ -30,14 +30,15 @@ import {
 } from "@/lib/shelf";
 
 /**
- * The logged-in player, or null. `ready` is false until the first answer from the server; if the
- * server can't be reached the visitor is treated as logged out.
+ * The logged-in player, or null. `ready` is false until the first answer from the server, but only
+ * where that is likely to name somebody. If the server can't be reached the visitor is treated as
+ * logged out.
  */
 export function useSession(): { user: User | null; ready: boolean } {
   // Not isPending: after a failure that is true again with every new try, and what waits for `ready`
   // would vanish under the pointer (hovering a link to the login page is such a try).
   const { data, isFetched } = useQuery(sessionQueryOptions);
-  return { user: data?.user ?? null, ready: isFetched };
+  return { user: data?.user ?? null, ready: isFetched || !wasLoggedIn() };
 }
 
 /** The player's library; empty (and not fetched) when nobody is logged in. */

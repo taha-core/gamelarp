@@ -43,9 +43,4 @@ public record ReviewRequest(
         authorName = authorName == null ? null : authorName.trim();
         body = body == null ? null : body.trim();
     }
-
-    /** A review by name only. */
-    public ReviewRequest(Integer rating, String vibe, String authorName, Integer hoursPlayed, String body, boolean containsSpoilers) {
-        this(rating, vibe, authorName, hoursPlayed, body, containsSpoilers, false);
-    }
 }

@@ -37,6 +37,7 @@ export default async function ({ page, step }) {
     await guest.goto(`/games/${slug}`);
     await guest.see("Library");
     ok(!(await guest.eval("document.body.innerText")).includes(title), "a guest saw the draft");
+    ok(guest.errors.splice(0).join().startsWith("404"), "its address isn't there yet");
   });
   await step("it can't be published without pictures", async () => {
     await boss.click("Publish");

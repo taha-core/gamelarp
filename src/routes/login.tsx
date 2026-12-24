@@ -20,6 +20,7 @@ import {
   usernameFrom,
   validateLogin,
   validateRegister,
+  wasLoggedIn,
   visitorQueryOptions,
   type FieldErrors,
   type User,
@@ -58,8 +59,10 @@ export const Route = createFileRoute("/login")({
     outcome: (Object.keys(PROBLEMS) as Problem[]).find((one) => one === search["outcome"]),
     step: search["step"] === "finish" ? "finish" : undefined,
   }),
-  // Already logged in: go straight on.
+  // Already logged in: go straight on. That is also how a login with Steam or Discord ends. Nobody
+  // else has to wait for the server to say who they are before they see the form.
   beforeLoad: async ({ context, search }) => {
+    if (!wasLoggedIn() && !search.provider) return;
     const session = await context.queryClient
       .ensureQueryData(sessionQueryOptions)
       .catch(() => ANONYMOUS);

@@ -64,7 +64,7 @@ describe("filters", () => {
       expect(game.year).toBeGreaterThanOrEqual(2015);
     }
   });
-  it("lists exactly the games of a column of the pain wall", () => {
+  it("lists exactly the games of a panel of Pick your pain", () => {
     gamesByPain().forEach((games, i) => {
       const listed = filter({ level: i + 1 });
       expect(listed.map((g) => g.slug).sort()).toEqual(games.map((g) => g.slug).sort());

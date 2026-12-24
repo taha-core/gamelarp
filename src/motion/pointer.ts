@@ -16,6 +16,7 @@ function moverFor(el: HTMLElement): Mover {
   if (!mover) {
     const options = { duration: 0.5, ease: "power3.out" };
     gsap.set(el, { transformPerspective: 900 });
+    el.dataset["leans"] = "";
     mover = {
       x: gsap.quickTo(el, "rotationY", options),
       y: gsap.quickTo(el, "rotationX", options),

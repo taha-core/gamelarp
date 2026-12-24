@@ -133,11 +133,7 @@ const PIECES: Record<Effect, number> = {
   rain: 16,
 };
 
-/**
- * The air in a game's scene: a pool of light, one low layer and a handful of pieces that drift
- * through it (games.css). The pieces are only there while it is `live`, the scene being shown, and
- * stand still while that is off screen, in a hidden tab or `paused`.
- */
+/** The air in a game's scene. */
 export const Atmosphere = memo(function Atmosphere({
   game,
   cut,
@@ -151,23 +147,42 @@ export const Atmosphere = memo(function Atmosphere({
   live?: boolean;
   paused: boolean;
 }) {
+  const effect = figure?.scene?.air ?? posterOf(game)?.effect;
+  if (!effect) return null;
+  const style = figure ? sceneStyle(figure) : posterStyle(game, cut);
+  return <Air effect={effect} style={style} live={live} paused={paused} />;
+});
+
+/**
+ * A pool of light, one low layer and a handful of pieces that drift through it (games.css). The
+ * pieces are only there while it is `live`, the scene being shown, and stand still while that is
+ * off screen, in a hidden tab or `paused`.
+ */
+export function Air({
+  effect,
+  style,
+  live,
+  paused,
+}: {
+  effect: Effect;
+  style: CSSProperties | undefined;
+  live: boolean;
+  paused: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [seen, setSeen] = useState(true);
-  const effect = figure?.scene?.air ?? posterOf(game)?.effect;
 
   useEffect(() => {
-    if (!ref.current) return;
     const watcher = new IntersectionObserver(([entry]) => setSeen(entry?.isIntersecting ?? true));
-    watcher.observe(ref.current);
+    watcher.observe(ref.current!);
     return () => watcher.disconnect();
-  }, [effect]);
+  }, []);
 
-  if (!effect) return null;
   return (
     <div
       ref={ref}
       className={`air ${effect}${live ? " live" : ""}${paused || !seen || !live ? " still" : ""}`}
-      style={figure ? sceneStyle(figure) : posterStyle(game, cut)}
+      style={style}
       aria-hidden="true"
     >
       <b className="air-light" />
@@ -193,4 +208,4 @@ export const Atmosphere = memo(function Atmosphere({
       ))}
     </div>
   );
-});
+}

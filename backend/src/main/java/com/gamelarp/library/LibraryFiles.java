@@ -14,13 +14,16 @@ import com.gamelarp.library.LibraryRequests.Session;
 import com.gamelarp.library.ShelfService.Mark;
 import com.gamelarp.library.ShelfService.Shelf;
 import com.gamelarp.library.ShelfService.Tag;
+import com.gamelarp.web.RateLimit;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.text.Normalizer;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -32,10 +35,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
@@ -65,15 +70,17 @@ public class LibraryFiles {
     private final GameCatalog catalog;
     private final ObjectMapper mapper;
     private final JdbcClient db;
+    private final RateLimit limits;
 
     public LibraryFiles(LibraryService library, LibraryRepository entries, ShelfService shelf, GameCatalog catalog,
-                        ObjectMapper mapper, JdbcClient db) {
+                        ObjectMapper mapper, JdbcClient db, RateLimit limits) {
         this.library = library;
         this.entries = entries;
         this.shelf = shelf;
         this.catalog = catalog;
         this.mapper = mapper;
         this.db = db;
+        this.limits = limits;
     }
 
     // --- Export ----------------------------------------------------------------------------------
@@ -190,6 +197,7 @@ public class LibraryFiles {
     /** A preview does the whole import and then takes it back, so it can't promise something else. */
     @Transactional
     public Report run(long userId, Import request) {
+        limits.check("import:" + userId, 40, Duration.ofHours(1));
         List<Line> lines = request.format().equals("csv") ? readCsv(request.content()) : readJson(request.content());
         if (lines.size() > MAX_ROWS) {
             throw error(HttpStatus.BAD_REQUEST, "That file has " + lines.size() + " games. The limit is " + MAX_ROWS + ".");
@@ -245,7 +253,7 @@ public class LibraryFiles {
 
     private Outcome apply(long userId, String slug, Item item, Policy policy) {
         String before = fingerprint(userId, slug);
-        boolean known = entries.existsByUserIdAndGameSlug(userId, slug);
+        boolean known = entries.exists(userId, slug);
         if (policy == Policy.SKIP && !before.equals(NOTHING)) {
             return Outcome.SKIPPED;
         }
@@ -426,6 +434,10 @@ public class LibraryFiles {
     }
 
     private String problem(Item item) {
+        if (item == null || Stream.of(item.tags(), item.playthroughs(), item.sessions()).filter(Objects::nonNull)
+                .flatMap(List::stream).anyMatch(Objects::isNull)) {
+            return "Some of the values are not valid";
+        }
         if (item.slug() == null && item.title() == null) {
             return "No slug or title";
         }
@@ -437,11 +449,21 @@ public class LibraryFiles {
             return "The note is longer than 2000 characters";
         }
         for (SessionLine s : item.sessions() == null ? List.<SessionLine>of() : item.sessions()) {
-            if (s.playedOn() == null || s.playedOn().isAfter(LocalDate.now().plusDays(1)) || s.minutes() < 1 || s.minutes() > 1440) {
+            if (s.playedOn() == null || !possible(s.playedOn()) || s.minutes() < 1 || s.minutes() > 1440) {
                 return "A session needs a day in the past and 1 to 1440 minutes";
             }
         }
+        for (RunLine r : item.playthroughs() == null ? List.<RunLine>of() : item.playthroughs()) {
+            if (r.startedOn() != null && !possible(r.startedOn()) || r.completedOn() != null && !possible(r.completedOn())) {
+                return "A playthrough needs days in the past";
+            }
+        }
         return null;
+    }
+
+    /** The same days as on the site: see PlayerClock.requirePast. */
+    private static boolean possible(LocalDate day) {
+        return day.getYear() >= 1970 && !day.isAfter(LocalDate.now(ZoneOffset.UTC).plusDays(1));
     }
 
     private List<Line> readCsv(String content) {

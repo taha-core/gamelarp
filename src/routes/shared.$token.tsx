@@ -1,6 +1,7 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { GameCard } from "@/components/GameCard";
+import { GonePage } from "@/components/LostPage";
 import { RecapView } from "@/components/library/RecapView";
 import { Page } from "@/components/Page";
 import { resolveGames } from "@/data/catalog";
@@ -35,20 +36,18 @@ function SharedPage() {
     retry: false,
   });
   const data = shared.data;
+  if (shared.isError) {
+    return (
+      <GonePage
+        query={shared}
+        title="This link is closed"
+        text="Ask whoever sent it for a new one"
+      />
+    );
+  }
   return (
     <Page className="shared" key={shared.status}>
       {shared.isPending && <div className="wrap page-head" role="status" aria-label="Loading" />}
-      {shared.isError && (
-        <div className="wrap page-head">
-          <div className="empty">
-            <h1 className="display">This link is closed</h1>
-            <p>{shared.error.message}</p>
-            <Link className="btn" to="/">
-              Go home
-            </Link>
-          </div>
-        </div>
-      )}
       {data?.kind === "collection" && (
         <>
           <header className="wrap page-head">

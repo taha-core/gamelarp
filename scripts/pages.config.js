@@ -14,8 +14,9 @@ const edits = {
   "src/router.tsx": ["createRouter({", `createRouter({ basepath: "${base}",`],
 };
 
-// This site has no server to ask.
-site.plugins = site.plugins.filter((plugin) => plugin.name !== "early-answers");
+// This site has no server to ask, and GitHub packs the files itself.
+const server = ["early-answers", "packed-copies"];
+site.plugins = site.plugins.filter((plugin) => !server.includes(plugin.name));
 
 export default mergeConfig(site, {
   root,

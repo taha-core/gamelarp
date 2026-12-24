@@ -6,7 +6,7 @@ import java.sql.SQLException;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
-import org.springframework.orm.jpa.JpaSystemException;
+import org.springframework.jdbc.UncategorizedSQLException;
 
 class ApiExceptionHandlerTest {
 
@@ -14,9 +14,9 @@ class ApiExceptionHandlerTest {
 
     @Test
     void mysqlCheckConstraintViolationIsA400() {
-        // What Hibernate + Spring produce when a MySQL CHECK constraint refuses an insert.
+        // What Spring makes of a MySQL CHECK constraint that refuses an insert.
         var sql = new SQLException("Check constraint 'chk_reviews_body' is violated.", "HY000", 3819);
-        var e = new JpaSystemException(new RuntimeException("could not execute statement", sql));
+        var e = new UncategorizedSQLException("insert", "INSERT INTO reviews ...", sql);
 
         var response = handler.database(e);
 

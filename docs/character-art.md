@@ -77,6 +77,25 @@ the next one in the order of reviews. `CAST` in `src/data/figures.ts` is the row
 
 To take one away, delete its entry in `figures.json` and its files.
 
+## The panels of Pick your pain
+
+Five games for each pain level stand in its panel on the home page. `PICKED` in `src/data/pain-levels.ts` lists
+them, the first one opens the panel, and each has its files in the game's own picture folder:
+
+| File                                            | What it is                                       |
+| ----------------------------------------------- | ------------------------------------------------ |
+| `panel-960.webp`, `panel-1600.webp`             | Half of the banner, without the figure           |
+| `panel-front-960.webp`, `panel-front-1600.webp` | The figure alone, transparent, in the same place |
+
+They were made the same way as the figures above, from the banner on the game's Steam page. The games of `SMALL`
+have no larger banner, so they only have the first size. What each panel may show follows from the pain level a
+game has at that moment: one that is archived or gets another level leaves the panel, and when fewer than three
+are left, banners of other games of the level fill it.
+
+To put in another game, add its two layers and an entry with `at`, the place of the figure from 0 (left) to 1.
+The figure has to stand in the upper half of the picture, because the words cover the lower one. `npm test` finds
+a missing file, a game on the wrong level and one that is shown twice.
+
 ## Where it stands
 
 Each entry in `src/data/posters.ts` has its own position:

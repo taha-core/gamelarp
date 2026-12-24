@@ -125,15 +125,14 @@ export function ReviewForm({
 
       <div className="fld wide">
         <span>Your rating</span>
-        <div className="stars" role="radiogroup" aria-label="Star rating">
+        <div className="stars" role="group" aria-label="Star rating">
           {[1, 2, 3, 4, 5].map((star) => {
             const lit = star <= (hoverRating || rating);
             return (
               <button
                 key={star}
                 type="button"
-                role="radio"
-                aria-checked={rating === star}
+                aria-pressed={rating === star}
                 aria-label={`${star} ${star === 1 ? "star" : "stars"}`}
                 className={`star-btn${lit ? " lit" : ""}`}
                 onMouseEnter={() => setHoverRating(star)}

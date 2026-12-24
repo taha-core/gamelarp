@@ -3,7 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useState } from "react";
 import { GameArt } from "@/components/GameArt";
-import { LostPage } from "@/components/LostPage";
+import { GonePage } from "@/components/LostPage";
 import { Page } from "@/components/Page";
 import { PlayerLine } from "@/components/community/PlayerName";
 import { PostMenu, Reactions, Spoilable } from "@/components/community/PostTools";
@@ -22,12 +22,7 @@ function ThreadPage() {
   const id = Number(Route.useParams().id);
   const thread = useQuery({ ...threadQueryOptions(id), enabled: Number.isInteger(id) });
   if (thread.isError || !Number.isInteger(id)) {
-    return (
-      <LostPage
-        title="Discussion not found"
-        text={thread.error?.message ?? "That discussion is gone"}
-      />
-    );
+    return <GonePage query={thread} title="Discussion not found" text="That discussion is gone" />;
   }
   const data = thread.data;
   return (

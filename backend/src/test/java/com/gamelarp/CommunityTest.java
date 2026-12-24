@@ -6,12 +6,16 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.gamelarp.media.MediaStore;
 import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.core.userdetails.UserDetails;
 
@@ -20,6 +24,8 @@ class CommunityTest extends ApiTestBase {
     static final String REVIEW = """
             {"rating": 5, "vibe": "💀 Brutal", "authorName": "ignored", "body": "The first boss took me a whole evening.",
              "containsSpoilers": false, "asPlayer": true}""";
+
+    @Autowired MediaStore media;
 
     UserDetails cleo;
 
@@ -304,11 +310,33 @@ class CommunityTest extends ApiTestBase {
         BufferedImage stored = ImageIO.read(new java.io.ByteArrayInputStream(served.getContentAsByteArray()));
         assertThat(stored.getWidth()).isEqualTo(256);
         assertThat(stored.getHeight()).isEqualTo(256);
+        assertThat(served.getHeader("Cache-Control")).contains("max-age=2592000", "immutable");
+        assertThat(get(null, "/media/" + MediaStore.thumb(name)).status()).isEqualTo(200);
         for (String outside : new String[] {"/media/..%2f..%2fapplication.properties", "/media/none.jpg"}) {
             assertThat(get(null, outside).status()).isIn(400, 404);
         }
         delete(ada, "/api/me/profile/avatar").is(200);
         assertThat(get(null, "/media/" + name).status()).isEqualTo(404);
+    }
+
+    /** Uploads were files in DATA_DIR/media once. */
+    @Test
+    void picturesFromBeforeMoveIntoTheDatabase() throws Exception {
+        Path folder = Files.createDirectories(Path.of("target/test-data/media"));
+        // The other one is no small picture: names are random, and some end like that.
+        for (String name : new String[] {"old", "other-s"}) {
+            Files.write(folder.resolve(name + ".jpg"), new byte[] {1, 2, 3});
+            Files.write(folder.resolve(name + "-s.jpg"), new byte[] {4});
+        }
+        for (String name : new String[] {"old", "other-s", "lost"}) {
+            db.sql("INSERT INTO media (name, kind, width, height, bytes) VALUES (?, 'AVATAR', 256, 256, 3)").param(name + ".jpg").update();
+        }
+        media.fetchOldFiles();
+        for (String name : new String[] {"old", "other-s"}) {
+            assertThat(media.content(name + ".jpg")).hasValue(new byte[] {1, 2, 3});
+            assertThat(media.content(name + "-s.jpg")).hasValue(new byte[] {4});
+        }
+        assertThat(get(null, "/media/lost.jpg").status()).isEqualTo(404);
     }
 
     int upload(String what, byte[] content) throws Exception {

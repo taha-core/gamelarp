@@ -31,6 +31,26 @@ export default async function ({ page, step }) {
       ok(shown, `part of slide ${i + 1} is hidden`);
     }
   });
+  await step("Pick your pain answers at once", async () => {
+    await tab.eval(`document.querySelector(".hurt").scrollIntoView({ behavior: "instant" })`);
+    await tab.click("Level 4, ", ".hurt");
+    await tab.until(
+      `[...document.querySelectorAll('.hurt-cards .pain')].every((bar) => bar.dataset.pain === "4")`,
+      "the cards of level 4",
+    );
+    ok(!(await tab.has("Stop changing games", ".hurt")), "a pause button with nothing to pause");
+    equal(await tab.eval(`document.querySelectorAll(".hurt-air canvas").length`), 0, "moving air");
+    await tab.click("Test my luck");
+    await tab.until(`document.querySelector(".luck[data-open] .pain").dataset.pain === "4"`);
+    const all = `[...document.querySelectorAll(".luck :is(h3, dd, a, button, .luck-cover img)")]`;
+    await tab.until(
+      `${all}.every((el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true }))`,
+      "the drawn game",
+    );
+    await tab.press("Escape");
+    await tab.until(`!document.querySelector(".luck")`, "the panels to come back");
+    await tab.eval("scrollTo(0, 0)");
+  });
   await step("the art doesn't follow the pointer", async () => {
     const at = `[".drift", ".slide.on .character"]
       .map((el) => getComputedStyle(document.querySelector(el)).transform).join()`;

@@ -48,8 +48,9 @@ class LoginProvider extends DaoAuthenticationProvider {
         String address = login.getDetails() instanceof Details details ? details.address() : "";
         String email = login.getName().trim().toLowerCase(Locale.ROOT);
         String key = "login:" + email + "|" + address;
-        // Fewer tries from one place than in total, so a stranger can't easily lock a player out.
-        if (!limits.allow(key, 10, WINDOW) || !limits.allow("login:" + email, 50, WINDOW)) {
+        // Fewer tries from one place than in total, so a stranger can't easily lock a player out. The first
+        // one stops a list of addresses with one password each.
+        if (!limits.allowAddress("logins", address, 100, WINDOW) || !limits.allow(key, 10, WINDOW) || !limits.allow("login:" + email, 50, WINDOW)) {
             throw new LockedException("Too many tries. Wait 15 minutes, or reset your password.");
         }
         Authentication done = super.authenticate(login);

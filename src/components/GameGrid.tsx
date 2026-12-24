@@ -33,6 +33,7 @@ export function GameGrid({ games, list, isWide, shown, onShow }: GameGridProps) 
 
   return (
     <>
+      <h2 className="sr-only">Games</h2>
       <ul className="grid" ref={list} data-cards="">
         {games.slice(0, count).map((game, i) => {
           const wide = isWide?.(i) ?? false;
