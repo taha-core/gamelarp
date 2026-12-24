@@ -10,6 +10,7 @@ import {
   type CSSProperties,
 } from "react";
 import { NextChallenge } from "@/components/home/NextChallenge";
+import { PainMark } from "@/components/home/PainMark";
 import { PainMeter } from "@/components/home/PainMeter";
 import { PanelDeck, PanelRow, useShows } from "@/components/home/PainPanels";
 import { BY_LEVEL, LEVELS, toneOf } from "@/data/pain-levels";
@@ -116,6 +117,7 @@ export function PickYourPain() {
           Pick your pain
         </h2>
         <p className="lead">How much suffering are you signing up for?</p>
+        <PainMark level={level} locked={locked || rolling} onOpen={panels.onOpen} />
       </header>
       <div className="hurt-stage">
         <div className="hurt-panels" inert={rolling} data-art-holder="">

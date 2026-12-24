@@ -24,15 +24,13 @@ import {
   type PainLevel,
 } from "@/data/pain-levels";
 import { NO_FILTERS } from "@/lib/library-search";
-import { rowLayout, type Place } from "@/lib/pain-row";
+import { INTENT, rowLayout, type Place } from "@/lib/pain-row";
 import { carryArt } from "@/motion/carry-art";
 import { gsap } from "@/motion/core";
 import { finePointer, motionOn } from "@/motion/prefs";
 
 /** How long a picture may take to arrive before its game comes on without it. */
 const PATIENCE = 4000;
-/** A pointer on its way across the row opens nothing. */
-const INTENT = 70;
 
 /** Which of its games one panel shows. */
 interface Show {

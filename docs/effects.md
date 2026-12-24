@@ -33,6 +33,12 @@ or fog. Another level turns the old numbers into its own, so one air becomes the
 - `lib/pain-row.ts` works out how wide the panels are and how the handle sticks to a level.
 - A panel is always as large as an open one and is only cut to size, with transforms. Setting its width would
   make the browser lay out and draw all five again in every frame.
+- The G over the panels (`home/PainMark.tsx`) is the letter from the logo in five slabs, one for each level. Up
+  and down picks a slab, sideways pulls the stack apart, and a click locks the level, as it does on a panel.
+  `stackUp` and `slabAt` in `lib/pain-row.ts` belong together: a slab stays where it is until the pointer gets to
+  it, so what is pointed at is always what lights up. The drawing is fixed (`data/pain-mark.json`). It comes from
+  a figure made with [Hairline](https://github.com/lucasmarkes/hairline) by Lucas Marques, whose code isn't part
+  of the site.
 - Phones and windows below 1000 pixels get one card at a time, which the browser scrolls, with a few flecks in
   plain CSS instead of the canvas. Only the open card and the two beside it load their art.
 - Everything stands still while the section is off screen. On a machine that can't keep up the canvas gets fewer

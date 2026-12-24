@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { GAMES } from "@/data/catalog";
 import { LINEUP } from "@/data/lineup";
 import { BY_LEVEL, FEATURED, LEVELS, panelUrl } from "@/data/pain-levels";
-import { pull, rowLayout } from "@/lib/pain-row";
+import { SLAB, pull, rowLayout, slabAt, stackUp } from "@/lib/pain-row";
 
 const PUBLIC = path.resolve("backend/src/main/resources/public");
 const PLACES = [0, 1, 2, 3, 4];
@@ -61,6 +61,23 @@ describe("Pick your pain", () => {
         }
       }
     }
+  });
+
+  it("opens the G at the slab that is pointed at, and keeps that under the pointer", () => {
+    for (const picked of PLACES) {
+      for (const apart of [0, 0.5, 1]) {
+        const heights = stackUp(picked, apart);
+        heights.forEach((height, i) => {
+          expect(height).toBeGreaterThan(i ? heights[i - 1]! + SLAB : 0);
+          // Pointed at where it is drawn, it is picked, and still is when the stack has moved.
+          const pointer = height + SLAB / 2;
+          expect(slabAt(pointer, picked, apart)).toBe(i);
+          expect(slabAt(pointer, i, apart)).toBe(i);
+          expect(slabAt(pointer, i, 1)).toBe(i);
+        });
+      }
+    }
+    expect([slabAt(-20, 2, 1), slabAt(500, 2, 1)]).toEqual([0, 4]);
   });
 
   it("holds the handle of the meter on a level and hurries between two", () => {

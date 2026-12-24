@@ -19,6 +19,9 @@ const ALL = `(() => {
 })()`;
 const OPEN = ":is(.hurt-copies, .hurt-deck) > [data-open]";
 const GAME = `document.querySelector("${OPEN} .hurt-game span").textContent`;
+/** The level whose slab of the G is lit, and how high the top slab stands. */
+const LIT = `[...document.querySelectorAll(".hurt-g g")].findIndex((el) => el.matches(".on")) + 1`;
+const TOP = `-document.querySelector(".hurt-g g:last-of-type").transform.baseVal[0].matrix.f`;
 const LUCK = `(() => {
   const luck = document.querySelector(".luck[data-open]");
   return luck && {
@@ -48,6 +51,15 @@ export default async function ({ page, step }) {
     })()`);
     await mouse("mouseMoved", x, y);
   };
+  /** Brings the G into view and finds the side of a slab: at its left end, in front or at its right end. */
+  const slab = (level, at = "front", where = tab) =>
+    where.eval(`(() => {
+      const el = document.querySelectorAll(".hurt-g g")[${level - 1}];
+      el.scrollIntoView({ block: "center", behavior: "instant" });
+      const { left, bottom, width } = el.getBoundingClientRect();
+      const [x, up] = ${JSON.stringify({ left: [0.03, 0.33], front: [0.5, 0.035], right: [0.97, 0.3] }[at])};
+      return [left + x * width, bottom - up * width];
+    })()`);
 
   await step("it starts on level 3, and every part of it says so", async () => {
     await tab.goto("/");
@@ -62,6 +74,24 @@ export default async function ({ page, step }) {
     await mouse("mouseMoved", 720, 100);
     await sleep(400);
     await on(5);
+  });
+  await step("the G opens the level whose slab is pointed at", async () => {
+    for (const level of [2, 5, 1, 4]) {
+      await mouse("mouseMoved", ...(await slab(level)));
+      await on(level);
+      equal(await tab.eval(LIT), level, "the slab that is lit");
+      await mouse("mouseMoved", 300, 90);
+      await sleep(700); // it closes again
+    }
+  });
+  await step("sideways the G is pulled apart, and stays on its level", async () => {
+    await mouse("mouseMoved", ...(await slab(2, "left")));
+    await on(2);
+    await tab.until(`${TOP} < 78`, "the stack to close");
+    await mouse("mouseMoved", ...(await slab(2, "right")));
+    await tab.until(`${TOP} > 88`, "the stack to open");
+    await on(2);
+    await bring();
   });
   await step("a quick run across ends on the panel under the pointer", async () => {
     const y = await tab.eval(
@@ -87,6 +117,19 @@ export default async function ({ page, step }) {
     equal(await tab.eval(`document.querySelector(".hurt-slot[data-peek]").dataset.level`), "4");
     await tab.click("Level 4, ", ".hurt");
     await on(4);
+  });
+  await step("then the G only shows what it points at, until it is clicked too", async () => {
+    for (const level of [1, 4]) {
+      const [x, y] = await slab(level);
+      await mouse("mouseMoved", x, y);
+      await sleep(500);
+      equal(await tab.eval(LIT), level, "the slab that is lit");
+      await on(5 - level);
+      for (const type of ["mousePressed", "mouseReleased"])
+        await mouse(type, x, y, { button: "left", clickCount: 1 });
+      await on(level);
+    }
+    await bring();
   });
   await step("the arrow keys go from panel to panel, and along the meter", async () => {
     await tab.eval(`document.querySelectorAll(".hurt-pick")[3].focus()`);
@@ -142,6 +185,14 @@ export default async function ({ page, step }) {
     equal(await tab.eval(GAME), name, "the game that was left");
   });
 
+  await step("passing over the G doesn't draw another game", async () => {
+    await tab.goto("/");
+    await tab.click("Test my luck");
+    const { name } = await tab.until(LUCK, "a game");
+    await mouse("mouseMoved", ...(await slab(1)));
+    await sleep(500);
+    equal((await tab.eval(LUCK))?.name, name, "the game that was drawn");
+  });
   await step("Test my luck draws games of the level, never one twice in a row", async () => {
     await player(tab);
     await tab.goto("/");
@@ -216,6 +267,15 @@ export default async function ({ page, step }) {
     // The outer two are out of sight, so their art isn't loaded.
     const art = [false, true, true, true, false];
     equal(seen, { middle: 195, wide: true, neighbours: true, page: 390, art, small: [] });
+  });
+  await step("a tap on the G picks a level", async () => {
+    for (const level of [5, 3]) {
+      const [x, y] = await slab(level, "front", phone);
+      await phone.call("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+      await phone.call("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await on(level, phone);
+    }
+    await bring(phone);
   });
   /** Puts a finger down at `from`, moves it to `to` and lifts it. */
   const swipe = async (from, to, y) => {

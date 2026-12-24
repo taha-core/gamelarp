@@ -66,10 +66,10 @@ Animations start switched off when the system asks for reduced motion. On Window
 **Settings → Accessibility → Visual effects → Animation effects**. The site then says so and offers
 to turn them on, and the **Motion** switch in the footer changes it at any time.
 
-**Pick your pain** on the home page is a level select: five panels, a meter, a game drawn at random and a row of
-suggestions, all following one pain level. The counts, the games and the links come from the catalog, so an
-edit in Admin shows up there. Its colours and picked games are in `src/data/pain-levels.ts`;
-[docs/effects.md](docs/effects.md#pick-your-pain) says how it works.
+**Pick your pain** on the home page is a level select: five panels, the logo's G in five slabs, a meter, a game
+drawn at random and a row of suggestions, all following one pain level. The counts, the games and the links come
+from the catalog, so an edit in Admin shows up there. Its colours and picked games are in
+`src/data/pain-levels.ts`; [docs/effects.md](docs/effects.md#pick-your-pain) says how it works.
 
 After adding a game's `cover.jpg`, `hero.jpg` and screenshots, run `node scripts/make-art.mjs` (needs
 ffmpeg). It makes the smaller WebP copies the pages load and updates `art.json`. Most games only have

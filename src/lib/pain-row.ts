@@ -4,6 +4,9 @@ export interface Place {
   share: number;
 }
 
+/** How long a pointer rests on a panel or a slab to open it. One on its way across opens nothing. */
+export const INTENT = 70;
+
 const OPEN = 0.45;
 /** A closed panel that is pointed at while another one is locked open. */
 const PEEK = 0.2;
@@ -34,3 +37,24 @@ export function pull(at: number, count = 5): number {
   const off = (held - nearest) * 2; // -1 to 1, halfway to the next level on either side
   return nearest + (Math.sign(off) * Math.abs(off) ** 2.4) / 2;
 }
+
+/** The G in five slabs (PainMark), in the units of its drawing: how tall one is, and the air under it. */
+export const SLAB = 8.3;
+const AIR = 6;
+const CLOSED = [0, 1, 2, 3, 4].map((i) => AIR + i * (SLAB + AIR));
+/** How much more air there is where the stack opens. `apart` is how far it is pulled, from 0 to 1. */
+const opening = (apart: number) => 12 + 18 * apart;
+
+/** How high the slabs stand: the stack opens over the one that is `picked`, or under the top one. */
+export const stackUp = (picked: number, apart: number): number[] =>
+  CLOSED.map((foot, i) => (i > Math.min(picked, 3) ? foot + opening(apart) : foot));
+
+/**
+ * The slab at `height`: its side, or its top, which shows in the air over it. The upper ones are
+ * looked for where they hang, so each stays there until the pointer gets to it and it comes down.
+ */
+export const slabAt = (height: number, picked: number, apart: number): number =>
+  Math.max(
+    1,
+    CLOSED.filter((foot, i) => (i > picked ? foot + opening(apart) : foot) <= height).length,
+  ) - 1;
