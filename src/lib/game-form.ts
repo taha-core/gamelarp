@@ -1,6 +1,6 @@
 import { aliasesOf, filedUnder, type Game, type GenreSlug } from "@/data/catalog";
 import { factsOf, type PlayMode } from "@/data/facts";
-import rawTrailers from "@/data/trailers.json";
+import trailers from "@/data/trailers.json";
 
 /** A game as the admin form holds it: everything typed is text, lists are one item per line. */
 export interface GameForm {
@@ -48,7 +48,6 @@ const digits = (text: string | undefined) => /\d+/.exec(text ?? "")?.[0] ?? "";
 
 export function toForm(game: Game | null): GameForm {
   const facts = game ? factsOf(game) : undefined;
-  const trailers = rawTrailers as Record<string, { name: string; hls: string }>;
   const trailer = game ? (game.trailer ?? filedUnder(trailers, game.slug)) : undefined;
   return {
     title: game?.title ?? "",

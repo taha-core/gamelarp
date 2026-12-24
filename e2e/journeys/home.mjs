@@ -64,7 +64,10 @@ export default async function ({ page, step }) {
     equal(await tab.eval(`${stops}.length`), 6, "Tab stops: five levels and one cover");
     const covers = `[...document.querySelectorAll(".levels li")].map((li) =>
       [...li.querySelectorAll("a:not(.level-link)")])`;
-    equal(await tab.eval(`${covers}.flat().length`), 300, "covers");
+    // One cover stands for four games.
+    const wanted = `[...document.querySelectorAll(".level-count b")]
+      .reduce((sum, b) => sum + Math.ceil(Number(b.innerText) / 4), 0)`;
+    equal(await tab.eval(`${covers}.flat().length`), await tab.eval(wanted), "covers");
     equal(await tab.eval(`${covers}.flat().filter((a) => !a.ariaLabel).length`), 0, "unnamed");
     await tab.eval(`${covers}[0][0].focus()`);
     const at = `(() => { const all = ${covers};

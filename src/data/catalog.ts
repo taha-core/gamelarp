@@ -32,6 +32,10 @@ export interface QuickPickGroup {
   games: string[];
 }
 
+/**
+ * The description, store page, requirements, trailer and all but the first screenshot arrive with
+ * loadDetails (details.ts). Until then they are missing, whatever the types say.
+ */
 export interface Game {
   slug: string;
   title: string;
@@ -68,6 +72,8 @@ export interface Game {
 export interface CatalogData {
   /** The opening scene of the home page. */
   featured?: string[];
+  /** How many screenshots all games have together. */
+  shots?: number;
   /** Home page sections that are left out. */
   hidden?: string[];
   /** Old addresses of games: "old-slug" → "slug". */
@@ -79,12 +85,14 @@ export interface CatalogData {
   games: Game[];
 }
 
-const { catalog, archived, moved } = layOver(rawCatalog as CatalogData, overlay);
+const { catalog, archived, moved } = layOver(rawCatalog, overlay);
 export const CATALOG = catalog;
 
 export const GENRES: readonly GenreInfo[] = CATALOG.genres;
 export const GAMES: readonly Game[] = CATALOG.games;
-export const TOTAL_SCREENSHOTS = GAMES.reduce((sum, g) => sum + g.screenshots.length, 0);
+/** Counted at build time: the lists only carry the first one of each game. */
+export const TOTAL_SCREENSHOTS =
+  CATALOG.shots ?? GAMES.reduce((sum, g) => sum + g.screenshots.length, 0);
 
 /** Archived games are in here as well: a player's history can point at one. */
 const GAME_MAP = new Map<string, Game>([...GAMES, ...archived].map((g) => [g.slug, g]));
@@ -136,10 +144,19 @@ export function withoutEmoji(text: string): string {
   return text.replace(/[\p{Extended_Pictographic}\uFE0F]/gu, "").trim();
 }
 
-/** The banner at full width, at about half the weight of the original JPG. */
+/** The banner at full width, for our own art at about half the weight of the original JPG. */
 export const heroWebp = (game: Game) =>
   game.heroUrl &&
-  (isUpload(game.heroUrl) ? game.heroUrl : game.heroUrl.replace(/\.jpg$/, "-1920.webp"));
+  (isUpload(game.heroUrl) || isSteam(game.heroUrl)
+    ? game.heroUrl
+    : game.heroUrl.replace(/\.jpg$/, "-1920.webp"));
+
+/** Most games have their large pictures on Steam's servers, and only small copies here. */
+export const isSteam = (url: string) => url.startsWith("https://shared.akamai.steamstatic.com/");
+
+/** Steam's own small copy of a screenshot, for the browser to pick from. */
+export const steamShots = (url: string) =>
+  isSteam(url) ? `${url.replace(".1920x1080.", ".600x338.")} 600w, ${url} 1920w` : undefined;
 
 /** Uploads come with one small copy (x-s.jpg) instead of the WebP copies made at build time. */
 export const isUpload = (url: string) => url.includes("/media/");
@@ -199,7 +216,7 @@ export const plain = (text: string) =>
 export const aliasesOf = (game: Game): string[] =>
   game.aliases ?? filedUnder(rawAliases as Record<string, string[]>, game.slug) ?? [];
 
-/** What a game is searched by, prepared once: 300 games on every letter adds up. */
+/** What a game is searched by, prepared once: the whole catalog on every letter adds up. */
 const SEARCH_TEXT = new Map<string, { title: string; aliases: string[]; all: string }>();
 function searchText(game: Game) {
   let text = SEARCH_TEXT.get(game.slug);

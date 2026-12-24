@@ -24,7 +24,7 @@ export default async function ({ page, step, site }) {
   });
   await step("the library filters, sorts and finds without a server", async () => {
     await tab.goto("/library");
-    equal(await tab.eval(`document.querySelector(".library-count b").innerText`), "300", "games");
+    equal(await tab.eval(`document.querySelector(".library-count b").innerText`), "1318", "games");
     await tab.click("Most pain", ".filters");
     await tab.until(`location.search.includes("sort=")`);
     await tab.fill("Search the library", "fromsoftware");
@@ -48,7 +48,7 @@ export default async function ({ page, step, site }) {
       }
       return result;
     });
-    equal(loaded, [300, true, true, true], "cards and pictures");
+    equal(loaded, [1318, true, true, true], "cards and pictures");
   });
   await step("a game's gallery, genres, comparison and PC check work", async () => {
     await tab.goto("/games/elden-ring");

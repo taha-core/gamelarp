@@ -40,7 +40,8 @@ public class SecurityConfig {
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
             "font-src 'self' https://fonts.gstatic.com",
             // The moving logo turns its own outline into a blob: picture in the browser.
-            "img-src 'self' data: blob:",
+            // Steam has the large banners and screenshots of most games.
+            "img-src 'self' data: blob: https://shared.akamai.steamstatic.com",
             // Trailers, once somebody asks for one.
             "media-src 'self' https://video.akamai.steamstatic.com",
             "connect-src 'self'",

@@ -40,6 +40,27 @@
     --on-screen: 0.5;
   }
 }
+/* A figure cut out of the banner, in front of the rest of it. A little larger, so that its own edges
+   stay off the screen when it moves further than the banner does. */
+.poster .front {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  scale: 1.04;
+}
+[data-motion="on"] .front:not(.here) {
+  opacity: 0;
+}
+[data-motion="on"] .front.here {
+  animation: step-forward 0.9s var(--out) backwards;
+}
+@keyframes step-forward {
+  from {
+    opacity: 0;
+    translate: 0 7%;
+    scale: 1.14;
+  }
+}
 /* A background of its own, for a game whose character stands in front. */
 .poster.behind img {
   object-position: var(--at, 50% 50%);
@@ -589,7 +610,7 @@
 .gcard-frame .character {
   inset: auto auto 0 50%;
   z-index: 0;
-  height: 108%;
+  height: calc(var(--tall, 108) * 1%);
   max-width: none;
   translate: calc(var(--face) * -100%) 0;
   opacity: 0;

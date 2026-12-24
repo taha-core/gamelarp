@@ -2,6 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from "vite";
+import { gameDetails } from "./scripts/split-catalog.ts";
 
 // The Spring Boot backend (see backend/). In development, Vite serves the React app on
 // http://localhost:5173 and forwards API and image requests to Spring Boot.
@@ -29,6 +30,7 @@ const earlyAnswers: Plugin = {
 export default defineConfig({
   plugins: [
     earlyAnswers,
+    gameDetails(),
     // Generates src/routeTree.gen.ts from the files in src/routes and code-splits each page.
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
     react(),

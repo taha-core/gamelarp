@@ -188,6 +188,7 @@ class AdminTest extends ApiTestBase {
     void theFormRefusesWhatWouldBreakAPage() throws Exception {
         for (String broken : new String[] {"{\"title\": \"\"}", "{\"pain\": 6}", "{\"year\": 1492}", "{\"genres\": [\"sports\"]}",
                 "{\"timeSink\": \"ages\"}", "{\"related\": [\"no-such-game\"]}", "{\"coverUrl\": \"https://elsewhere.example/x.jpg\"}",
+                "{\"heroUrl\": \"https://shared.akamai.steamstatic.com.elsewhere.example/store_item_assets/steam/apps/570/library_hero.jpg\"}",
                 "{\"coverUrl\": \"/images/../application.properties\"}", "{\"coverUrl\": \"/media/unknown.jpg\"}",
                 "{\"officialUrl\": \"javascript:alert(1)\"}", "{\"trailer\": {\"name\": \"x\", \"hls\": \"https://elsewhere.example/x.m3u8\"}}",
                 "{\"description\": \"" + "x".repeat(3001) + "\"}"}) {
@@ -198,6 +199,10 @@ class AdminTest extends ApiTestBase {
         for (String slug : new String[] {"Not A Slug", "../x", "", "a--b"}) {
             post(boss, "/api/admin/games", fresh(slug, game("Fine"))).is(400);
         }
+        // Games with their large pictures on Steam's servers can be edited like the others.
+        ObjectNode dota = get(boss, "/api/admin/games/dota-2").is(200).at("/game").deepCopy();
+        assertThat(dota.path("heroUrl").asText()).startsWith("https://shared.akamai.steamstatic.com/");
+        put(boss, "/api/admin/games/dota-2", change(0, dota.put("tagline", "Another tagline"))).is(200);
     }
 
     @Test
@@ -256,6 +261,7 @@ class AdminTest extends ApiTestBase {
         put(boss, "/api/admin/home", "{\"featured\": [\"no-such-game\"]}").is(400);
         put(boss, "/api/admin/home", "{\"featured\": []}").is(400);
         put(boss, "/api/admin/home", "{\"hidden\": [\"everything\"]}").is(400);
+        put(boss, "/api/admin/home", "{\"hidden\": [\"cast\"]}").is(200);
         put(boss, "/api/admin/home", "{\"trending\": [\"hades\", \"stray\"]}").is(200);
         assertThat(get(null, "/api/catalog").at("/home/trending/0").asText()).isEqualTo("hades");
         assertThat(get(null, "/api/catalog").at("/announcement").isNull()).isTrue();

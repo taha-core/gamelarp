@@ -36,6 +36,7 @@ const SECTIONS = [
   ["start", "Start here"],
   ["lanes", "Pick your lane"],
   ["picks", "Quick picks"],
+  ["cast", "Row of characters"],
   ["spill", "Invitation to review"],
 ] as const;
 

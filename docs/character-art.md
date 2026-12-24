@@ -59,6 +59,24 @@ A part that should trail behind, such as a cape, goes into its own file on the *
 `layers: [{ file: "cape", hangs: "48% 14%" }]`. A single flat picture is only moved as a whole, never
 bent.
 
+## The figures of the most reviewed games
+
+The games with the most reviews on Steam, beside the six above, have a figure too. They are listed in
+`src/data/figures.json`, and each has its files in the game's own picture folder:
+
+| File          | What it is                                           | Where it shows                          |
+| ------------- | ---------------------------------------------------- | --------------------------------------- |
+| `figure.webp` | The figure by itself, transparent                    | Library cards, the row on the home page |
+| `front.webp`  | The figure where it stands in the banner, 1920 × 620 | The top of the game's page              |
+| `behind.webp` | The banner without it, the gap painted in            | The top of the game's page              |
+
+They come from the banner on the game's Steam page, or from the cover when nobody is in the banner; those
+have `figure.webp` only and keep their banner as it is. A model cut them out and another one painted the
+gaps, both on this computer, and each was looked at. Games whose art shows no figure were passed over for
+the next one in the order of reviews. `CAST` in `src/data/figures.ts` is the row on the home page.
+
+To take one away, delete its entry in `figures.json` and its files.
+
 ## Where it stands
 
 Each entry in `src/data/posters.ts` has its own position:

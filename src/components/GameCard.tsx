@@ -2,8 +2,9 @@ import { Link } from "@tanstack/react-router";
 import { memo, useState } from "react";
 import { GameArt, PainBar } from "@/components/GameArt";
 import { LibraryControl } from "@/components/LibraryControl";
-import { Character } from "@/components/Poster";
+import { CardFigure, Character } from "@/components/Poster";
 import { getGenreLabel, type Game } from "@/data/catalog";
+import { figureOf } from "@/data/figures";
 import { cutoutOf } from "@/data/posters";
 import { STATUS_INFO, type LibraryStatus } from "@/lib/library";
 import { carryArt } from "@/motion/carry-art";
@@ -21,9 +22,10 @@ export const GameCard = memo(function GameCard({
 }) {
   const [stamp, setStamp] = useState<LibraryStatus | null>(null);
   const cut = cutoutOf(game);
+  const figure = cut ? undefined : figureOf(game);
   // Fetched when the card is first pointed at or tabbed to, not with the page.
   const [character, setCharacter] = useState<"waiting" | "wanted" | "lost">("waiting");
-  const want = () => setCharacter((now) => (cut && now === "waiting" ? "wanted" : now));
+  const want = () => setCharacter((now) => ((cut || figure) && now === "waiting" ? "wanted" : now));
   return (
     <article
       className={wide ? "gcard wide" : "gcard"}
@@ -40,6 +42,9 @@ export const GameCard = memo(function GameCard({
         />
         {cut && character === "wanted" && (
           <Character game={game} cut={cut} sizes="320px" onLost={() => setCharacter("lost")} />
+        )}
+        {figure && character === "wanted" && (
+          <CardFigure figure={figure} onLost={() => setCharacter("lost")} />
         )}
         <div className="gcard-over">
           <p>{game.tagline}</p>

@@ -3,6 +3,7 @@ import { FeaturedStage } from "@/components/home/FeaturedStage";
 import {
   FreshDrops,
   Lanes,
+  Cast,
   PainChart,
   PainWall,
   QuickPicks,
@@ -42,6 +43,7 @@ function HomePage() {
       {shown("start") && <StartHere />}
       {shown("lanes") && <Lanes />}
       {shown("picks") && <QuickPicks />}
+      {shown("cast") && <Cast />}
       {shown("spill") && <Spill />}
     </Page>
   );

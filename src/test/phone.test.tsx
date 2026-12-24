@@ -10,6 +10,7 @@ import {
   within,
 } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { GAMES } from "@/data/catalog";
 import { routeTree } from "@/routeTree.gen";
 
 // A phone that wants less motion (jsdom has no layout to animate). The site reads it at the start.
@@ -66,7 +67,8 @@ it("keeps the sheet, the button, the chips and the address together", async () =
   fireEvent.click(sheet.getByRole("button", { name: "Most pain" }));
   await waitFor(() => expect(search()).toMatchObject({ pain: "hard", sort: "pain" }));
   expect(history.length).toBe(1);
-  fireEvent.click(sheet.getByRole("button", { name: "Show 70 games" }));
+  const hard = GAMES.filter((game) => game.painBucket === "hard").length;
+  fireEvent.click(sheet.getByRole("button", { name: `Show ${hard} games` }));
 
   expect(screen.queryByRole("dialog", { name: "Filters" })).toBeNull();
   expect(screen.getByRole("button", { name: "Filters, 1 on" })).toBeVisible();

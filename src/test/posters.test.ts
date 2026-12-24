@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { getGameBySlug } from "@/data/catalog";
 import cutouts from "@/data/cutouts.json";
 import { LINEUP } from "@/data/lineup";
+import { CAST, figureOf, figureUrl, sceneOf, sceneStyle } from "@/data/figures";
+import figures from "@/data/figures.json";
 import { POSTERS, cutoutOf, posterStyle } from "@/data/posters";
 import { cutoutUrl } from "@/data/scene-files";
 
@@ -47,5 +49,36 @@ describe("the scenes of the featured games", () => {
         expect(existsSync(file), file).toBe(true);
       }
     }
+  });
+});
+
+describe("the figures of the most reviewed games", () => {
+  const list = Object.keys(figures).map((slug) => getGameBySlug(slug)!);
+
+  it("belong to games in the catalog that aren't featured already, a hundred together", () => {
+    expect(list.every(Boolean)).toBe(true);
+    expect(list.filter((game) => cutoutOf(game))).toEqual([]);
+    expect(list.length + LINEUP.length).toBeGreaterThanOrEqual(100);
+  });
+
+  it("have all their files", () => {
+    for (const game of list) {
+      const figure = figureOf(game)!;
+      const files = figure.scene ? (["figure", "front", "behind"] as const) : (["figure"] as const);
+      for (const file of files) {
+        const url = figureUrl(figure, file);
+        expect(existsSync(`backend/src/main/resources/public${url}`), url).toBe(true);
+      }
+    }
+  });
+
+  it("stand in front of the banner they came from, and never of an upload", () => {
+    const knight = getGameBySlug("hollow-knight")!;
+    expect(sceneStyle(sceneOf(knight)!)).toHaveProperty("--in-art");
+    expect(sceneOf({ ...knight, heroUrl: "/media/games/x.jpg" })).toBeUndefined();
+  });
+
+  it("fill the row on the home page", () => {
+    for (const slug of CAST) expect(figures).toHaveProperty(slug);
   });
 });

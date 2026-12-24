@@ -1,4 +1,4 @@
-import rawFacts from "./facts.json";
+import FACTS from "./facts.json";
 import { filedUnder, type Game } from "./catalog";
 
 // Facts from the store page (scripts/fetch-facts.mjs), apart from the catalog's own text. Pages
@@ -30,13 +30,6 @@ export interface GameFacts {
   /** Their names, when somebody listed them. */
   addons?: string[];
 }
-
-const FACTS = rawFacts as unknown as {
-  source: string;
-  region: string;
-  updated: string;
-  games: Record<string, GameFacts | undefined>;
-};
 
 export const FACTS_SOURCE = {
   name: FACTS.source,

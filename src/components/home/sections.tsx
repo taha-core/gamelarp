@@ -15,6 +15,7 @@ import {
   withoutEmoji,
   type Game,
 } from "@/data/catalog";
+import { CAST, figureOf, figureUrl, type Figure } from "@/data/figures";
 import { useFeature } from "@/hooks/use-features";
 import { useMedia } from "@/hooks/use-mobile";
 import { NO_FILTERS } from "@/lib/library-search";
@@ -22,6 +23,12 @@ import { carryArt } from "@/motion/carry-art";
 import { setGame } from "@/motion/backdrop";
 import { DESKTOP, ScrollTrigger, gsap, useMotion } from "@/motion/core";
 
+const FIGURES = resolveGames(CAST).flatMap((game) => {
+  const figure = figureOf(game);
+  return figure ? [{ game, figure }] : [];
+});
+/** Wide ones are lower, so that nobody takes the place of three. */
+const castHeight = ({ width, height }: Figure) => Math.min(1, Math.sqrt((0.9 * height) / width));
 const FRESH = resolveGames(CATALOG.freshDrops);
 const STARTERS = resolveGames(CATALOG.trending);
 const HARDEST = hardestGames(10);
@@ -34,13 +41,18 @@ function moodColor(games: Game[]): string {
   return pain < 2.5 ? "var(--cool)" : pain < 4 ? "var(--mid)" : "var(--hit)";
 }
 
-/** Covers side by side in a stack, and how many games one stands for where they are only a picture. */
+/** Covers side by side in a stack, and how many games one stands for with a mouse and without. */
 const ACROSS = 9;
-const GAMES_PER_COVER = 8;
+const GAMES_PER_COVER = 4;
+const GAMES_PER_COVER_ON_TOUCH = 32;
+
+const every = (n: number, games: Game[]) => games.filter((_, i) => i % n === 0);
+const ON_WALL = BY_PAIN.map((games) => every(GAMES_PER_COVER, games));
+const ON_PHONE = BY_PAIN.map((games) => every(GAMES_PER_COVER_ON_TOUCH, games));
 
 /**
- * One level as all of its covers, each a link to its game. Memo, because naming the cover under the
- * pointer would otherwise draw all 300 links again.
+ * One level as a stack of covers, each a link to its game. Memo, because naming the cover under the
+ * pointer would otherwise draw all of the links again.
  */
 const Covers = memo(function Covers({
   games,
@@ -109,23 +121,43 @@ function walkCovers(e: KeyboardEvent<HTMLElement>) {
 }
 
 /**
- * Every game as its cover, stacked by pain level: a chart of the catalog made of the catalog. Where
- * there is no mouse to point at a stamp-sized cover, each stack is one link to its games instead,
- * with a few larger covers standing for all of them.
+ * The catalog stacked by pain level: a chart of the games made of their covers, one for every few of
+ * them. Where there is no mouse to point at a stamp-sized cover, each stack is one link to its games
+ * instead, with fewer and larger covers. The stacks build themselves up when they come into view.
  */
 export function PainWall() {
+  const ref = useRef<HTMLElement>(null);
   const [held, setHeld] = useState<Game | null>(null);
   const pointing = useMedia(DESKTOP);
   const most = BY_PAIN.reduce((a, b) => (b.length > a.length ? b : a));
-  const lowest = BY_PAIN.find((games) => games.length > 0);
+  const lowest = BY_PAIN.findIndex((games) => games.length > 0);
+  useMotion(ref, () => {
+    for (const stack of gsap.utils.toArray<HTMLElement>(".level-covers")) {
+      // The covers' own quick transitions would run after every step of this.
+      gsap.set(stack.children, { transition: "none" });
+      gsap.from(stack.children, {
+        // The stacks are upside down (home.css), so this is from above.
+        y: 90,
+        opacity: 0,
+        duration: 0.5,
+        ease: "power3.out",
+        stagger: { amount: 0.9 },
+        clearProps: "transform,opacity,transition",
+        scrollTrigger: { trigger: ref.current, start: "top 70%", once: true },
+      });
+    }
+  }, [pointing]);
   return (
-    <section className="pain-wall wrap" aria-labelledby="wall-title">
+    <section className="pain-wall wrap" aria-labelledby="wall-title" ref={ref}>
       <header className="split-head">
         <div>
           <h2 id="wall-title" className="display" data-split="">
             How much will it hurt
           </h2>
-          <p className="lead">All {GAMES.length} games, stacked by pain level</p>
+          <p className="lead">
+            All {GAMES.length} games by pain level. Each cover stands for{" "}
+            {pointing ? GAMES_PER_COVER : GAMES_PER_COVER_ON_TOUCH}
+          </p>
           <p id="wall-keys" className="meta">
             {pointing
               ? "Point at a cover to see its name, or move between them with the arrow keys"
@@ -152,7 +184,7 @@ export function PainWall() {
         <ol className="levels" data-rise="">
           {BY_PAIN.map((games, i) => (
             <li key={i}>
-              {pointing && <Covers games={games} first={games === lowest} onHold={setHeld} />}
+              {pointing && <Covers games={ON_WALL[i]!} first={i === lowest} onHold={setHeld} />}
               <Link
                 className="level-link"
                 to="/library"
@@ -161,7 +193,7 @@ export function PainWall() {
               >
                 {!pointing && (
                   <span className="level-covers">
-                    {games.slice(0, Math.ceil(games.length / GAMES_PER_COVER)).map((game) => (
+                    {ON_PHONE[i]!.map((game) => (
                       <span key={game.slug}>
                         <GameArt game={game} kind="cover" sizes="32px" />
                       </span>
@@ -381,6 +413,82 @@ export function StartHere() {
             </li>
           );
         })}
+      </ul>
+    </section>
+  );
+}
+
+/** Figures from the games' own art in a row, which walks past while the page scrolls. */
+export function Cast() {
+  const ref = useRef<HTMLElement>(null);
+  useMotion(ref, () => {
+    const section = ref.current!;
+    const row = section.querySelector<HTMLElement>(".cast-row")!;
+    gsap.from(row.children, {
+      yPercent: 30,
+      opacity: 0,
+      stagger: 0.06,
+      scrollTrigger: { trigger: row, start: "top 85%", once: true },
+    });
+    gsap.matchMedia().add(DESKTOP, () => {
+      section.classList.add("walking");
+      const distance = () => Math.max(0, row.scrollWidth - section.clientWidth);
+      const walk = gsap.to(row, {
+        x: () => -distance(),
+        ease: "none",
+        scrollTrigger: {
+          trigger: row,
+          start: "top 80%",
+          end: "bottom 25%",
+          scrub: 0.6,
+          invalidateOnRefresh: true,
+        },
+      });
+      // Tabbing to somebody who is off screen brings them in.
+      const onFocus = (e: FocusEvent) => {
+        const { left, right } = (e.target as Element).getBoundingClientRect();
+        const trigger = walk.scrollTrigger;
+        if (!trigger || !distance() || (left >= 0 && right <= section.clientWidth)) return;
+        const by = (left + right - section.clientWidth) / 2 / distance();
+        window.scrollBy({ top: by * (trigger.end - trigger.start) });
+      };
+      row.addEventListener("focusin", onFocus);
+      return () => {
+        section.classList.remove("walking");
+        row.removeEventListener("focusin", onFocus);
+      };
+    });
+  });
+  if (FIGURES.length === 0) return null;
+  return (
+    <section className="cast" aria-labelledby="cast-title" ref={ref}>
+      <header className="wrap">
+        <h2 id="cast-title" className="display" data-split="">
+          The usual suspects
+        </h2>
+        <p className="lead">Everyone here has a game to blame</p>
+      </header>
+      <ul className="cast-row">
+        {FIGURES.map(({ game, figure }) => (
+          <li key={game.slug}>
+            <Link
+              to="/games/$slug"
+              params={{ slug: game.slug }}
+              style={{ "--tall": castHeight(figure) } as CSSProperties}
+            >
+              <img
+                src={figureUrl(figure, "figure")}
+                alt=""
+                width={figure.width}
+                height={figure.height}
+                loading="lazy"
+                decoding="async"
+                draggable={false}
+              />
+              <span>{game.title}</span>
+            </Link>
+          </li>
+        ))}
       </ul>
     </section>
   );

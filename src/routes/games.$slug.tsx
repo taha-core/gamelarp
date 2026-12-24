@@ -16,9 +16,12 @@ import {
   isArchived,
   isPreviewed,
   resolveGames,
+  steamShots,
   type Game,
 } from "@/data/catalog";
+import { loadDetails } from "@/data/details";
 import { FACTS_SOURCE, MODE_LABELS, factsOf, modesOf } from "@/data/facts";
+import { sceneOf } from "@/data/figures";
 import { cutoutOf, posterStyle, titleStyle } from "@/data/posters";
 import { useFeature } from "@/hooks/use-features";
 import { usePrices } from "@/hooks/use-prices";
@@ -54,10 +57,11 @@ export const Route = createFileRoute("/games/$slug")({
   // the title into letters, which React must not then edit (src/motion).
   remountDeps: ({ params }) => params,
   // Start loading the reviews (on link hover, thanks to defaultPreload: "intent") without
-  // holding up the page: the game info is static, so it shows at once and only the reviews
-  // panel waits. prefetchQuery never throws; the panel shows any error itself.
-  loader: ({ context, params }) => {
+  // holding up the page, which only waits for the game's own small file of details.
+  // prefetchQuery never throws; the reviews panel shows any error itself.
+  loader: async ({ context, params }) => {
     void context.queryClient.prefetchQuery(gameReviewsQueryOptions(params.slug));
+    await loadDetails(resolveGames([params.slug]));
   },
   head: ({ params }) => {
     const game = getGameBySlug(params.slug);
@@ -350,6 +354,7 @@ function Banner({ game }: { game: Game }) {
   const discovery = useFeature("discovery");
   const [lost, setLost] = useState(false);
   const cut = lost ? undefined : cutoutOf(game);
+  const figure = lost || cut ? undefined : sceneOf(game);
 
   useLayoutEffect(() => {
     const el = ref.current;
@@ -379,6 +384,15 @@ function Banner({ game }: { game: Game }) {
       .from(".banner-row > *", { y: 28, autoAlpha: 0, stagger: 0.07 }, 0.3)
       .from(".banner-boss", { autoAlpha: 0, y: 16 }, 0.5);
     stepIn(timeline, ref.current!, fit, 0.1);
+    // Scrolling away, the figure stays with the reader a little longer than what is behind it.
+    const front = ref.current!.querySelector(".front");
+    if (front) {
+      gsap.to(front, {
+        yPercent: 7,
+        ease: "none",
+        scrollTrigger: { trigger: ref.current, start: "top top", end: "bottom top", scrub: true },
+      });
+    }
     return driftWithPointer(ref.current!, ref.current!.querySelector<HTMLElement>(".drift")!);
   });
 
@@ -386,9 +400,9 @@ function Banner({ game }: { game: Game }) {
     <header className="banner" ref={ref} style={posterStyle(game, cut)}>
       <div className="banner-art" data-banner="">
         <div className="drift">
-          <PosterArt game={game} cut={cut} onLost={() => setLost(true)} />
+          <PosterArt game={game} cut={cut} figure={figure} onLost={() => setLost(true)} />
         </div>
-        <Atmosphere game={game} cut={cut} paused={!motionOn} />
+        <Atmosphere game={game} cut={cut} figure={figure} paused={!motionOn} />
       </div>
       <div className="wrap banner-copy">
         <div className="banner-set">
@@ -465,7 +479,7 @@ function Film({ game }: { game: Game }) {
           Screenshots
         </h2>
         <div className="film-ctl">
-          {factsOf(game) && discovery && (
+          {game.trailer && discovery && (
             <button type="button" className="btn ghost" onClick={() => setTrailer(true)}>
               <Play aria-hidden="true" />
               Trailer
@@ -489,7 +503,7 @@ function Film({ game }: { game: Game }) {
           </button>
         </div>
       </header>
-      <ul className="film-strip" ref={strip}>
+      <ul className="film-strip" ref={strip} data-rise="">
         {game.screenshots.map((url, i) => (
           <li key={url}>
             <button
@@ -499,6 +513,8 @@ function Film({ game }: { game: Game }) {
             >
               <img
                 src={url}
+                srcSet={steamShots(url)}
+                sizes="(max-width: 1119px) 84vw, 940px"
                 alt={`${game.title} screenshot ${i + 1}`}
                 width={1600}
                 height={900}

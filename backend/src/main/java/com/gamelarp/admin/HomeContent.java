@@ -44,7 +44,7 @@ public class HomeContent {
     private static final Map<String, Integer> SIZES = new LinkedHashMap<>(Map.of("featured", 8, "freshDrops", 24, "trending", 24));
     static final Set<String> LISTS = SIZES.keySet();
     /** The sections of the home page that can be left out. The opening scene always stays. */
-    private static final Set<String> SECTIONS = Set.of("wall", "fresh", "top", "start", "lanes", "picks", "spill");
+    private static final Set<String> SECTIONS = Set.of("wall", "fresh", "top", "start", "lanes", "picks", "cast", "spill");
 
     public record Home(List<String> featured, List<String> freshDrops, List<String> trending, List<String> hidden) {}
 

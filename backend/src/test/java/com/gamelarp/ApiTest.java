@@ -47,7 +47,7 @@ class ApiTest {
 
     @Test
     void readsEveryGameFromTheSharedCatalog() {
-        assertThat(catalog.size()).isEqualTo(300);
+        assertThat(catalog.size()).isEqualTo(1318);
         assertThat(catalog.contains("elden-ring")).isTrue();
         assertThat(catalog.contains("not-a-game")).isFalse();
     }

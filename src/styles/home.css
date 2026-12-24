@@ -394,6 +394,75 @@
 }
 
 /* 3. Fresh drops */
+/* The row of figures. It walks past as the page scrolls; on touch it is a row to swipe. */
+.cast {
+  padding-block: 96px 0;
+  overflow: clip;
+}
+.cast-row {
+  display: flex;
+  align-items: flex-end;
+  margin-top: 40px;
+  padding: 24px var(--gutter) 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+}
+.cast.walking .cast-row {
+  width: max-content;
+  overflow: visible;
+}
+.cast-row li {
+  flex: none;
+}
+.cast-row li + li {
+  margin-left: clamp(-56px, -2.6vw, -16px);
+}
+.cast-row a {
+  position: relative;
+  display: block;
+  transition:
+    opacity 0.3s var(--out),
+    translate 0.4s var(--out);
+}
+.cast-row img {
+  width: auto;
+  height: calc(var(--tall) * clamp(260px, 52svh, 520px));
+  filter: drop-shadow(0 12px 24px rgb(0 0 0 / 28%));
+}
+.cast-row span {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  z-index: 1;
+  padding: 8px 12px;
+  border-radius: var(--r-s);
+  background: var(--bone);
+  color: var(--ink);
+  font-weight: 600;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+@media (hover: hover) {
+  .cast-row span {
+    opacity: 0;
+    translate: -50% 8px;
+    transition:
+      opacity 0.2s var(--out),
+      translate 0.3s var(--out);
+  }
+  .cast-row a:is(:hover, :focus-visible) {
+    z-index: 1;
+    translate: 0 -12px;
+  }
+  .cast-row a:is(:hover, :focus-visible) span {
+    opacity: 1;
+    translate: -50% 0;
+  }
+  .cast-row:has(a:is(:hover, :focus-visible)) a:not(:hover, :focus-visible) {
+    opacity: 0.4;
+  }
+}
 .drops {
   overflow: hidden;
 }

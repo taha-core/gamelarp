@@ -15,9 +15,10 @@ import { validateReviewInput } from "@/lib/reviews";
 import { routeTree } from "@/routeTree.gen";
 
 describe("GameLarp catalog & rules", () => {
-  it("has 300 games in 8 genres, each complete, with its own address and real art", () => {
-    expect(GAMES).toHaveLength(300);
-    expect(new Set(GAMES.map((g) => g.slug)).size).toBe(300);
+  it("has 1318 games in 8 genres, each complete, with its own address and real art", () => {
+    expect(GAMES).toHaveLength(1318);
+    expect(new Set(GAMES.map((g) => g.slug)).size).toBe(1318);
+    expect(new Set(GAMES.map((g) => g.title.toLowerCase())).size).toBe(1318);
     expect(GENRES).toHaveLength(8);
     for (const genre of GENRES) {
       expect(genre.count, genre.slug).toBe(getGamesByGenre(genre.slug).length);
@@ -25,10 +26,11 @@ describe("GameLarp catalog & rules", () => {
     for (const game of GAMES) {
       expect(game.coverUrl).toBeTruthy();
       expect(game.heroUrl).toBeTruthy();
-      expect(game.screenshots.length, game.slug).toBeGreaterThanOrEqual(4);
       expect(game.tagline && game.description && game.developer, game.slug).toBeTruthy();
       expect(game.pain, game.slug).toBeGreaterThanOrEqual(1);
       expect(game.pain, game.slug).toBeLessThanOrEqual(5);
+      expect(game.reqMin === null || game.reqMin.length > 0, game.slug).toBe(true);
+      expect(game.related, game.slug).not.toContain(game.slug);
       for (const slug of game.related) {
         expect(getGameBySlug(slug), `${game.slug} → ${slug}`).toBeDefined();
       }
@@ -43,10 +45,20 @@ describe("GameLarp catalog & rules", () => {
     }
   });
 
-  it("points every image at a file the Spring Boot server serves", () => {
+  it("points every image at a file the Spring Boot server serves, or at Steam", () => {
+    // The two places the server's security policy lets pictures come from.
+    const steam =
+      /^https:\/\/shared\.akamai\.steamstatic\.com\/store_item_assets\/steam\/apps\/\d+\/[\w./-]+\.jpg$/;
     const imagesRoot = path.resolve(__dirname, "../../backend/src/main/resources/public");
     for (const game of GAMES) {
-      for (const url of [game.coverUrl, game.heroUrl, ...game.screenshots]) {
+      const away = game.heroUrl!.startsWith("https:");
+      const small = away ? ["cover-120.webp", "hero-960.webp"] : [];
+      const own = small.map((file) => `/images/${game.slug}/${file}`);
+      for (const url of [game.coverUrl, game.heroUrl, ...game.screenshots, ...own]) {
+        if (away && url!.startsWith("https:")) {
+          expect(url).toMatch(steam);
+          continue;
+        }
         expect(url).toMatch(/^\/images\/[a-z0-9-]+\/[a-z0-9-]+\.(jpg|webp)$/);
         expect(existsSync(path.join(imagesRoot, url ?? "")), `${url} exists`).toBe(true);
       }

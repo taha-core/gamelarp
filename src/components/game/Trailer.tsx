@@ -1,15 +1,13 @@
 import { useEffect, useState } from "react";
 import { Sheet } from "@/components/Sheet";
-import { filedUnder, type Game } from "@/data/catalog";
+import type { Game } from "@/data/catalog";
 import { factsOf } from "@/data/facts";
-import rawTrailers from "@/data/trailers.json";
 
-const TRAILERS = rawTrailers as Record<string, { name: string; hls: string }>;
 const HLS = "application/vnd.apple.mpegurl";
 
 /** The official trailer, streamed from Steam. This file loads when somebody asks for a trailer. */
 export default function Trailer({ game, onClose }: { game: Game; onClose: () => void }) {
-  const trailer = game.trailer ?? filedUnder(TRAILERS, game.slug);
+  const { trailer } = game;
   const [broken, setBroken] = useState(false);
   const app = factsOf(game)?.app;
   useEffect(() => {

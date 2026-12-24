@@ -1,0 +1,1024 @@
+{
+  "counter-strike-2": {
+    "folder": "counter-strike-2",
+    "width": 671,
+    "height": 512,
+    "face": 0.59,
+    "scene": {
+      "at": 0.786,
+      "glow": "oklch(0.8 0.13 60)",
+      "air": "embers"
+    }
+  },
+  "dota-2": {
+    "folder": "dota-2",
+    "width": 389,
+    "height": 523,
+    "face": 0.37,
+    "scene": {
+      "at": 0.498,
+      "glow": "oklch(0.8 0.13 219)",
+      "air": "dust"
+    }
+  },
+  "pubg-battlegrounds": {
+    "folder": "pubg-battlegrounds",
+    "width": 275,
+    "height": 487,
+    "face": 0.44,
+    "scene": {
+      "at": 0.526,
+      "glow": "oklch(0.8 0.04 62)",
+      "air": "embers"
+    }
+  },
+  "tom-clancys-rainbow-six-siege": {
+    "folder": "tom-clancys-rainbow-six-siege",
+    "width": 870,
+    "height": 542,
+    "face": 0.45,
+    "scene": {
+      "at": 0.217,
+      "glow": "oklch(0.8 0.13 252)",
+      "air": "embers"
+    }
+  },
+  "team-fortress-2": {
+    "folder": "team-fortress-2",
+    "width": 900,
+    "height": 325,
+    "face": 0.54,
+    "scene": {
+      "at": 0.497,
+      "glow": "oklch(0.8 0.13 32)",
+      "air": "embers"
+    }
+  },
+  "terraria": {
+    "folder": "terraria",
+    "width": 498,
+    "height": 507,
+    "face": 0.39
+  },
+  "rust": {
+    "folder": "rust",
+    "width": 711,
+    "height": 573,
+    "face": 0.46,
+    "scene": {
+      "at": 0.817,
+      "glow": "oklch(0.8 0.13 11)",
+      "air": "dust"
+    }
+  },
+  "garrys-mod": {
+    "folder": "garrys-mod",
+    "width": 318,
+    "height": 526,
+    "face": 0.59
+  },
+  "apex-legends": {
+    "folder": "apex-legends",
+    "width": 859,
+    "height": 600,
+    "face": 0.45,
+    "scene": {
+      "at": 0.477,
+      "glow": "oklch(0.8 0.13 155)",
+      "air": "embers"
+    }
+  },
+  "cyberpunk": {
+    "folder": "cyberpunk",
+    "width": 654,
+    "height": 576,
+    "face": 0.32,
+    "scene": {
+      "at": 0.663,
+      "glow": "oklch(0.8 0.13 107)",
+      "air": "embers"
+    }
+  },
+  "black-myth-wukong": {
+    "folder": "black-myth-wukong",
+    "width": 686,
+    "height": 579,
+    "face": 0.5,
+    "scene": {
+      "at": 0.665,
+      "glow": "oklch(0.8 0.04 64)",
+      "air": "embers"
+    }
+  },
+  "helldivers-2": {
+    "folder": "helldivers-2",
+    "width": 474,
+    "height": 594,
+    "face": 0.47,
+    "scene": {
+      "at": 0.503,
+      "glow": "oklch(0.8 0.13 20)",
+      "air": "embers"
+    }
+  },
+  "witcher-3": {
+    "folder": "witcher-3",
+    "width": 536,
+    "height": 600,
+    "face": 0.56,
+    "scene": {
+      "at": 0.612,
+      "glow": "oklch(0.8 0.13 65)",
+      "air": "embers"
+    }
+  },
+  "left-4-dead-2": {
+    "folder": "left-4-dead-2",
+    "width": 314,
+    "height": 582,
+    "face": 0.62
+  },
+  "war-thunder": {
+    "folder": "war-thunder",
+    "width": 900,
+    "height": 271,
+    "face": 0.73,
+    "scene": {
+      "at": 0.529,
+      "glow": "oklch(0.8 0.13 28)",
+      "air": "embers"
+    }
+  },
+  "euro-truck-simulator-2": {
+    "folder": "euro-truck-simulator-2",
+    "width": 389,
+    "height": 367,
+    "face": 0.46,
+    "scene": {
+      "at": 0.663,
+      "glow": "oklch(0.8 0.04 70)",
+      "air": "arc"
+    }
+  },
+  "warframe": {
+    "folder": "warframe",
+    "width": 900,
+    "height": 419,
+    "face": 0.52,
+    "scene": {
+      "at": 0.509,
+      "glow": "oklch(0.8 0.13 285)",
+      "air": "embers"
+    }
+  },
+  "dead-by-daylight": {
+    "folder": "dead-by-daylight",
+    "width": 899,
+    "height": 540,
+    "face": 0.4,
+    "scene": {
+      "at": 0.669,
+      "glow": "oklch(0.8 0.13 21)",
+      "air": "dust"
+    }
+  },
+  "among-us": {
+    "folder": "among-us",
+    "width": 755,
+    "height": 600,
+    "face": 0.49,
+    "scene": {
+      "at": 0.525,
+      "glow": "oklch(0.8 0.13 22)",
+      "air": "silk"
+    }
+  },
+  "destiny-2": {
+    "folder": "destiny-2",
+    "width": 376,
+    "height": 375,
+    "face": 0.5,
+    "scene": {
+      "at": 0.5,
+      "glow": "oklch(0.8 0.04 62)",
+      "air": "embers"
+    }
+  },
+  "ark-survival-evolved": {
+    "folder": "ark-survival-evolved",
+    "width": 527,
+    "height": 518,
+    "face": 0.64,
+    "scene": {
+      "at": 0.637,
+      "glow": "oklch(0.8 0.13 95)",
+      "air": "dust"
+    }
+  },
+  "unturned": {
+    "folder": "unturned",
+    "width": 900,
+    "height": 254,
+    "face": 0.55,
+    "scene": {
+      "at": 0.492,
+      "glow": "oklch(0.8 0.13 33)",
+      "air": "dust"
+    }
+  },
+  "hollow-knight": {
+    "folder": "hollow-knight",
+    "width": 900,
+    "height": 564,
+    "face": 0.67,
+    "scene": {
+      "at": 0.639,
+      "glow": "oklch(0.8 0.13 261)",
+      "air": "silk"
+    }
+  },
+  "payday-2": {
+    "folder": "payday-2",
+    "width": 535,
+    "height": 561,
+    "face": 0.48
+  },
+  "overwatch": {
+    "folder": "overwatch",
+    "width": 900,
+    "height": 533,
+    "face": 0.62,
+    "scene": {
+      "at": 0.519,
+      "glow": "oklch(0.8 0.13 59)",
+      "air": "embers"
+    }
+  },
+  "palworld": {
+    "folder": "palworld",
+    "width": 730,
+    "height": 556,
+    "face": 0.45,
+    "scene": {
+      "at": 0.83,
+      "glow": "oklch(0.8 0.13 103)",
+      "air": "dust"
+    }
+  },
+  "marvel-rivals": {
+    "folder": "marvel-rivals",
+    "width": 900,
+    "height": 398,
+    "face": 0.68,
+    "scene": {
+      "at": 0.676,
+      "glow": "oklch(0.8 0.13 61)",
+      "air": "embers"
+    }
+  },
+  "brawlhalla": {
+    "folder": "brawlhalla",
+    "width": 900,
+    "height": 539,
+    "face": 0.5,
+    "scene": {
+      "at": 0.529,
+      "glow": "oklch(0.8 0.13 227)",
+      "air": "embers"
+    }
+  },
+  "beamng-drive": {
+    "folder": "beamng-drive",
+    "width": 614,
+    "height": 340,
+    "face": 0.61,
+    "scene": {
+      "at": 0.571,
+      "glow": "oklch(0.8 0.13 82)",
+      "air": "arc"
+    }
+  },
+  "dayz": {
+    "folder": "dayz",
+    "width": 559,
+    "height": 528,
+    "face": 0.23,
+    "scene": {
+      "at": 0.808,
+      "glow": "oklch(0.8 0.13 269)",
+      "air": "dust"
+    }
+  },
+  "project-zomboid": {
+    "folder": "project-zomboid",
+    "width": 716,
+    "height": 600,
+    "face": 0.62,
+    "scene": {
+      "at": 0.321,
+      "glow": "oklch(0.8 0.13 270)",
+      "air": "dust"
+    }
+  },
+  "dont-starve-together": {
+    "folder": "dont-starve-together",
+    "width": 310,
+    "height": 402,
+    "face": 0.57
+  },
+  "repo": {
+    "folder": "repo",
+    "width": 853,
+    "height": 544,
+    "face": 0.49,
+    "scene": {
+      "at": 0.72,
+      "glow": "oklch(0.8 0.13 65)",
+      "air": "dust"
+    }
+  },
+  "bloons-td-6": {
+    "folder": "bloons-td-6",
+    "width": 900,
+    "height": 567,
+    "face": 0.48,
+    "scene": {
+      "at": 0.49,
+      "glow": "oklch(0.8 0.13 147)",
+      "air": "dust"
+    }
+  },
+  "subnautica": {
+    "folder": "subnautica",
+    "width": 792,
+    "height": 492,
+    "face": 0.34,
+    "scene": {
+      "at": 0.471,
+      "glow": "oklch(0.8 0.13 238)",
+      "air": "dust"
+    }
+  },
+  "paladins": {
+    "folder": "paladins",
+    "width": 900,
+    "height": 387,
+    "face": 0.41,
+    "scene": {
+      "at": 0.587,
+      "glow": "oklch(0.8 0.13 128)",
+      "air": "embers"
+    }
+  },
+  "raft": {
+    "folder": "raft",
+    "width": 684,
+    "height": 523,
+    "face": 0.28,
+    "scene": {
+      "at": 0.793,
+      "glow": "oklch(0.8 0.13 207)",
+      "air": "dust"
+    }
+  },
+  "no-mans-sky": {
+    "folder": "no-mans-sky",
+    "width": 328,
+    "height": 475,
+    "face": 0.56,
+    "scene": {
+      "at": 0.499,
+      "glow": "oklch(0.8 0.13 187)",
+      "air": "dust"
+    }
+  },
+  "peak": {
+    "folder": "peak",
+    "width": 804,
+    "height": 499,
+    "face": 0.22,
+    "scene": {
+      "at": 0.29,
+      "glow": "oklch(0.8 0.13 320)",
+      "air": "dust"
+    }
+  },
+  "monster-hunter-world": {
+    "folder": "monster-hunter-world",
+    "width": 766,
+    "height": 600,
+    "face": 0.37,
+    "scene": {
+      "at": 0.509,
+      "glow": "oklch(0.8 0.13 257)",
+      "air": "embers"
+    }
+  },
+  "arc-raiders": {
+    "folder": "arc-raiders",
+    "width": 853,
+    "height": 600,
+    "face": 0.37,
+    "scene": {
+      "at": 0.59,
+      "glow": "oklch(0.8 0.13 354)",
+      "air": "embers"
+    }
+  },
+  "battlefield-6": {
+    "folder": "battlefield-6",
+    "width": 591,
+    "height": 474,
+    "face": 0.59,
+    "scene": {
+      "at": 0.502,
+      "glow": "oklch(0.8 0.13 304)",
+      "air": "embers"
+    }
+  },
+  "deep-rock-galactic": {
+    "folder": "deep-rock-galactic",
+    "width": 652,
+    "height": 580,
+    "face": 0.54,
+    "scene": {
+      "at": 0.799,
+      "glow": "oklch(0.8 0.13 235)",
+      "air": "embers"
+    }
+  },
+  "naraka-bladepoint": {
+    "folder": "naraka-bladepoint",
+    "width": 678,
+    "height": 501,
+    "face": 0.64,
+    "scene": {
+      "at": 0.516,
+      "glow": "oklch(0.8 0.13 25)",
+      "air": "embers"
+    }
+  },
+  "schedule-i": {
+    "folder": "schedule-i",
+    "width": 225,
+    "height": 374,
+    "face": 0.48
+  },
+  "fallout-4": {
+    "folder": "fallout-4",
+    "width": 372,
+    "height": 489,
+    "face": 0.61,
+    "scene": {
+      "at": 0.506,
+      "glow": "oklch(0.8 0.13 246)",
+      "air": "embers"
+    }
+  },
+  "hades": {
+    "folder": "hades",
+    "width": 665,
+    "height": 522,
+    "face": 0.71,
+    "scene": {
+      "at": 0.498,
+      "glow": "oklch(0.8 0.13 37)",
+      "air": "embers"
+    }
+  },
+  "the-finals": {
+    "folder": "the-finals",
+    "width": 822,
+    "height": 573,
+    "face": 0.62,
+    "scene": {
+      "at": 0.842,
+      "glow": "oklch(0.8 0.13 27)",
+      "air": "embers"
+    }
+  },
+  "hogwarts-legacy": {
+    "folder": "hogwarts-legacy",
+    "width": 205,
+    "height": 337,
+    "face": 0.53,
+    "scene": {
+      "at": 0.246,
+      "glow": "oklch(0.8 0.13 164)",
+      "air": "embers"
+    }
+  },
+  "dark-souls-3": {
+    "folder": "dark-souls-3",
+    "width": 560,
+    "height": 568,
+    "face": 0.59,
+    "scene": {
+      "at": 0.662,
+      "glow": "oklch(0.8 0.13 93)",
+      "air": "embers"
+    }
+  },
+  "civilization-vi": {
+    "folder": "civilization-vi",
+    "width": 722,
+    "height": 600,
+    "face": 0.52,
+    "scene": {
+      "at": 0.48,
+      "glow": "oklch(0.8 0.13 75)",
+      "air": "dust"
+    }
+  },
+  "vrchat": {
+    "folder": "vrchat",
+    "width": 464,
+    "height": 408,
+    "face": 0.57,
+    "scene": {
+      "at": 0.762,
+      "glow": "oklch(0.8 0.13 254)",
+      "air": "silk"
+    }
+  },
+  "ready-or-not": {
+    "folder": "ready-or-not",
+    "width": 634,
+    "height": 591,
+    "face": 0.65,
+    "scene": {
+      "at": 0.576,
+      "glow": "oklch(0.8 0.13 27)",
+      "air": "dust"
+    }
+  },
+  "forza-horizon-5": {
+    "folder": "forza-horizon-5",
+    "width": 861,
+    "height": 375,
+    "face": 0.61,
+    "scene": {
+      "at": 0.563,
+      "glow": "oklch(0.8 0.13 62)",
+      "air": "arc"
+    }
+  },
+  "sekiro": {
+    "folder": "sekiro",
+    "width": 472,
+    "height": 472,
+    "face": 0.6,
+    "scene": {
+      "at": 0.504,
+      "glow": "oklch(0.8 0.13 42)",
+      "air": "embers"
+    }
+  },
+  "battlefield-2042": {
+    "folder": "battlefield-2042",
+    "width": 888,
+    "height": 600,
+    "face": 0.42,
+    "scene": {
+      "at": 0.516,
+      "glow": "oklch(0.8 0.13 210)",
+      "air": "embers"
+    }
+  },
+  "titanfall-2": {
+    "folder": "titanfall-2",
+    "width": 469,
+    "height": 469,
+    "face": 0.62,
+    "scene": {
+      "at": 0.508,
+      "glow": "oklch(0.8 0.13 174)",
+      "air": "embers"
+    }
+  },
+  "path-of-exile-2": {
+    "folder": "path-of-exile-2",
+    "width": 559,
+    "height": 600,
+    "face": 0.66,
+    "scene": {
+      "at": 0.686,
+      "glow": "oklch(0.8 0.04 252)",
+      "air": "embers"
+    }
+  },
+  "vampire-survivors": {
+    "folder": "vampire-survivors",
+    "width": 900,
+    "height": 537,
+    "face": 0.55,
+    "scene": {
+      "at": 0.281,
+      "glow": "oklch(0.8 0.13 26)",
+      "air": "embers"
+    }
+  },
+  "path-of-exile": {
+    "folder": "path-of-exile",
+    "width": 843,
+    "height": 588,
+    "face": 0.53,
+    "scene": {
+      "at": 0.705,
+      "glow": "oklch(0.8 0.04 259)",
+      "air": "embers"
+    }
+  },
+  "grand-theft-auto-v": {
+    "folder": "grand-theft-auto-v",
+    "width": 854,
+    "height": 524,
+    "face": 0.51,
+    "scene": {
+      "at": 0.66,
+      "glow": "oklch(0.8 0.13 95)",
+      "air": "embers"
+    }
+  },
+  "halo-the-master-chief-collection": {
+    "folder": "halo-the-master-chief-collection",
+    "width": 347,
+    "height": 414,
+    "face": 0.46
+  },
+  "satisfactory": {
+    "folder": "satisfactory",
+    "width": 457,
+    "height": 540,
+    "face": 0.34,
+    "scene": {
+      "at": 0.215,
+      "glow": "oklch(0.8 0.13 58)",
+      "air": "dust"
+    }
+  },
+  "battlefield-v": {
+    "folder": "battlefield-v",
+    "width": 778,
+    "height": 600,
+    "face": 0.34,
+    "scene": {
+      "at": 0.619,
+      "glow": "oklch(0.8 0.13 324)",
+      "air": "embers"
+    }
+  },
+  "mount-and-blade-ii-bannerlord": {
+    "folder": "mount-and-blade-ii-bannerlord",
+    "width": 886,
+    "height": 600,
+    "face": 0.52,
+    "scene": {
+      "at": 0.672,
+      "glow": "oklch(0.8 0.13 330)",
+      "air": "dust"
+    }
+  },
+  "arma-3": {
+    "folder": "arma-3",
+    "width": 690,
+    "height": 600,
+    "face": 0.56,
+    "scene": {
+      "at": 0.531,
+      "glow": "oklch(0.8 0.04 293)",
+      "air": "embers"
+    }
+  },
+  "the-elder-scrolls-v-skyrim": {
+    "folder": "the-elder-scrolls-v-skyrim",
+    "width": 505,
+    "height": 554,
+    "face": 0.64,
+    "scene": {
+      "at": 0.316,
+      "glow": "oklch(0.8 0.04 233)",
+      "air": "embers"
+    }
+  },
+  "it-takes-two": {
+    "folder": "it-takes-two",
+    "width": 407,
+    "height": 490,
+    "face": 0.48,
+    "scene": {
+      "at": 0.505,
+      "glow": "oklch(0.8 0.13 59)",
+      "air": "dust"
+    }
+  },
+  "ultrakill": {
+    "folder": "ultrakill",
+    "width": 900,
+    "height": 323,
+    "face": 0.83,
+    "scene": {
+      "at": 0.576,
+      "glow": "oklch(0.8 0.13 32)",
+      "air": "embers"
+    }
+  },
+  "slay-the-spire-2": {
+    "folder": "slay-the-spire-2",
+    "width": 763,
+    "height": 600,
+    "face": 0.38,
+    "scene": {
+      "at": 0.198,
+      "glow": "oklch(0.8 0.13 38)",
+      "air": "dust"
+    }
+  },
+  "hunt-showdown-1896": {
+    "folder": "hunt-showdown-1896",
+    "width": 580,
+    "height": 570,
+    "face": 0.52,
+    "scene": {
+      "at": 0.574,
+      "glow": "oklch(0.8 0.13 55)",
+      "air": "embers"
+    }
+  },
+  "fallout-new-vegas": {
+    "folder": "fallout-new-vegas",
+    "width": 494,
+    "height": 600,
+    "face": 0.5
+  },
+  "rimworld": {
+    "folder": "rimworld",
+    "width": 611,
+    "height": 430,
+    "face": 0.52,
+    "scene": {
+      "at": 0.529,
+      "glow": "oklch(0.8 0.13 168)",
+      "air": "dust"
+    }
+  },
+  "borderlands-2": {
+    "folder": "borderlands-2",
+    "width": 648,
+    "height": 447,
+    "face": 0.52,
+    "scene": {
+      "at": 0.509,
+      "glow": "oklch(0.8 0.13 66)",
+      "air": "embers"
+    }
+  },
+  "monster-hunter-wilds": {
+    "folder": "monster-hunter-wilds",
+    "width": 900,
+    "height": 410,
+    "face": 0.47,
+    "scene": {
+      "at": 0.406,
+      "glow": "oklch(0.8 0.13 250)",
+      "air": "embers"
+    }
+  },
+  "half-life-2": {
+    "folder": "half-life-2",
+    "width": 471,
+    "height": 593,
+    "face": 0.52,
+    "scene": {
+      "at": 0.72,
+      "glow": "oklch(0.8 0.04 61)",
+      "air": "embers"
+    }
+  },
+  "battlefield-1": {
+    "folder": "battlefield-1",
+    "width": 843,
+    "height": 600,
+    "face": 0.48,
+    "scene": {
+      "at": 0.774,
+      "glow": "oklch(0.8 0.13 42)",
+      "air": "embers"
+    }
+  },
+  "the-sims-4": {
+    "folder": "the-sims-4",
+    "width": 606,
+    "height": 600,
+    "face": 0.67,
+    "scene": {
+      "at": 0.569,
+      "glow": "oklch(0.8 0.13 238)",
+      "air": "dust"
+    }
+  },
+  "delta-force": {
+    "folder": "delta-force",
+    "width": 900,
+    "height": 423,
+    "face": 0.65,
+    "scene": {
+      "at": 0.55,
+      "glow": "oklch(0.8 0.13 56)",
+      "air": "embers"
+    }
+  },
+  "lost-ark": {
+    "folder": "lost-ark",
+    "width": 355,
+    "height": 576,
+    "face": 0.48,
+    "scene": {
+      "at": 0.541,
+      "glow": "oklch(0.8 0.13 307)",
+      "air": "embers"
+    }
+  },
+  "cuphead": {
+    "folder": "cuphead",
+    "width": 269,
+    "height": 229,
+    "face": 0.5,
+    "scene": {
+      "at": 0.487,
+      "glow": "oklch(0.8 0.13 91)",
+      "air": "embers"
+    }
+  },
+  "resident-evil-4": {
+    "folder": "resident-evil-4",
+    "width": 886,
+    "height": 600,
+    "face": 0.41,
+    "scene": {
+      "at": 0.277,
+      "glow": "oklch(0.8 0.04 184)",
+      "air": "dust"
+    }
+  },
+  "slay-the-spire": {
+    "folder": "slay-the-spire",
+    "width": 449,
+    "height": 512,
+    "face": 0.43,
+    "scene": {
+      "at": 0.683,
+      "glow": "oklch(0.8 0.13 44)",
+      "air": "dust"
+    }
+  },
+  "doom-eternal": {
+    "folder": "doom-eternal",
+    "width": 650,
+    "height": 530,
+    "face": 0.48,
+    "scene": {
+      "at": 0.477,
+      "glow": "oklch(0.8 0.13 51)",
+      "air": "embers"
+    }
+  },
+  "squad": {
+    "folder": "squad",
+    "width": 600,
+    "height": 574,
+    "face": 0.51
+  },
+  "divinity-original-sin-2": {
+    "folder": "divinity-original-sin-2",
+    "width": 900,
+    "height": 485,
+    "face": 0.45,
+    "scene": {
+      "at": 0.5,
+      "glow": "oklch(0.8 0.13 22)",
+      "air": "embers"
+    }
+  },
+  "halo-infinite": {
+    "folder": "halo-infinite",
+    "width": 845,
+    "height": 425,
+    "face": 0.53,
+    "scene": {
+      "at": 0.495,
+      "glow": "oklch(0.8 0.13 48)",
+      "air": "embers"
+    }
+  },
+  "warhammer-40000-space-marine-2": {
+    "folder": "warhammer-40000-space-marine-2",
+    "width": 857,
+    "height": 600,
+    "face": 0.53,
+    "scene": {
+      "at": 0.53,
+      "glow": "oklch(0.8 0.13 0)",
+      "air": "embers"
+    }
+  },
+  "tomb-raider": {
+    "folder": "tomb-raider",
+    "width": 713,
+    "height": 600,
+    "face": 0.5,
+    "scene": {
+      "at": 0.299,
+      "glow": "oklch(0.8 0.04 68)",
+      "air": "embers"
+    }
+  },
+  "human-fall-flat": {
+    "folder": "human-fall-flat",
+    "width": 900,
+    "height": 529,
+    "face": 0.47,
+    "scene": {
+      "at": 0.488,
+      "glow": "oklch(0.8 0.13 36)",
+      "air": "silk"
+    }
+  },
+  "assassins-creed-odyssey": {
+    "folder": "assassins-creed-odyssey",
+    "width": 422,
+    "height": 394,
+    "face": 0.41,
+    "scene": {
+      "at": 0.702,
+      "glow": "oklch(0.8 0.04 88)",
+      "air": "embers"
+    }
+  },
+  "counter-strike": {
+    "folder": "counter-strike",
+    "width": 612,
+    "height": 491,
+    "face": 0.47,
+    "scene": {
+      "at": 0.659,
+      "glow": "oklch(0.8 0.13 99)",
+      "air": "embers"
+    }
+  },
+  "american-truck-simulator": {
+    "folder": "american-truck-simulator",
+    "width": 568,
+    "height": 368,
+    "face": 0.44,
+    "scene": {
+      "at": 0.384,
+      "glow": "oklch(0.8 0.13 78)",
+      "air": "arc"
+    }
+  },
+  "celeste": {
+    "folder": "celeste",
+    "width": 762,
+    "height": 600,
+    "face": 0.51,
+    "scene": {
+      "at": 0.505,
+      "glow": "oklch(0.8 0.13 75)",
+      "air": "silk"
+    }
+  },
+  "god-of-war": {
+    "folder": "god-of-war",
+    "width": 615,
+    "height": 480,
+    "face": 0.41,
+    "scene": {
+      "at": 0.516,
+      "glow": "oklch(0.8 0.13 224)",
+      "air": "embers"
+    }
+  },
+  "devil-may-cry-5": {
+    "folder": "devil-may-cry-5",
+    "width": 413,
+    "height": 600,
+    "face": 0.39,
+    "scene": {
+      "at": 0.499,
+      "glow": "oklch(0.8 0.13 275)",
+      "air": "embers"
+    }
+  },
+  "spider-man-remastered": {
+    "folder": "spider-man-remastered",
+    "width": 606,
+    "height": 522,
+    "face": 0.45,
+    "scene": {
+      "at": 0.65,
+      "glow": "oklch(0.8 0.13 28)",
+      "air": "embers"
+    }
+  }
+}

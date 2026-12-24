@@ -49,6 +49,7 @@ class StaticSiteTest {
     void pagesCarrySecurityHeaders() throws Exception {
         mvc.perform(get("/library"))
                 .andExpect(header().string("Content-Security-Policy", containsString("default-src 'self'")))
+                .andExpect(header().string("Content-Security-Policy", containsString("img-src 'self' data: blob: https://shared.akamai.steamstatic.com;")))
                 .andExpect(header().string("Content-Security-Policy", containsString("frame-ancestors 'none'")))
                 .andExpect(header().string("X-Frame-Options", "DENY"))
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"));

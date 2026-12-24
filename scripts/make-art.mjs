@@ -50,7 +50,8 @@ function toHsl(r, g, b) {
  */
 async function floor(dir) {
   const jpg = path.join(dir, "hero.jpg");
-  const hero = existsSync(jpg) ? jpg : path.join(dir, "hero-1920.webp");
+  const webp = ["hero-1920.webp", "hero-960.webp"].map((file) => path.join(dir, file));
+  const hero = [jpg, ...webp].find((file) => existsSync(file));
   const px = await pixels(hero, "crop=iw:ih/6:0:ih*5/6,scale=1:1:flags=area");
   const [h, s] = toHsl(px[0], px[1], px[2]);
   const warmth = Math.abs(((h - 215 + 540) % 360) - 180) / 180;
@@ -147,7 +148,8 @@ await Promise.all(
       art[slug] = await floor(dir);
       for (const { from, to, width } of COPIES) {
         const out = path.join(dir, to);
-        if (existsSync(out)) continue;
+        // Most games have their large pictures on Steam's servers, and no original here.
+        if (existsSync(out) || !existsSync(path.join(dir, from))) continue;
         const args = ["-v", "error", "-i", path.join(dir, from), "-vf", `scale=${width}:-2`];
         await run("ffmpeg", [...args, "-c:v", "libwebp", "-quality", "77", out]);
       }

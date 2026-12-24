@@ -39,7 +39,8 @@ export function manifest(catalog, fileExists = () => true) {
     screenshotReferences: catalog.games.reduce((n, g) => n + g.screenshots.length, 0),
     assetReferences: refs.length,
     distinctAssets: new Set(refs).size,
-    missingFiles: [...new Set(refs)].filter((url) => !fileExists(url)),
+    onSteam: refs.filter((url) => url.startsWith("https:")).length,
+    missingFiles: [...new Set(refs)].filter((url) => url.startsWith("/") && !fileExists(url)),
     missingWideBanners: catalog.games
       .filter((g) => g.heroUrl?.startsWith("/images/") && g.heroUrl.endsWith(".jpg"))
       .flatMap((g) => HERO_WIDTHS.map((w) => g.heroUrl.replace(/\.jpg$/, w)))

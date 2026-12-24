@@ -61,8 +61,8 @@ export function driftWithPointer(area: HTMLElement, art: HTMLElement): () => voi
   const options = { duration: 0.9, ease: "power3.out", overwrite: "auto" } as const;
   const drift = (x: number, y: number) => {
     gsap.to(art, { x: x * 14, y: y * 8, ...options });
-    // A game whose cutout is missing has no character.
-    const characters = area.querySelectorAll(".character");
+    // A game without a cutout has no figure.
+    const characters = area.querySelectorAll(".character, .front");
     if (characters.length > 0) gsap.to(characters, { x: x * 34, y: y * 14, ...options });
   };
   const onMove = (e: PointerEvent) =>
@@ -73,6 +73,6 @@ export function driftWithPointer(area: HTMLElement, art: HTMLElement): () => voi
   return () => {
     area.removeEventListener("pointermove", onMove);
     area.removeEventListener("pointerleave", onLeave);
-    gsap.killTweensOf([art, ...area.querySelectorAll(".character")]);
+    gsap.killTweensOf([art, ...area.querySelectorAll(".character, .front")]);
   };
 }

@@ -10,6 +10,8 @@ RUN npm ci --no-audit --no-fund
 COPY index.html vite.config.ts tsconfig.json ./
 COPY public public
 COPY src src
+# vite.config.ts uses it.
+COPY scripts/split-catalog.ts scripts/
 # Writes the site to backend/src/main/resources/static (see vite.config.ts).
 RUN npm run build
 

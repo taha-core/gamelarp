@@ -7,6 +7,7 @@ import { GamePicker } from "@/components/GamePicker";
 import { LibraryControl } from "@/components/LibraryControl";
 import { Page } from "@/components/Page";
 import { getGenreLabel, resolveGames, type Game } from "@/data/catalog";
+import { loadDetails } from "@/data/details";
 import { MODE_LABELS, factsOf, modesOf } from "@/data/facts";
 import { useFeature } from "@/hooks/use-features";
 import { usePrices } from "@/hooks/use-prices";
@@ -28,6 +29,8 @@ export const Route = createFileRoute("/compare")({
         ? search["games"]
         : undefined,
   }),
+  loaderDeps: ({ search }) => ({ games: search.games }),
+  loader: ({ deps }) => loadDetails(gamesIn(deps.games)),
   head: () => ({
     meta: [
       { title: TITLE },
@@ -38,6 +41,8 @@ export const Route = createFileRoute("/compare")({
   }),
   component: ComparePage,
 });
+
+const gamesIn = (list = "") => resolveGames([...new Set(list.split(","))]).slice(0, MOST);
 
 interface Row {
   name: string;
@@ -97,7 +102,7 @@ const ROWS: Row[] = [
 ];
 
 function ComparePage() {
-  const { games: list = "" } = Route.useSearch();
+  const { games: list } = Route.useSearch();
   const navigate = useNavigate({ from: "/compare" });
   const [onlyDifferent, setOnlyDifferent] = useState(false);
   const discovery = useFeature("discovery");
@@ -105,7 +110,7 @@ function ComparePage() {
     ...ratingsQueryOptions,
     enabled: ratingsQueryOptions.enabled === true && discovery,
   });
-  const games = resolveGames([...new Set(list.split(","))]).slice(0, MOST);
+  const games = gamesIn(list);
   const slugs = games.map((g) => g.slug);
   const show = (next: string[]) =>
     void navigate({ search: { games: next.join(",") || undefined }, replace: true });

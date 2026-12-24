@@ -9,6 +9,7 @@ import { Page } from "@/components/Page";
 import { Segmented } from "@/components/Segmented";
 import { Sheet } from "@/components/Sheet";
 import { GAMES, GENRES, closestTitle, type GenreSlug, type PainBucket } from "@/data/catalog";
+import { loadDetails } from "@/data/details";
 import { useFeature } from "@/hooks/use-features";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePc } from "@/hooks/use-pc";
@@ -25,6 +26,9 @@ const DESCRIPTION = `Filter all ${GAMES.length} games by genre and pain level, o
 
 export const Route = createFileRoute("/library")({
   validateSearch: cleanLibrarySearch,
+  // Only the PC filter reads the requirements.
+  loaderDeps: ({ search }) => ({ pc: !!search.pc }),
+  loader: ({ deps }) => (deps.pc ? loadDetails(GAMES) : undefined),
   head: () => ({
     meta: [
       { title: TITLE },

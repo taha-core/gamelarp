@@ -7,7 +7,8 @@ import { GameArt, PainBar } from "@/components/GameArt";
 import { LibraryControl } from "@/components/LibraryControl";
 import { PcForm } from "@/components/library/PcForm";
 import { Page } from "@/components/Page";
-import { GENRES, type Game, type GenreSlug } from "@/data/catalog";
+import { GAMES, GENRES, type Game, type GenreSlug } from "@/data/catalog";
+import { loadDetails } from "@/data/details";
 import { PLATFORMS, PLATFORM_LABELS, type Platform } from "@/data/facts";
 import { useLibrary, useSession, useShelf } from "@/hooks/use-account";
 import { useFeature } from "@/hooks/use-features";
@@ -55,6 +56,8 @@ export const Route = createFileRoute("/next")({
     replays: search["replays"] === true || undefined,
     pc: search["pc"] === true || undefined,
   }),
+  // Suggestions go by every game's description and requirements.
+  loader: () => loadDetails(GAMES),
   head: () => ({
     meta: [
       { title: TITLE },

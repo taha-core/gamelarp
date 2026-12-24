@@ -27,8 +27,11 @@ describe("how games are shown", () => {
 
   it("has the WebP copies and colours of every game (scripts/make-art.mjs)", () => {
     const images = path.resolve(__dirname, "../../backend/src/main/resources/public/images");
-    for (const { slug } of GAMES) {
-      for (const file of ["cover-120", "cover-360", "hero-960", "hero-1920", "screenshot-01-800"]) {
+    const own = ["cover-120", "cover-360", "hero-960", "hero-1920", "screenshot-01-800"];
+    for (const { slug, coverUrl } of GAMES) {
+      // The games whose large pictures are on Steam's servers have three files here.
+      const onSteam = coverUrl!.endsWith("/cover-480.webp");
+      for (const file of onSteam ? ["cover-120", "cover-480", "hero-960"] : own) {
         expect(existsSync(path.join(images, slug, `${file}.webp`)), `${slug}/${file}`).toBe(true);
       }
       expect(getFloor(slug), slug).toMatch(/^hsl\(/);
@@ -48,7 +51,7 @@ describe("how games are shown", () => {
   it("searches titles, studios and genres, and ranks the hardest games first", () => {
     expect(searchGames("dark souls").length).toBeGreaterThanOrEqual(3);
     expect(searchGames("FromSoftware").some((g) => g.slug === "elden-ring")).toBe(true);
-    expect(searchGames("zzz")).toEqual([]);
+    expect(searchGames("qqqqq")).toEqual([]);
     const pain = hardestGames(10).map((g) => g.pain);
     expect(pain).toHaveLength(10);
     expect(pain).toEqual([...pain].sort((a, b) => b - a));

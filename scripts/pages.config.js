@@ -12,7 +12,6 @@ const outDir = path.resolve(root, "../pages-preview");
 // Each edit must match, so a change in the source stops the build and not the site.
 const edits = {
   "src/router.tsx": ["createRouter({", `createRouter({ basepath: "${base}",`],
-  "src/data/catalog.json": ['"/images/', `"${base}images/`],
 };
 
 // This site has no server to ask.

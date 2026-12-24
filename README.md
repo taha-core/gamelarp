@@ -1,6 +1,6 @@
 # GameLarp
 
-A game discovery site: 300 games across 8 genres, with pain levels, screenshots, trailers, player reviews
+A game discovery site: 1,318 games across 8 genres, with pain levels, screenshots, trailers, player reviews
 and a contact form. Players can create an account, keep track of what they play and for how long, get
 suggestions for what to play next, and, if they want, share it with friends.
 
@@ -70,9 +70,20 @@ After adding a game's `cover.jpg`, `hero.jpg` and screenshots, run `node scripts
 ffmpeg). It makes the smaller WebP copies the pages load and updates `art.json`. Most games only have
 the WebP files (`cover.webp`, `hero-1920.webp`, `screenshot-01.webp`, ...), to keep the project small.
 
+The last 1,018 games in `catalog.json` were added on December 24, 2026. Names, studios, dates, play modes,
+PC requirements, pictures and trailers are from their Steam pages; the texts are GameLarp's own, and pain
+levels, hours and consoles are estimates. Only their covers and a small banner are files here
+(`cover-480.webp`, `cover-120.webp`, `hero-960.webp`). The large banner and the screenshots load from
+Steam's servers, and only screenshots that Steam shows to all ages are used.
+
+Pages start with a short version of the catalog. Descriptions, requirements, screenshots and trailers come
+in 32 small files when a page needs them: `scripts/split-catalog.ts` takes them out at build time and
+`src/data/details.ts` puts them back. Call `loadDetails` in the loader of a page that shows them.
+
 The featured games also have a background and a transparent character in front of the title. The same
 script makes their copies from the masters in `art/`;
-[docs/character-art.md](docs/character-art.md) says where they come from and how to change one.
+[docs/character-art.md](docs/character-art.md) says where they come from and how to change one. The most
+reviewed games beside them have a smaller figure cut out of their banner (`src/data/figures.json`).
 The silver logo, the moving background and the glass lens over the covers are in
 [docs/effects.md](docs/effects.md).
 
@@ -437,7 +448,8 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push to `main`:
   pre-rendered HTML. Search engines that don't run JavaScript only see the page shell. The earlier
   hosted version rendered pages on the server; the trade-off is a much simpler setup that needs
   nothing but Java and MySQL.
-- Everything the pages need comes from this server, fonts included. Only trailers play from Steam, once
-  somebody clicks play.
+- Fonts, scripts and small pictures come from this server. The large banners and screenshots of most games
+  load from Steam's servers, which see the visitor's address like any site does. Without them the small
+  banner stays. Trailers play from Steam once somebody clicks play.
 - A password reset needs email. On your own computer nothing is sent: the emails are files in
   `..\tools\gamelarp-data\mail`.

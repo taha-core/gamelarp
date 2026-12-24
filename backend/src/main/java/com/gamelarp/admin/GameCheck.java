@@ -25,6 +25,8 @@ class GameCheck {
     private static final Set<String> MODES = Set.of("solo", "coop", "couch", "versus");
     private static final Pattern HOURS = Pattern.compile("~\\d{1,4}h");
     private static final Pattern BUNDLED_IMAGE = Pattern.compile("/images/[a-z0-9-]+/[A-Za-z0-9._-]+\\.(jpg|png|webp)");
+    /** Most games in the catalog have their large pictures there. */
+    private static final Pattern STEAM_IMAGE = Pattern.compile("https://shared\\.akamai\\.steamstatic\\.com/store_item_assets/steam/apps/[A-Za-z0-9._/-]{4,200}\\.jpg");
     private static final Pattern UPLOAD = Pattern.compile("/media/([A-Za-z0-9_-]+\\.jpg)");
     private static final Pattern IGDB = Pattern.compile("https://www\\.igdb\\.com/games/[a-z0-9-]{1,200}");
     private static final Pattern WEB = Pattern.compile("https://[^\\s\"<>]{4,300}");
@@ -134,12 +136,12 @@ class GameCheck {
         }
     }
 
-    /** Only pictures that are here: the ones that came with the site, or uploads. */
+    /** Only pictures the site may show: the ones that came with it, uploads, and Steam's own. */
     private String image(String url) {
         var upload = UPLOAD.matcher(url);
         boolean here = upload.matches()
                 ? db.sql("SELECT COUNT(*) FROM media WHERE name = ? AND kind IN ('COVER', 'SHOT')").param(upload.group(1)).query(Integer.class).single() > 0
-                : BUNDLED_IMAGE.matcher(url).matches() && new ClassPathResource("public" + url).exists();
+                : STEAM_IMAGE.matcher(url).matches() || BUNDLED_IMAGE.matcher(url).matches() && new ClassPathResource("public" + url).exists();
         require(here, "One of the pictures isn't on this site. Upload it first.");
         return url;
     }
