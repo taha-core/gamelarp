@@ -1,16 +1,8 @@
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import { GameArt } from "@/components/GameArt";
 import type { Game } from "@/data/catalog";
-import {
-  backdropSizes,
-  characterSizes,
-  characterStyle,
-  cutoutUrl,
-  posterOf,
-  posterStyle,
-  type Cutout,
-  type Effect,
-} from "@/data/posters";
+import { characterSizes, characterStyle, posterOf, posterStyle, type Effect } from "@/data/posters";
+import { backdropSizes, cutoutUrl, type Cutout } from "@/data/scene-files";
 
 /**
  * The back of a game's scene: its own background, or the banner for a game without a cutout. On

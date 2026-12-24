@@ -428,7 +428,7 @@
   display: grid;
   gap: 4px;
   padding: 16px;
-  background: oklch(0.13 0.035 285 / 94%);
+  background: oklch(0.13 calc(0.035 * var(--tint)) var(--hue) / 94%);
   transform: translateY(101%);
   transition: transform 0.35s var(--out);
 }
@@ -487,7 +487,7 @@
   width: 44px;
   height: 44px;
   border-radius: 8px;
-  background: oklch(0.13 0.035 285 / 88%);
+  background: oklch(0.13 calc(0.035 * var(--tint)) var(--hue) / 88%);
   color: var(--bone);
   transform: translateZ(32px);
   transition:
@@ -564,11 +564,12 @@
     color: var(--ink);
   }
 }
-/* The bar fills again under the pointer, and just the same under the keyboard. */
-[data-motion="on"] .gcard:is(:hover, :has(.gcard-link:focus-visible)) .pain i.on::before {
+/* The bar fills again under the pointer, and just the same under the keyboard. Without :has(), which
+   made the browser check every card again whenever anything on the page changed. */
+[data-motion="on"] :is(.gcard:hover .pain, .gcard h3:focus-within ~ .pain) i.on::before {
   animation: hit 0.22s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--n) * 0.05s) both;
 }
-[data-motion="on"] .gcard:is(:hover, :has(.gcard-link:focus-visible)) .pain i.on::after {
+[data-motion="on"] :is(.gcard:hover .pain, .gcard h3:focus-within ~ .pain) i.on::after {
   animation: hit 0.26s cubic-bezier(0.3, 0, 0.2, 1) calc(0.14s + var(--n) * 0.09s) both;
 }
 /* A card with a character: it rises a little out of the card, whose cover steps back. The
@@ -650,7 +651,7 @@
     inset: 6px;
     z-index: -1;
     border-radius: var(--r-s);
-    background: oklch(0.13 0.035 285 / 88%);
+    background: oklch(0.13 calc(0.035 * var(--tint)) var(--hue) / 88%);
   }
   .libctl.compact.has {
     background: none;

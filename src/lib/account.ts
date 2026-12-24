@@ -2,11 +2,14 @@ import { queryOptions } from "@tanstack/react-query";
 import { ApiError, api } from "@/lib/api";
 import type { User } from "@/lib/auth";
 import type { Visibility } from "@/lib/shelf";
+import type { Theme } from "@/lib/theme";
 
 export interface Account {
   user: User;
   /** An address that still has to be confirmed. */
   pendingEmail: string | null;
+  /** False for players who only log in with Steam or Discord. */
+  password: boolean;
   twoFactor: boolean;
   twoFactorAvailable: boolean;
   recoveryCodesLeft: number;
@@ -24,7 +27,7 @@ export type Category = "SOCIAL" | "PROGRESS" | "DEALS" | "SYNC";
 
 /** Null means the player hasn't chosen, so the device decides. */
 export interface Settings {
-  theme: "light" | "dark" | null;
+  theme: Theme | null;
   motion: "on" | "off" | null;
   timezone: string | null;
   region: string | null;
@@ -92,6 +95,13 @@ export const changePassword = (proof: Proof, password: string, confirmPassword: 
   post<Account>("/me/account/password", {
     current: proof.password,
     code: proof.code,
+    password,
+    confirmPassword,
+  });
+export const addLogin = (proof: Proof, email: string, password: string, confirmPassword: string) =>
+  post<Account>("/me/account/login", {
+    code: proof.code,
+    email: email.trim(),
     password,
     confirmPassword,
   });

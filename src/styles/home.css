@@ -38,12 +38,18 @@
   inset: 0 0 auto;
   z-index: 3;
   height: 220px;
-  background: linear-gradient(oklch(0.1 0.035 285 / 66%) 34%, transparent);
+  background: linear-gradient(
+    oklch(0.1 calc(0.035 * var(--tint)) var(--hue) / 66%) 34%,
+    transparent
+  );
 }
 /* The home page has a line of small text up there as well. */
 .stage-art::after {
   height: 260px;
-  background: linear-gradient(oklch(0.1 0.035 285 / 66%) 44%, transparent);
+  background: linear-gradient(
+    oklch(0.1 calc(0.035 * var(--tint)) var(--hue) / 66%) 44%,
+    transparent
+  );
 }
 /* Some banners are white, so the art is shaded where the title stands on it. */
 :is(.stage-art, .banner-art, .spot-art)::before {
@@ -51,7 +57,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(#fff 34%, oklch(0.56 0.03 285) 62%);
+  background: linear-gradient(#fff 34%, oklch(0.56 calc(0.03 * var(--tint)) var(--hue)) 62%);
   mix-blend-mode: multiply;
 }
 .stage-img {
@@ -85,6 +91,14 @@
   display: block;
   font-size: 16px;
   font-weight: 400;
+}
+.stage-top {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
 }
 .stage-slides {
   display: grid;
@@ -178,7 +192,11 @@
   width: 100%;
   height: 100%;
   border-radius: var(--r-l);
-  background: color-mix(in oklab, var(--now, var(--floor)) 62%, #07050f);
+  background: color-mix(
+    in oklab,
+    var(--now, var(--floor)) 62%,
+    oklch(0.12 calc(0.02 * var(--tint)) var(--hue))
+  );
 }
 .dock-art > :is(img, .art-missing),
 .thumb {
@@ -223,7 +241,7 @@
   box-shadow:
     inset 0 0 0 1px oklch(1 0 0 / 62%),
     inset 0 1px 3px oklch(1 0 0 / 50%),
-    0 6px 16px oklch(0.05 0.02 285 / 50%);
+    0 6px 16px oklch(0.05 calc(0.02 * var(--tint)) var(--hue) / 50%);
 }
 [data-glass] > .lens::after {
   background: linear-gradient(145deg, oklch(1 0 0 / 22%), transparent 20%);
@@ -233,7 +251,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: oklch(0.1 0.035 285 / 36%);
+  background: oklch(0.1 calc(0.035 * var(--tint)) var(--hue) / 36%);
   transition: opacity 0.25s var(--out);
 }
 .thumb[aria-current]::before {
@@ -260,21 +278,6 @@
     opacity: 0;
   }
 }
-.intro {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: grid;
-  place-items: center;
-  background: var(--page);
-  color: var(--bone);
-}
-.intro span {
-  --stretch: 50;
-  font: 800 13.6vw/1 var(--font-display);
-  font-stretch: calc(var(--stretch) * 1%);
-  letter-spacing: -0.03em;
-}
 
 /* 2. The pain wall: every cover stacked over the pain bar it belongs to */
 .home > * + * {
@@ -282,6 +285,9 @@
 }
 .pain-wall .lead {
   margin-top: 12px;
+}
+.pain-wall .meta {
+  margin-top: 4px;
 }
 .levels {
   display: grid;
@@ -291,18 +297,19 @@
 }
 .level-covers {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--across), minmax(0, 1fr));
   gap: 3px;
   /* Upside down and each cover turned back, so a level fills from the bar up. */
   transform: scaleY(-1);
 }
-.level-covers a {
+.level-covers > * {
   transform: scaleY(-1);
   transition:
     opacity 0.16s var(--out),
     transform 0.16s var(--out);
 }
-.level-covers span {
+.level-covers a > span,
+.level-covers > span {
   display: block;
   aspect-ratio: 2 / 3;
   border-radius: 2px;
@@ -316,7 +323,7 @@
 }
 .level-link {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto 1fr auto;
   align-items: baseline;
   gap: 12px;
   padding-block: 12px;
@@ -324,6 +331,14 @@
   font-size: 14px;
   font-variant-numeric: tabular-nums;
   transition: color 0.16s var(--out);
+}
+.level-link .level-covers {
+  --across: 4;
+  grid-column: 1 / -1;
+}
+.level-link strong {
+  color: var(--bone);
+  font-weight: 600;
 }
 .level-link .pain {
   grid-column: 1 / -1;
@@ -343,14 +358,16 @@
     opacity 0.16s var(--out),
     translate 0.35s var(--out);
 }
-/* The level being pointed at stands out from the other four. Not on the <li>, which GSAP fades in. */
+/* The level being pointed at stands out from the other four. Not on the <li>, which GSAP fades in,
+   and not while the pointer is between two of them. */
+.levels {
+  pointer-events: none;
+}
+.levels > li {
+  pointer-events: auto;
+}
 .levels > li > * {
   transition: opacity 0.2s var(--out);
-}
-.levels:has(.level-link:is(:hover, :focus-visible))
-  > li:not(:has(.level-link:is(:hover, :focus-visible)))
-  > * {
-  opacity: 0.4;
 }
 .level-link:is(:hover, :focus-visible) {
   color: var(--bone);
@@ -361,6 +378,19 @@
 }
 .pain-wall .hand-label {
   margin-top: 24px;
+}
+/* Five columns too narrow for everything on one line. */
+@media (max-width: 1199px) {
+  .level-link {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .level-link svg {
+    display: none;
+  }
+  .level-count b {
+    display: block;
+  }
 }
 
 /* 3. Fresh drops */
@@ -589,7 +619,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: oklch(0.13 0.035 285 / 58%);
+  background: oklch(0.13 calc(0.035 * var(--tint)) var(--hue) / 58%);
   transition: opacity 0.5s var(--out);
 }
 .slat-copy {
@@ -631,6 +661,7 @@
 /* 7. Quick picks */
 .picks {
   --hit: var(--mood); /* the mood that is picked leads in here */
+  outline: none; /* it takes the focus from the shortcut in the opening scene, and isn't a control */
   position: relative;
   overflow-x: clip;
   isolation: isolate;
@@ -659,6 +690,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.picks .lead {
+  margin-bottom: 12px;
 }
 .moods {
   display: flex;
@@ -755,12 +789,15 @@
   .mood:hover {
     color: var(--bone);
   }
+  .levels:hover > li:not(:hover, :focus-within) > * {
+    opacity: 0.4;
+  }
   /* The covers are stamp-sized, so the one under the pointer comes up close. */
-  .level-covers a:hover {
+  .level-covers a:is(:hover, :focus-visible) {
     z-index: 1;
     transform: scale(2.6, -2.6);
   }
-  .level-covers:has(a:hover) a:not(:hover) {
+  .level-covers:has(a:is(:hover, :focus-visible)) a:not(:hover, :focus-visible) {
     opacity: 0.45;
   }
   .held:hover {
@@ -856,7 +893,10 @@
   /* The pitch sits on the brightest part of the art here, and faces begin right under it. */
   .stage-art::after {
     height: 192px;
-    background: linear-gradient(oklch(0.1 0.035 285 / 74%) 56%, transparent);
+    background: linear-gradient(
+      oklch(0.1 calc(0.035 * var(--tint)) var(--hue) / 74%) 56%,
+      transparent
+    );
   }
   .stage-body {
     padding-block: 80px calc(24px + var(--notice, 0px));
@@ -897,10 +937,8 @@
     height: auto;
     aspect-ratio: 2 / 3;
   }
-  .level-covers {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 2px;
-    pointer-events: none; /* far too small to tap */
+  .level-link .level-covers {
+    --across: 2;
   }
   .rank a {
     grid-template-columns: 1.1em 48px minmax(0, 1fr) 88px;

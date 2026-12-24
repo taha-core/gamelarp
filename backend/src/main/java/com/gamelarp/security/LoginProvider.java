@@ -7,6 +7,7 @@ import com.gamelarp.web.RateLimit;
 import java.time.Duration;
 import java.util.Locale;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.LockedException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -62,6 +63,9 @@ class LoginProvider extends DaoAuthenticationProvider {
 
     @Override
     protected void additionalAuthenticationChecks(UserDetails user, UsernamePasswordAuthenticationToken login) {
+        if (user.getPassword() == null) {
+            throw new BadCredentialsException("No password");
+        }
         super.additionalAuthenticationChecks(user, login);
         AppUserDetails account = (AppUserDetails) user;
         if (account.getSuspended() != null) {

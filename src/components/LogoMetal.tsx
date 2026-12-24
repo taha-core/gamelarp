@@ -1,6 +1,7 @@
 import { LiquidMetal } from "@paper-design/shaders-react";
-import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ComponentRef } from "react";
 import { WORDMARK, WORDMARK_BOX } from "@/data/wordmark";
+import { currentTheme, lookOf, watchTheme } from "@/lib/theme";
 import { gsap } from "@/motion/core";
 
 /** The moment of the shader's own time the logo rests at, and how long one stripe takes to pass. */
@@ -31,6 +32,7 @@ function drawMask(): string {
 /** Silver that stands still. A light runs through it once at the start, and again when it is asked. */
 export default function LogoMetal() {
   const [mask] = useState(drawMask);
+  const { metal } = lookOf(useSyncExternalStore(watchTheme, currentTheme));
   const mount = useRef<ComponentRef<typeof LiquidMetal>>(null);
 
   useEffect(() => {
@@ -72,11 +74,11 @@ export default function LogoMetal() {
       speed={0}
       frame={REST}
       colorBack="#00000000"
-      colorTint="#dbccff"
+      colorTint={metal ?? "#dbccff"}
       repetition={4}
       softness={0.45}
-      shiftRed={0.2}
-      shiftBlue={0.1}
+      shiftRed={metal ? 0 : 0.2}
+      shiftBlue={metal ? 0 : 0.1}
       distortion={0}
       contour={0.3}
       angle={70}

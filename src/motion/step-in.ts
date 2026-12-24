@@ -27,11 +27,15 @@ export function stepIn(timeline: gsap.core.Timeline, scene: Element, title: Elem
       { yPercent: 34 },
       { yPercent: 0, duration: 0.5, ease: "power3.out" },
       at,
-    )
-    .fromTo(
-      figure.querySelectorAll(".loose"),
+    );
+  // Only some characters have a part that swings, like a cape.
+  const loose = figure.querySelectorAll(".loose");
+  if (loose.length > 0) {
+    timeline.fromTo(
+      loose,
       { rotation: 5, xPercent: 3 },
       { rotation: 0, xPercent: 0, duration: 0.8, ease: "power2.out" },
       at + 0.08,
     );
+  }
 }

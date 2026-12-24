@@ -5,6 +5,9 @@ import { PREVIEW, PREVIEW_MESSAGE } from "@/lib/mode";
 import { notify } from "@/lib/notify";
 import { submitContactMessage } from "@/lib/reviews";
 
+/** Also in application.properties, where contact messages are sent to it. */
+const TEAM_EMAIL = "gamelarpteam@gmail.com";
+
 const TITLE = "Contact — GameLarp";
 const DESCRIPTION = "Game suggestions, fixes or collabs? Send a message to GameLarp.";
 
@@ -57,6 +60,12 @@ function ContactPage() {
         Say hi
       </h1>
       <p className="lead">Game suggestions, fixes or collabs</p>
+      <p className="contact-mail">
+        Or write to{" "}
+        <a className="text-link" href={`mailto:${TEAM_EMAIL}`}>
+          {TEAM_EMAIL}
+        </a>
+      </p>
       {PREVIEW ? (
         <p className="form-note">{PREVIEW_MESSAGE}</p>
       ) : (

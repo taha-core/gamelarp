@@ -81,7 +81,9 @@ export function SearchOverlay({ onClose }: { onClose: () => void }) {
       setActive((i) => (results.length ? (i + step + results.length) % results.length : 0));
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (shown) open(shown.slug);
+      // Somebody quick is ahead of the results, which follow the typing a moment later.
+      const game = q === query ? shown : searchGames(query)[0];
+      if (game) open(game.slug);
     }
   }
 

@@ -6,7 +6,6 @@ import { Segmented } from "@/components/Segmented";
 import { Loaded } from "@/components/admin/Loaded";
 import { TextSheet } from "@/components/admin/TextSheet";
 import { useFailure, useSession } from "@/hooks/use-account";
-import { accountQueryOptions } from "@/lib/account";
 import { adminApi, playersQueryOptions, type Account, type Role } from "@/lib/admin";
 import { showDate, showDay } from "@/lib/days";
 import { notify } from "@/lib/notify";
@@ -98,7 +97,6 @@ function AccountRow({ account }: { account: Account }) {
   const queryClient = useQueryClient();
   const fail = useFailure();
   const { user } = useSession();
-  const twoFactor = useQuery(accountQueryOptions).data?.twoFactor ?? false;
   const [suspending, setSuspending] = useState(false);
   const [role, setRole] = useState<Role | null>(null);
   const reload = () => queryClient.invalidateQueries({ queryKey: ["admin"] });
@@ -108,8 +106,8 @@ function AccountRow({ account }: { account: Account }) {
       <header>
         <h3>{username}</h3>
         <p className="meta">
-          <span>{account.email}</span>
-          {!account.verified && <span>Email not confirmed</span>}
+          <span>{account.email ?? "No email, logs in with Steam or Discord"}</span>
+          {account.email && !account.verified && <span>Email not confirmed</span>}
           <span>Since {showDate(account.createdAt)}</span>
           <span>
             {account.lastActive ? `Last here ${showDay(account.lastActive)}` : "Not seen lately"}
@@ -177,7 +175,6 @@ function AccountRow({ account }: { account: Account }) {
         <ProofSheet
           title={`Make ${username} ${role === "ADMIN" ? "an administrator" : role === "MODERATOR" ? "a moderator" : "a normal player"}`}
           action="Change the role"
-          twoFactor={twoFactor}
           onProof={async (proof) => {
             await adminApi.setRole(account.id, role, proof);
             await reload();

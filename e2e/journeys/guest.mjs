@@ -22,6 +22,26 @@ export default async function ({ page, step }) {
     await tab.click("Keep changing games");
     ok(await tab.has("Stop changing games"), "it can't be started again");
   });
+  await step(
+    "a look is picked in the header, stays after a reload and can be given back",
+    async () => {
+      const look = () => tab.eval(`document.documentElement.dataset.look`);
+      const own = await look();
+      await tab.click("Colours");
+      await tab.click("Gold");
+      equal(await look(), "gold", "the look");
+      await tab.press("ArrowRight");
+      equal(await look(), "ember", "the look after an arrow key");
+      await tab.eval("location.reload()");
+      await tab.until(`!!document.querySelector(".thumb")`);
+      equal(await look(), "ember", "the look after a reload");
+      await tab.click("Colours");
+      await tab.click("Same as my system");
+      equal(await look(), own, "the system's look");
+      await tab.press("Escape");
+      ok(await tab.eval(`!document.querySelector(":popover-open")`), "Escape leaves it open");
+    },
+  );
   await step("each quick pick deals six covers", async () => {
     const moods = await tab.eval(
       `[...document.querySelectorAll(".mood")].map((b) => b.innerText.trim())`,

@@ -18,7 +18,7 @@ do what, every setting, the connections to Steam and others, backups and going b
 
 | Page                        | What is there                                                                                                                           |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Library (`/library`)        | All games. Genre, pain and sort as before; more under **More filters** (platform, year, studio, time, controller, your PC, price)       |
+| Library (`/library`)        | All games, by genre, pain and more under **More filters**. On a phone every filter and the sorting are under **Filters**                |
 | A game (`/games/...`)       | Save it, screenshots, trailer, facts, prices, "Can you run it" with a check of your PC, achievements, reviews, discussions, Same energy |
 | Compare (`/compare`)        | Two to four games side by side, from the **Compare** button on a game                                                                   |
 | What to play next (`/next`) | Suggestions with the reason for each, and a random pick                                                                                 |
@@ -30,6 +30,7 @@ do what, every setting, the connections to Steam and others, backups and going b
 - **Log in / Create account** is at the right of the menu, or at `/login`. Accounts need a
   username, an email and a password of 8 to 72 characters with an uppercase letter, a lowercase
   letter and a number. Passwords are stored only as bcrypt hashes. An authenticator app can be added.
+  **Continue with Steam** or **Discord** needs only a username.
 - On any game page, pick a status (Playing, Completed, Plan to play, On hold, Dropped) to add the
   game to your library, or use the button in the corner of any game card. The same menu has the heart,
   the wishlist and "I own it".
@@ -50,9 +51,11 @@ page colour per game, bluer for cool art and more purple for warm art. The pain 
 to fill their space (`src/lib/fit-title.ts`). The fonts are files in `src/fonts`. The styles are in
 `src/styles.css` (colours and sizes) and `src/styles/`.
 
-There is a light and a dark theme. The site follows the system until someone uses the sun or moon button
-in the header (in the menu on phones), then remembers their choice. Text on game art is light on dark in
-both. Add a new colour to both themes in `src/styles.css`.
+There are twelve looks, from pure dark and pure white to neon and gold. The site follows the system until
+someone uses the palette button in the header (in the menu on phones), then remembers their choice. Text
+on game art is light on dark in all of them. Add a new colour to the dark and the light block in
+`src/styles.css`. A new look needs its name in `src/lib/theme.ts`, `public/theme.js` and
+`SettingsController.java`, and its colours in `src/styles/looks.css`; `theme.test.ts` checks that.
 
 The animations are in `src/motion` and use GSAP 3 (ScrollTrigger and SplitText) with the
 browser's view transitions. A clicked card's art grows into the game page's banner, and shrinks back
@@ -375,6 +378,7 @@ Steps 1 to 3 of [Supabase](#supabase). Pick **Central EU (Frankfurt)**, to match
    SERVER_FORWARD_HEADERS_STRATEGY=framework
    SERVER_SERVLET_SESSION_COOKIE_SECURE=true
    FEATURES=true
+   SITE_URL=https://YOUR-PROJECT.vercel.app
    ```
 
 3. Click **Deploy**. Every push to `main` deploys again.
@@ -404,8 +408,8 @@ queries from [Database](#database) with the schema in front, for example
 `SELECT * FROM gamelarp.contact_messages;`.
 
 **Newer parts:** they are off until `FEATURES` is `true`, in `render.yaml` for Render. Uploaded pictures need a
-disk mounted at `/data`, which Render's free plan doesn't have. Email needs `MAIL_MODE=smtp` and a mail
-service. [The reference](docs/gamelarp-expansion.md#other-services) has every setting.
+disk mounted at `/data`, which Render's free plan doesn't have. Email needs `MAIL_MODE=smtp` and
+`SMTP_PASSWORD`. [The reference](docs/gamelarp-expansion.md#other-services) has every setting.
 
 **Other regions:** pick another Supabase region (for example Singapore, Oregon or N. Virginia), and set
 `region:` in `render.yaml` to the nearest Render region (`singapore`, `oregon` or `virginia`) before

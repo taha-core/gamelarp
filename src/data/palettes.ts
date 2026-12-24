@@ -14,7 +14,7 @@ const PALETTES: Record<string, Palette> = {
 };
 
 /** GameLarp's own: ink blue, the brand's violet and the blue that answers it. */
-const HOUSE: Palette = ["#1c1552", "#6a35b8", "#3f62c4"];
+export const HOUSE: Palette = ["#1c1552", "#6a35b8", "#3f62c4"];
 
 /** Every other game follows the hue that make-art.mjs read from its cover (art.json). */
 export function paletteOf(slug: string | null): Palette {

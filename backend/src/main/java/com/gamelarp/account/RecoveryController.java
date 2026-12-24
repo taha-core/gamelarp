@@ -34,7 +34,7 @@ public class RecoveryController {
         this.limits = limits;
     }
 
-    /** The same answer, just as fast, whether or not the address has an account. */
+    /** The same answer, after the same time, whether or not the address has an account. */
     @PostMapping("/forgot")
     public MessageResponse forgot(@RequestBody Forgot request, HttpServletRequest http) {
         if (!mailer.on()) {
@@ -46,6 +46,7 @@ public class RecoveryController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, RegisterRequest.EMAIL);
         }
         Thread.startVirtualThread(() -> accounts.sendReset(email));
+        mailer.giveTime();
         return new MessageResponse("If that address has an account, a link is on its way. It works for an hour.");
     }
 

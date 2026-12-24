@@ -38,12 +38,12 @@ body {
   overflow-x: clip;
   transition: background-color 0.9s var(--out);
 }
-/* Near black, or near white, with a trace of the game's hue. */
+/* Near black, or near white, with a trace of the game's hue. The other looks keep their own. */
 @supports (color: oklch(from red l c h)) {
-  body {
+  [data-look="dark"] body {
     --page: oklch(from var(--now, var(--floor)) 0.155 0.05 h);
   }
-  [data-theme="light"] body {
+  [data-look="light"] body {
     --page: oklch(from var(--now, var(--floor)) 0.985 0.006 h);
   }
 }
@@ -79,9 +79,6 @@ body {
   inset: 0 0 auto;
   z-index: -1;
   height: clamp(420px, 64svh, 620px);
-  background:
-    radial-gradient(46% 70% at 82% 26%, var(--c2), transparent),
-    radial-gradient(42% 60% at 16% 62%, var(--c3), transparent), var(--c1);
   -webkit-mask-image: var(--fade);
   mask-image: var(--fade);
   overflow: clip;
@@ -91,8 +88,14 @@ body {
     --c2 1s var(--ease-page),
     --c3 1s var(--ease-page);
 }
+.backdrop,
+.look-swatch {
+  background:
+    radial-gradient(46% 70% at 82% 26%, var(--c2), transparent),
+    radial-gradient(42% 60% at 16% 62%, var(--c3), transparent), var(--c1);
+}
 /* The same three colours as in BackdropScene.tsx, which does this sum for the moving one. */
-.backdrop[data-tone="light"] {
+:is(.backdrop, .look-swatch)[data-tone="light"] {
   background:
     radial-gradient(46% 70% at 82% 26%, color-mix(in srgb, var(--c2) 20%, #fff), transparent),
     radial-gradient(42% 60% at 16% 62%, color-mix(in srgb, var(--c3) 20%, #fff), transparent),
@@ -103,7 +106,7 @@ body {
   content: "";
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--c1) 30%, #07050f);
+  background: color-mix(in srgb, var(--c1) 30%, oklch(0.12 calc(0.02 * var(--tint)) var(--hue)));
   opacity: 0.35;
 }
 .backdrop[data-tone="light"]::after {
@@ -313,7 +316,7 @@ img {
   width: 40px;
   height: 40px;
 }
-.icon-btn:disabled {
+.icon-btn:is(:disabled, [aria-disabled="true"]) {
   opacity: 0.35;
 }
 @media (hover: hover) {
@@ -849,7 +852,7 @@ option {
   padding: 8px;
   border: 1px solid oklch(1 0 0 / 24%);
   border-radius: 24px;
-  background: oklch(0.88 0.07 285 / 16%);
+  background: oklch(0.88 calc(0.07 * var(--tint)) var(--hue) / 16%);
   -webkit-backdrop-filter: blur(14px) saturate(1.4);
   backdrop-filter: blur(14px) saturate(1.4);
   color: var(--bone);
@@ -859,7 +862,7 @@ option {
   grid-template-rows: minmax(0, 1fr);
 }
 .search::backdrop {
-  background: oklch(0.08 0.035 285 / 62%);
+  background: oklch(0.08 calc(0.035 * var(--tint)) var(--hue) / 62%);
 }
 .search-pane {
   padding: 8px 24px 24px;

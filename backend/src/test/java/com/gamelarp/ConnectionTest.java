@@ -42,18 +42,13 @@ class ConnectionTest extends ProviderTestBase {
 
     /** Presses Connect, logs in at the provider and comes back. Returns the outcome in the address. */
     private String connect(UserDetails as, String provider, Map<String, String> changed) throws Exception {
-        var started = mvc.perform(MockMvcRequestBuilders.post("/api/me/connections/" + provider + "/start").with(user(as)).with(csrf()))
+        var started = mvc.perform(MockMvcRequestBuilders.post("/api/me/connections/" + provider + "/start").with(user(as)).with(csrf())
+                        .contentType("application/json").content("{\"password\": \"" + PASSWORD + "\"}"))
                 .andReturn().getResponse();
         assertThat(started.getStatus()).isEqualTo(200);
         Cookie session = started.getCookie("SESSION");
         Map<String, String> asked = query(URI.create(mapper.readTree(started.getContentAsString()).path("url").asText()));
-        Map<String, String> answer;
-        if (provider.equals("steam")) {
-            answer = FAKE.steamAnswer(asked.get("openid.return_to"));
-            answer.put("state", query(URI.create(asked.get("openid.return_to"))).get("state"));
-        } else {
-            answer = new LinkedHashMap<>(Map.of("code", "good-code", "state", asked.get("state")));
-        }
+        Map<String, String> answer = answer(provider, asked);
         answer.putAll(changed);
         String outcome = back(as, provider, session, answer);
         // The same address again never works.
@@ -72,17 +67,8 @@ class ConnectionTest extends ProviderTestBase {
         }
         var response = mvc.perform(request).andReturn().getResponse();
         assertThat(response.getStatus()).isEqualTo(303);
-        assertThat(response.getHeader("Location")).startsWith("http://localhost:8090/account?view=connections&provider=" + provider);
+        assertThat(response.getHeader("Location")).startsWith("http://localhost:8090" + (as == null ? "/login?" : "/account?view=connections&") + "provider=" + provider);
         return query(URI.create(response.getHeader("Location"))).get("outcome");
-    }
-
-    private static Map<String, String> query(URI uri) {
-        Map<String, String> fields = new LinkedHashMap<>();
-        for (String part : uri.getRawQuery().split("&")) {
-            String[] pair = part.split("=", 2);
-            fields.put(java.net.URLDecoder.decode(pair[0], java.nio.charset.StandardCharsets.UTF_8), java.net.URLDecoder.decode(pair[1], java.nio.charset.StandardCharsets.UTF_8));
-        }
-        return fields;
     }
 
     private JsonNode steam(UserDetails as) throws Exception {
@@ -125,6 +111,7 @@ class ConnectionTest extends ProviderTestBase {
 
     @Test
     void onlyTheOwnerOfASteamAccountCanConnectIt() throws Exception {
+        post(ada, "/api/me/connections/steam/start", "{\"password\": \"wrong\"}").is(403);
         assertThat(connect(ada, "steam", Map.of("openid.sig", "forged"))).isEqualTo("denied");
         assertThat(connect(ada, "steam", Map.of("state", "guessed"))).isEqualTo("expired");
         assertThat(connect(ada, "steam", Map.of("openid.mode", "cancel"))).isEqualTo("denied");

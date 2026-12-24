@@ -5,15 +5,20 @@ import com.gamelarp.account.AppUserDetailsService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
+import java.time.Instant;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
 
 /** The login of the browser that sent a request. */
 @Component
 public class LoginSession {
+    private static final String BEGAN = LoginSession.class.getName() + ".began";
+
     private final HttpSessionSecurityContextRepository contexts = new HttpSessionSecurityContextRepository();
     private final AppUserDetailsService accounts;
 
@@ -26,6 +31,18 @@ public class LoginSession {
         use(accounts.current(userId));
         contexts.saveContext(SecurityContextHolder.getContext(), request, response);
         request.changeSessionId();
+    }
+
+    /** Logs this browser in, after Steam or Discord said who it is. */
+    public void begin(long userId, HttpServletRequest request, HttpServletResponse response) {
+        renew(userId, request, response);
+        request.getSession().setAttribute(BEGAN, Instant.now());
+    }
+
+    /** Whether Steam or Discord logged the current browser in just now. Stands in for a password when there is none. */
+    public boolean fresh() {
+        return RequestContextHolder.currentRequestAttributes().getAttribute(BEGAN, RequestAttributes.SCOPE_SESSION) instanceof Instant began
+                && began.isAfter(Instant.now().minusSeconds(900));
     }
 
     void use(AppUserDetails me) {

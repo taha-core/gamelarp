@@ -41,6 +41,8 @@ public class FakeProviders {
 
     /** Every visit to a login page is somebody new, so the browser tests can run again and again. */
     private boolean newPeople;
+    /** After GET /stay the next visit is by the same person as the last one. */
+    private volatile boolean same;
     private final HttpServer server;
 
     public FakeProviders(int port) throws IOException {
@@ -137,7 +139,10 @@ public class FakeProviders {
         String body = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
         calls.add(exchange.getRequestMethod() + " " + path + (query == null ? "" : "?" + query) + (body.isEmpty() ? "" : " " + body));
         Map<String, String> fields = fields(query);
-        if (newPeople && path.endsWith("/login") && query != null) {
+        boolean visit = newPeople && path.endsWith("/login") && query != null;
+        if (visit && same) {
+            same = false;
+        } else if (visit) {
             long number = System.nanoTime() % 1_000_000_000L;
             steamId = "76561190%09d".formatted(number);
             // Staff decide about a number once, so the title to decide about gets a new one.
@@ -146,7 +151,7 @@ public class FakeProviders {
         }
         boolean post = exchange.getRequestMethod().equals("POST");
         // Browser journeys run side by side: the one that takes Steam down must not stop the prices.
-        boolean login = path.equals("/mood") || path.equals("/sell") || path.endsWith("/login") || path.endsWith("/token") || path.contains("GetPlayerSummaries")
+        boolean login = path.equals("/mood") || path.equals("/stay") || path.equals("/sell") || path.endsWith("/login") || path.endsWith("/token") || path.contains("GetPlayerSummaries")
                 || newPeople && path.startsWith("/deals");
         if (!login && mood.equals("SLOW")) {
             pause(1500);
@@ -161,6 +166,10 @@ public class FakeProviders {
         switch (path) {
             case "/mood" -> {
                 mood = query;
+                json(exchange, "{}");
+            }
+            case "/stay" -> {
+                same = true;
                 json(exchange, "{}");
             }
             case "/sell" -> {

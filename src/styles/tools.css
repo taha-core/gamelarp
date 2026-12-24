@@ -551,11 +551,6 @@ fieldset.fld legend {
   flex: 1;
   min-width: 0;
 }
-@media (max-width: 600px) {
-  .filters-more > span:not(.n) {
-    display: none;
-  }
-}
 .panel {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
@@ -637,34 +632,18 @@ fieldset.fld legend {
 }
 .compare-table {
   width: 100%;
-  min-width: calc(136px + var(--games) * 148px);
+  min-width: calc(112px + var(--games) * 144px);
   border-collapse: collapse;
   table-layout: fixed;
 }
 .compare-table[data-games="1"] {
-  --games: 1;
   max-width: 640px;
-}
-.compare-table[data-games="2"] {
-  --games: 2;
-}
-.compare-table[data-games="3"] {
-  --games: 3;
-}
-.compare-table[data-games="4"] {
-  --games: 4;
 }
 .compare-table tr > :first-child {
   position: sticky;
   z-index: 1;
   left: 0;
   width: clamp(112px, 15vw, 208px);
-}
-/* Only where the games slide under it. */
-@media (max-width: 767px) {
-  .compare-table tbody tr > :first-child {
-    background: var(--page);
-  }
 }
 .compare-table :is(th, td) {
   padding: 14px 20px 14px 0;
@@ -694,6 +673,10 @@ fieldset.fld legend {
 .compare-table .unknown {
   color: var(--mute);
 }
+/* Wider screens have room for all four. */
+.compare-pages {
+  display: none;
+}
 .compare-game {
   position: relative;
   display: grid;
@@ -711,9 +694,30 @@ fieldset.fld legend {
   font-weight: 600;
   line-height: 1.25;
 }
+.compare-game .btns > * {
+  width: 44px;
+  height: 44px;
+}
 .compare-game .libctl.compact {
   position: static;
   opacity: 1;
+  scale: 1;
+}
+/* Here it isn't on top of a cover, so it looks like the button next to it. */
+.compare-game .libctl.compact:not(.has) {
+  background: var(--raise-2);
+  color: var(--bone);
+}
+.compare-game .libctl.compact:not(.has)::before {
+  content: none;
+}
+.compare-game .libctl.compact::before {
+  inset: 0;
+}
+@media (hover: hover) {
+  .compare-game .libctl.compact:not(.has):hover {
+    background: var(--raise-3);
+  }
 }
 .facts a {
   text-decoration: underline;
@@ -794,7 +798,7 @@ fieldset.fld legend {
   width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: var(--r-m);
-  background: oklch(0.1 0.02 285);
+  background: oklch(0.1 calc(0.02 * var(--tint)) var(--hue));
 }
 .trailer .meta {
   margin-block: 12px 24px;
@@ -809,8 +813,75 @@ fieldset.fld legend {
   .compare-tools .btn {
     margin-left: 0;
   }
-  .compare-table tr > :first-child {
+  /* Two games fill the screen, each name of a row on its own line above its values. More games go
+     on to the right, and the names stay where they are. */
+  .compare-table {
+    display: block;
+    min-width: 0;
+  }
+  .compare-table :is(thead, tbody) {
+    display: block;
+  }
+  .compare-table tr {
+    display: grid;
+    grid-template-columns: repeat(max(2, var(--games)), calc((100% - 16px) / 2));
+    column-gap: 16px;
+  }
+  .compare-table :is(th, td) {
+    padding: 0 0 14px;
+    border-top: 0;
+    overflow-wrap: anywhere;
+  }
+  .compare-table thead td {
+    display: none;
+  }
+  .compare-table tbody tr > th[scope="row"]:first-child {
+    position: static;
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 12px 0 4px;
+    border-top: 1px solid var(--line);
+    box-shadow: none;
     font-size: 14px;
+  }
+  .compare-table tbody th > span {
+    display: inline-block;
+    position: sticky;
+    left: 0;
+    padding-inline: 12px;
+  }
+  .compare-table .differs th > span {
+    box-shadow: inset 3px 0 0 var(--hit);
+  }
+  .compare-table tbody td {
+    padding-left: 12px;
+  }
+  /* The buttons stay on one line when only one of the names wraps. */
+  .compare-table thead th {
+    display: grid;
+  }
+  .compare-game {
+    grid-template-rows: auto 1fr auto;
+  }
+  .compare-game > a {
+    font-size: 16px;
+  }
+  .compare-pages {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .compare-pages p {
+    margin-right: auto;
+    color: var(--dim);
+    font-variant-numeric: tabular-nums;
+  }
+  .table-scroll:has(.compare-table) {
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .compare-table thead th {
+    scroll-snap-align: start;
   }
 }
 
@@ -1106,8 +1177,8 @@ progress.bar {
   display: grid;
   gap: 8px;
   padding: 96px clamp(16px, 3vw, 40px) clamp(16px, 3vw, 32px);
-  background: linear-gradient(transparent, oklch(0.12 0.03 285 / 0.88));
-  color: oklch(0.97 0.01 285);
+  background: linear-gradient(transparent, oklch(0.12 calc(0.03 * var(--tint)) var(--hue) / 0.88));
+  color: oklch(0.97 calc(0.01 * var(--tint)) var(--hue));
 }
 .game-sheet .recap {
   gap: 32px;
@@ -1121,16 +1192,16 @@ progress.bar {
   display: grid;
   gap: 24px 48px;
 }
-.ask fieldset {
+:is(.ask, .drawer) fieldset {
   display: grid;
   gap: 8px;
 }
-.ask legend {
+:is(.ask, .drawer) legend {
   margin-bottom: 8px;
   color: var(--dim);
   font-weight: 500;
 }
-.ask .chips {
+:is(.ask, .drawer) .chips {
   margin: 0;
 }
 .ask-row {

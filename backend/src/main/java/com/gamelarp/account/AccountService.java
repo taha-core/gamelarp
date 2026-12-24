@@ -2,6 +2,7 @@ package com.gamelarp.account;
 
 import com.gamelarp.notice.Mailer;
 import com.gamelarp.notice.Notifier;
+import com.gamelarp.security.LoginSession;
 import com.gamelarp.web.RateLimit;
 import com.gamelarp.web.Tokens;
 import java.time.Duration;
@@ -26,6 +27,7 @@ public class AccountService {
     private static final Duration RESET_LASTS = Duration.ofHours(1);
     private static final Duration VERIFY_LASTS = Duration.ofHours(24);
     static final String NO_MAIL = "This GameLarp doesn't send emails yet, so this can't be done here. Ask whoever runs the site.";
+    private static final String NO_EMAIL = "Add an email and a password first.";
     static final String DEAD_LINK = "This link has run out or was already used. Ask for a new one.";
 
     private record Token(long id, long userId, String newEmail, Instant expiresAt) {}
@@ -37,11 +39,12 @@ public class AccountService {
     private final Notifier notifier;
     private final RateLimit limits;
     private final TwoFactor twoFactor;
+    private final LoginSession session;
     private final ApplicationEventPublisher events;
     private final String siteUrl;
 
     public AccountService(JdbcClient db, UserRepository users, PasswordEncoder passwords, Mailer mailer, Notifier notifier,
-                          RateLimit limits, TwoFactor twoFactor, ApplicationEventPublisher events,
+                          RateLimit limits, TwoFactor twoFactor, LoginSession session, ApplicationEventPublisher events,
                           @Value("${gamelarp.site-url}") String siteUrl) {
         this.db = db;
         this.users = users;
@@ -50,15 +53,24 @@ public class AccountService {
         this.notifier = notifier;
         this.limits = limits;
         this.twoFactor = twoFactor;
+        this.session = session;
         this.events = events;
         this.siteUrl = siteUrl;
     }
 
-    /** Asks for the password again, and for a code when two-factor login is on. */
+    /**
+     * Asks for the password again, and for a code when two-factor login is on. Players without a
+     * password have to come fresh from Steam or Discord instead.
+     */
     public User confirm(long userId, String password, String code) {
         User user = users.findById(userId).orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Please log in to continue."));
         limits.check("confirm:" + userId, 10, Duration.ofMinutes(15));
-        if (password == null || !passwords.matches(password, user.getPasswordHash())) {
+        if (user.getPasswordHash() == null) {
+            if (!session.fresh()) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "Log out and come back with Steam or Discord first. After that you have 15 minutes for this.");
+            }
+        } else if (password == null || !passwords.matches(password, user.getPasswordHash())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "That isn't your current password.");
         }
         if (user.getTotpEnabledAt() != null && !twoFactor.use(userId, code)) {
@@ -96,9 +108,24 @@ public class AccountService {
         notifier.send(user.getId(), Notifier.ACCOUNT, "name:" + UUID.randomUUID(), "Your username is now " + username, "/account");
     }
 
-    /** Raising session_version logs the account out everywhere; the caller logs this browser back in. */
+    /** From now on an email and a password work too. */
     @Transactional
-    public void changePassword(long userId, String password, String repeated) {
+    public void addLogin(User user, String typed, String password, String repeated) {
+        checkNew(password, repeated);
+        String email = typed.toLowerCase(Locale.ROOT);
+        if (users.existsByEmail(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with that email already exists.");
+        }
+        if (db.sql("UPDATE users SET email = ?, password_hash = ? WHERE id = ? AND password_hash IS NULL")
+                .params(email, passwords.encode(password), user.getId()).update() == 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "You have a password already.");
+        }
+        if (mailer.on()) {
+            sendVerification(users.findById(user.getId()).orElseThrow(), null);
+        }
+    }
+
+    private static void checkNew(String password, String repeated) {
         String problem = PasswordPolicy.check(password);
         if (problem != null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, problem);
@@ -106,7 +133,16 @@ public class AccountService {
         if (!password.equals(repeated)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Passwords do not match.");
         }
-        db.sql("UPDATE users SET password_hash = ? WHERE id = ?").params(passwords.encode(password), userId).update();
+    }
+
+    /** Raising session_version logs the account out everywhere; the caller logs this browser back in. */
+    @Transactional
+    public void changePassword(long userId, String password, String repeated) {
+        checkNew(password, repeated);
+        // A password alone logs nobody in; addLogin sets both.
+        if (db.sql("UPDATE users SET password_hash = ? WHERE id = ? AND email IS NOT NULL").params(passwords.encode(password), userId).update() == 0) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, NO_EMAIL);
+        }
         db.sql("DELETE FROM account_tokens WHERE user_id = ? AND kind = ?").params(userId, RESET).update();
         endSessions(userId);
         notifier.send(userId, Notifier.ACCOUNT, "password:" + UUID.randomUUID(),
@@ -163,6 +199,9 @@ public class AccountService {
     @Transactional
     public void changeEmail(User user, String typed) {
         String email = typed.toLowerCase(Locale.ROOT);
+        if (user.getEmail() == null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, NO_EMAIL);
+        }
         if (email.equals(user.getEmail())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "That is already your address.");
         }

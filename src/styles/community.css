@@ -173,19 +173,19 @@
   align-items: center;
   gap: 12px;
   padding: 48px 16px 16px;
-  background: linear-gradient(transparent, oklch(0.16 0.05 285 / 88%));
-  color: oklch(0.97 0.01 285);
+  background: linear-gradient(transparent, oklch(0.16 calc(0.05 * var(--tint)) var(--hue) / 88%));
+  color: oklch(0.97 calc(0.01 * var(--tint)) var(--hue));
 }
 /* On a picture, which is dark in both themes. */
 .playing-who .avatar {
-  background: oklch(0.97 0.01 285);
-  color: oklch(0.2 0.06 285);
+  background: oklch(0.97 calc(0.01 * var(--tint)) var(--hue));
+  color: oklch(0.2 calc(0.06 * var(--tint)) var(--hue));
 }
 .playing-who > span:last-child {
   display: grid;
 }
 .playing-who .meta {
-  color: oklch(0.86 0.02 285);
+  color: oklch(0.86 calc(0.02 * var(--tint)) var(--hue));
 }
 
 /* Looking for players */

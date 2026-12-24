@@ -56,6 +56,12 @@ class Steam implements Provider {
         return !key.isBlank();
     }
 
+    /** Steam's login page needs no key. Only reading games does. */
+    @Override
+    public boolean logsIn() {
+        return true;
+    }
+
     @Override
     public URI loginPage(String returnTo, String state, String verifier) {
         URI back = URI.create(returnTo);

@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { getGameBySlug } from "@/data/catalog";
 import cutouts from "@/data/cutouts.json";
 import { LINEUP } from "@/data/lineup";
-import { POSTERS, cutoutOf, cutoutUrl, posterStyle } from "@/data/posters";
+import { POSTERS, cutoutOf, posterStyle } from "@/data/posters";
+import { cutoutUrl } from "@/data/scene-files";
 
 const elden = getGameBySlug("elden-ring")!;
 

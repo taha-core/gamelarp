@@ -24,6 +24,8 @@ export default async function ({ page, step }) {
     await p.goto("/account?view=connections");
     await p.see("GameLarp never sees your password");
     await p.click("Connect Steam");
+    await p.fill("Current password", PASSWORD, "dialog");
+    await p.click("Continue on Steam", "dialog");
     await p.see("Steam is connected");
     await p.see("Connected, nothing imported yet");
     equal((await must(p, "GET", "/library")).length, 1, "games before the import");
@@ -64,6 +66,8 @@ export default async function ({ page, step }) {
   });
   await step("Discord shows on the profile only when asked to", async () => {
     await p.click("Connect Discord");
+    await p.fill("Current password", PASSWORD, "dialog");
+    await p.click("Continue on Discord", "dialog");
     await p.see("Discord is connected");
     await must(p, "PATCH", "/me/settings", { profileVisibility: "PUBLIC" });
     const { user } = await must(p, "GET", "/auth/me");
@@ -89,6 +93,58 @@ export default async function ({ page, step }) {
     await p.see("Steam is disconnected");
     await p.see("Connect Steam");
     equal((await must(p, "GET", "/library")).length, 3, "games");
+  });
+
+  const name = newName("st");
+  const q = await page();
+  q.ignore.push(/4(0[0139]|10)/);
+  await step("somebody new comes in with Steam and only picks a name", async () => {
+    await q.goto("/login?next=/library");
+    await q.see("Or with your email");
+    await q.shot(`${process.env.E2E_SHOTS ?? "."}/login.jpg`);
+    await q.click("Continue with Steam");
+    await q.see("Steam says you're Ada on Steam");
+    await q.fill("Username", "no spaces");
+    await q.click("Create account");
+    await q.see("3 to 20 letters, numbers or underscores.");
+    await q.shot(`${process.env.E2E_SHOTS ?? "."}/finish.jpg`);
+    await q.fill("Username", name);
+    await q.click("Create account");
+    await q.see(`Account ready, ${name}`);
+    equal(await q.eval("location.pathname"), "/library", "where it leads");
+  });
+  await step("Steam stays until there is a password", async () => {
+    await q.goto("/account?view=connections");
+    await q.click("Disconnect", ".setting:has(.setting-value)");
+    await q.see("Steam no longer logs you in");
+    await q.click("Disconnect", "dialog");
+    await q.see("Add an email and a password under Account first");
+    await q.goto("/account");
+    await q.click("Add them");
+    await q.fill("Email", `${name}@example.com`, "dialog");
+    await q.fill("New password", PASSWORD, "dialog");
+    await q.fill("New password again", PASSWORD, "dialog");
+    await q.shot(`${process.env.E2E_SHOTS ?? "."}/add-login.jpg`);
+    await q.click("Save", "dialog");
+    await q.see(`${name}@example.com`);
+    await q.see("Change password");
+  });
+  await step("the same Steam account comes back to the same player", async () => {
+    await fetch(`${fake}/stay`);
+    const again = await page();
+    await again.goto("/login");
+    await again.click("Continue with Steam");
+    await again.until(`location.pathname === "/my-library"`, "My Library");
+    equal((await must(again, "GET", "/auth/me")).user.username, name, "the player");
+    await again.goto("/login?provider=steam&outcome=denied");
+    equal(
+      await again.eval("location.pathname"),
+      "/my-library",
+      "the login page of a player who is in",
+    );
+    const guest = await page();
+    await guest.goto("/login?provider=steam&outcome=denied");
+    await guest.see("Steam didn't confirm it, so you aren't logged in");
   });
 
   const email = process.env.E2E_ADMIN;

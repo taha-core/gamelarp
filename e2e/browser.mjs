@@ -103,6 +103,10 @@ export async function launch({ motion = true } = {}) {
         tab.errors.push(`exception: ${exception?.description ?? text}`);
       } else if (method === "Runtime.consoleAPICalled" && params.type === "error") {
         tab.errors.push(`console: ${params.args.map((a) => a.value ?? a.description).join(" ")}`);
+      } else if (method === "Runtime.consoleAPICalled" && params.type === "warning") {
+        // An animation of something that isn't there.
+        const line = params.args.map((a) => a.value ?? a.description).join(" ");
+        if (line.includes("GSAP target")) tab.errors.push(`console: ${line}`);
       } else if (method === "Network.requestWillBeSent") {
         const { url, method: verb } = params.request;
         urls.set(params.requestId, `${verb} ${url}`);
@@ -207,6 +211,8 @@ export async function launch({ motion = true } = {}) {
       );
       const aim = () =>
         tab.eval(`(async () => {
+        // A font that arrives late moves the page.
+        await document.fonts.ready;
         const el = (${FIND})(${quote(name)}, ${quote(within)});
         if (!el) return null;
         el.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });

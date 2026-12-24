@@ -21,12 +21,11 @@ public class User {
     @Column(nullable = false)
     private String username;
 
-    /** Stored in lower case; it is what players log in with. */
-    @Column(nullable = false)
+    /** Stored in lower case; it is what players log in with. Null for those who only use Steam or Discord. */
     private String email;
 
-    /** A one-way hash such as {bcrypt}$2a$10$...; the password itself is never stored. */
-    @Column(name = "password_hash", nullable = false)
+    /** A one-way hash such as {bcrypt}$2a$10$...; the password itself is never stored. Null like the email. */
+    @Column(name = "password_hash")
     private String passwordHash;
 
     @Column(name = "created_at", nullable = false)

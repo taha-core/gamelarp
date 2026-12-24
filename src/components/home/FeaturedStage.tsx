@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Pause, Play } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Pause, Play } from "lucide-react";
 import {
   useCallback,
   useEffect,
@@ -29,19 +29,6 @@ const FEATURED = picked.length > 0 ? picked : GAMES.slice(0, 1);
 const SECONDS_PER_GAME = 7;
 /** How long a banner may take to arrive before its slide comes on without it. */
 const PATIENCE = 4000;
-const INTRO_KEY = "gamelarp.intro";
-
-function firstVisit(): boolean {
-  try {
-    if (sessionStorage.getItem(INTRO_KEY)) return false;
-    sessionStorage.setItem(INTRO_KEY, "1");
-    return true;
-  } catch {
-    return false;
-  }
-}
-// Read once per page load, so the name only stretches across the screen on the first visit.
-let showIntro = motionOn && firstVisit();
 
 /** The home page's opening scene: one game's art across the whole screen, one title over it. */
 export function FeaturedStage() {
@@ -54,7 +41,6 @@ export function FeaturedStage() {
   /** Games whose background or character didn't load: they go back to the plain banner. */
   const [lost, setLost] = useState<string[]>([]);
   const [playing, setPlaying] = useState(motionOn);
-  const [intro] = useState(showIntro);
   const change = useRef<((from: number, to: number, forward: boolean) => void) | null>(null);
   const at = useRef(0);
   const way = useRef(true);
@@ -100,7 +86,6 @@ export function FeaturedStage() {
 
   // The first banner has the connection to itself; after that, always the one that comes next.
   useEffect(() => {
-    showIntro = false;
     const load = () => fetchArt((index + 1) % FEATURED.length);
     if (document.readyState === "complete") {
       const timer = window.setTimeout(load, 600);
@@ -116,19 +101,25 @@ export function FeaturedStage() {
   }, [index]);
   useEffect(() => () => setGame(null), []);
 
-  useMotion(root, () => {
+  useMotion(root, (context) => {
     const el = root.current!;
     const q = gsap.utils.selector(el);
     const frames = q<HTMLElement>(".stage-img");
     const slides = q<HTMLElement>(".slide");
-    const words = slides.map(
-      (slide) =>
-        SplitText.create(slide.querySelector(".fit"), {
-          type: "words",
-          mask: "words",
-          wordsClass: "word",
-        }).words,
-    );
+    // Split when a change needs them: doing all six first would keep the first game waiting.
+    const split: Element[][] = [];
+    const wordsOf = (i: number): Element[] => {
+      if (!split[i]) {
+        context.add(() => {
+          split[i] = SplitText.create(slides[i]!.querySelector(".fit"), {
+            type: "words",
+            mask: "words",
+            wordsClass: "word",
+          }).words;
+        });
+      }
+      return split[i]!;
+    };
 
     /** Title, then caption; the character rises from behind the title and steps in front. */
     function enter(i: number) {
@@ -150,7 +141,7 @@ export function FeaturedStage() {
         );
       } else {
         timeline.fromTo(
-          words[i]!,
+          wordsOf(i),
           { yPercent: 150 },
           { yPercent: 0, stagger: 0.05, duration: 0.42 },
           0,
@@ -166,7 +157,15 @@ export function FeaturedStage() {
       return timeline;
     }
 
-    let running: gsap.core.Timeline;
+    // Opening: the whole scene is there from the first frame. The picture settles, the title widens
+    // and the character comes forward, and nothing has to be waited for.
+    const first = slides[at.current]!;
+    const title = first.querySelector<HTMLElement>(".fit")!;
+    gsap.from(q(".stage-art"), { scale: 1.06, duration: 1.2 });
+    let running = gsap
+      .timeline()
+      .fromTo(title, { "--grow": 0.45 }, { "--grow": 1, duration: 1.1, ease: "expo.out" }, 0);
+    stepIn(running, first, title);
     change.current = (from, to, forward) => {
       // A change in the middle of another one starts from where that one was going.
       running.progress(1);
@@ -180,11 +179,13 @@ export function FeaturedStage() {
         .timeline({
           onComplete: () => {
             gsap.set([frames[from]!, frames[to]!, old], { clearProps: "visibility" });
-            gsap.set(words[from]!, { yPercent: 0 });
-            gsap.set(old.querySelectorAll(".character-in"), { clearProps: "all" });
+            gsap.set(wordsOf(from), { yPercent: 0 });
+            // A game whose cutout is missing has no character.
+            const character = old.querySelector(".character-in");
+            if (character) gsap.set(character, { clearProps: "all" });
           },
         })
-        .to(words[from]!, { yPercent: -150, duration: 0.2, ease: "power2.in" }, 0)
+        .to(wordsOf(from), { yPercent: -150, duration: 0.2, ease: "power2.in" }, 0)
         .to(
           old.querySelectorAll(".slide-row > *, .character-in"),
           { autoAlpha: 0, duration: 0.14, ease: "none" },
@@ -207,30 +208,6 @@ export function FeaturedStage() {
         .add(enter(to), 0.2);
     };
 
-    // Opening: the name stretches across a dark screen, which lifts to show the first game.
-    const curtain = el.querySelector<HTMLElement>(".intro");
-    if (curtain) {
-      gsap
-        .timeline({ onComplete: () => gsap.set(curtain, { display: "none" }) })
-        .fromTo(
-          curtain.firstElementChild,
-          { "--stretch": 50, autoAlpha: 0 },
-          { "--stretch": 150, autoAlpha: 1, duration: 0.8, ease: "expo.inOut" },
-        )
-        .to(curtain, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.8, ease: "expo.inOut" }, 0.75);
-    }
-    const start = curtain ? 1 : 0.05;
-    gsap.from(q(".stage-art"), { scale: 1.06, duration: 1.2, delay: start - 0.05 });
-    gsap.from(q(".stage-pitch, .stage-nav"), { autoAlpha: 0, y: 20, delay: start + 0.5 });
-    running = enter(at.current)
-      .fromTo(
-        slides[at.current]!.querySelector(".fit"),
-        { "--grow": 0.45 },
-        { "--grow": 1, duration: 1.1, ease: "expo.out" },
-        0,
-      )
-      .delay(start);
-
     ScrollTrigger.create({
       trigger: el,
       start: "top top",
@@ -240,6 +217,7 @@ export function FeaturedStage() {
     });
     const stopDrift = driftWithPointer(el, el.querySelector<HTMLElement>(".drift")!);
     return () => {
+      change.current = null;
       running.kill();
       stopDrift();
     };
@@ -249,6 +227,7 @@ export function FeaturedStage() {
   useMotion(root, () => {
     const el = root.current!;
     const bar = el.querySelector(".thumb[aria-current] i");
+    if (!bar) return;
     const tween = gsap.fromTo(
       bar,
       { scaleX: 0 },
@@ -311,11 +290,6 @@ export function FeaturedStage() {
         if (deliberate && Math.abs(moved) > 56) go(target + (moved < 0 ? 1 : -1), moved < 0);
       }}
     >
-      {intro && (
-        <div className="intro" aria-hidden="true">
-          <span>GameLarp</span>
-        </div>
-      )}
       <div className="stage-art" aria-hidden="true">
         <div className="drift">
           {FEATURED.map((game, i) => (
@@ -342,10 +316,24 @@ export function FeaturedStage() {
       </div>
 
       <div className="wrap stage-body">
-        <h1 className="stage-pitch">
-          Find your next larp
-          <span>{GAMES.length} games, rated by how much they hurt</span>
-        </h1>
+        <div className="stage-top">
+          <h1 className="stage-pitch">
+            Find your next larp
+            <span>{GAMES.length} games, rated by how much they hurt</span>
+          </h1>
+          {!CATALOG.hidden?.includes("picks") && (
+            <Link
+              className="btn sm ghost"
+              to="/"
+              hash="picks"
+              // The router scrolls there. The keyboard has to come along.
+              onClick={() => document.getElementById("picks")?.focus({ preventScroll: true })}
+            >
+              Quick picks
+              <ArrowDown aria-hidden="true" />
+            </Link>
+          )}
+        </div>
         <div className="stage-slides">
           {FEATURED.map((game, i) => (
             <article
@@ -444,7 +432,7 @@ function DockGlass({ target }: { target: number }) {
   useLayoutEffect(() => {
     const duration = motionOn && !first.current ? 0.32 : 0;
     first.current = false;
-    gsap.to(lens.current, {
+    const slide = gsap.to(lens.current, {
       "--at": target,
       duration,
       ease: "power3.inOut",
@@ -458,7 +446,10 @@ function DockGlass({ target }: { target: number }) {
     };
     aim();
     window.addEventListener("resize", aim);
-    return () => window.removeEventListener("resize", aim);
+    return () => {
+      window.removeEventListener("resize", aim);
+      slide.kill();
+    };
   }, [target]);
 
   // The glass, for as long as the dock is on screen. Phones keep the lighter lens.

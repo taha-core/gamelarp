@@ -6,6 +6,7 @@ import { Setting } from "@/components/account/Setting";
 import { useFailure } from "@/hooks/use-account";
 import {
   accountQueryOptions,
+  addLogin,
   changeEmail,
   changePassword,
   changeUsername,
@@ -16,7 +17,14 @@ import {
 import { sessionQueryOptions } from "@/lib/auth";
 import { notify } from "@/lib/notify";
 
-type Change = "username" | "email" | "password";
+type Change = "username" | "email" | "password" | "login";
+
+const TITLES: Record<Change, string> = {
+  username: "Change your username",
+  email: "Change your email",
+  password: "Change your password",
+  login: "Add an email and a password",
+};
 
 /** Name, email and password. */
 export default function BasicsTab({ account }: { account: Account }) {
@@ -25,6 +33,7 @@ export default function BasicsTab({ account }: { account: Account }) {
   const [change, setChange] = useState<Change | null>(null);
   const [value, setValue] = useState("");
   const [again, setAgain] = useState("");
+  const [email, setEmail] = useState("");
   const { user } = account;
 
   const start = (what: Change) => {
@@ -46,6 +55,9 @@ export default function BasicsTab({ account }: { account: Account }) {
     } else if (change === "email") {
       show(await changeEmail(proof, value));
       notify.success("Check the new address for a link");
+    } else if (change === "login") {
+      show(await addLogin(proof, email, value, again));
+      notify.success("You can log in with your email too now");
     } else {
       show(await changePassword(proof, value, again));
       notify.success("Password changed, other devices are logged out");
@@ -68,44 +80,71 @@ export default function BasicsTab({ account }: { account: Account }) {
           Change
         </button>
       </Setting>
-      <Setting title="Email" text="You log in with it. Other players never see it">
-        <p className="setting-value">
-          {user.email}
-          <small>
-            {account.pendingEmail
-              ? `Waiting for you to confirm ${account.pendingEmail}. Until then this one stays`
-              : user.emailVerified
-                ? "Confirmed"
-                : account.mail
-                  ? "Not confirmed yet"
-                  : "This server doesn't send emails, so it can't be confirmed"}
-          </small>
-        </p>
-        {account.mail && (account.pendingEmail || !user.emailVerified) && (
-          <button type="button" className="btn sm ghost" onClick={() => void resend()}>
-            Send the link again
+      {!account.password && (
+        <Setting
+          title="Email and password"
+          text="Steam or Discord logs you in. With an email and a password you get in without them too"
+        >
+          <button type="button" className="btn sm" onClick={() => start("login")}>
+            Add them
           </button>
-        )}
-        {account.mail && (
-          <button type="button" className="btn sm ghost" onClick={() => start("email")}>
-            Change
-          </button>
-        )}
-      </Setting>
-      <Setting title="Password" text="Changing it logs out every other device">
-        <button type="button" className="btn sm ghost" onClick={() => start("password")}>
-          Change password
-        </button>
-      </Setting>
+        </Setting>
+      )}
+      {account.password && (
+        <>
+          <Setting title="Email" text="You log in with it. Other players never see it">
+            <p className="setting-value">
+              {user.email}
+              <small>
+                {account.pendingEmail
+                  ? `Waiting for you to confirm ${account.pendingEmail}. Until then this one stays`
+                  : user.emailVerified
+                    ? "Confirmed"
+                    : account.mail
+                      ? "Not confirmed yet"
+                      : "This server doesn't send emails, so it can't be confirmed"}
+              </small>
+            </p>
+            {account.mail && (account.pendingEmail || !user.emailVerified) && (
+              <button type="button" className="btn sm ghost" onClick={() => void resend()}>
+                Send the link again
+              </button>
+            )}
+            {account.mail && (
+              <button type="button" className="btn sm ghost" onClick={() => start("email")}>
+                Change
+              </button>
+            )}
+          </Setting>
+          <Setting title="Password" text="Changing it logs out every other device">
+            <button type="button" className="btn sm ghost" onClick={() => start("password")}>
+              Change password
+            </button>
+          </Setting>
+        </>
+      )}
       {change && (
         <ProofSheet
-          title={`Change your ${change}`}
+          title={TITLES[change]}
           action={change === "email" ? "Send a link to confirm it" : "Save"}
-          twoFactor={account.twoFactor}
           onProof={save}
           onClose={() => setChange(null)}
         >
-          {change === "password" ? (
+          {change === "login" && (
+            <Field label="Email" name="email">
+              {(props) => (
+                <input
+                  {...props}
+                  type="email"
+                  autoComplete="email"
+                  maxLength={120}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+              )}
+            </Field>
+          )}
+          {change === "password" || change === "login" ? (
             <>
               <PasswordField
                 label="New password"

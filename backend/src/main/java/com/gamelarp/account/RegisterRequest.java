@@ -22,7 +22,7 @@ public record RegisterRequest(
         @NotNull(message = "Confirm your password.")
         String confirmPassword) {
 
-    static final String USERNAME = "Username must be 3 to 20 letters, numbers or underscores.";
+    public static final String USERNAME = "Username must be 3 to 20 letters, numbers or underscores.";
     static final String EMAIL = "Enter a valid email address.";
 
     /** Usernames and emails ignore surrounding spaces. Passwords are taken exactly as typed. */

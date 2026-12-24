@@ -40,7 +40,7 @@ public class AccountController {
     /** Kept in the login session, encrypted, until a first code proves that the app has it. */
     private record Pending(String secret, Instant until) implements java.io.Serializable {}
 
-    public record Account(UserResponse user, String pendingEmail, boolean twoFactor, boolean twoFactorAvailable,
+    public record Account(UserResponse user, String pendingEmail, boolean password, boolean twoFactor, boolean twoFactorAvailable,
                           int recoveryCodesLeft, boolean mail) {}
 
     /** The password, and the code if two-factor login is on. */
@@ -53,6 +53,11 @@ public class AccountController {
     public record NewEmail(String password, String code,
                            @NotBlank(message = RegisterRequest.EMAIL) @Size(max = 120, message = RegisterRequest.EMAIL) @Email(message = RegisterRequest.EMAIL)
                            @Pattern(regexp = "[^\\s@]+@[^\\s@]+\\.[^\\s@]+", message = RegisterRequest.EMAIL) String email) {}
+
+    public record NewLogin(String code,
+                           @NotBlank(message = RegisterRequest.EMAIL) @Size(max = 120, message = RegisterRequest.EMAIL) @Email(message = RegisterRequest.EMAIL)
+                           @Pattern(regexp = "[^\\s@]+@[^\\s@]+\\.[^\\s@]+", message = RegisterRequest.EMAIL) String email,
+                           String password, String confirmPassword) {}
 
     public record NewPassword(String current, String code, String password, String confirmPassword) {}
 
@@ -84,7 +89,7 @@ public class AccountController {
     @GetMapping
     public Account account(@AuthenticationPrincipal AppUserDetails me) {
         User user = users.findById(me.getId()).orElseThrow();
-        return new Account(UserResponse.from(user), accounts.pendingEmail(me.getId()), user.getTotpEnabledAt() != null,
+        return new Account(UserResponse.from(user), accounts.pendingEmail(me.getId()), user.getPasswordHash() != null, user.getTotpEnabledAt() != null,
                 twoFactor.available(), twoFactor.recoveryCodesLeft(me.getId()), mailer.on());
     }
 
@@ -116,6 +121,13 @@ public class AccountController {
         return account(me);
     }
 
+    /** An email and a password for a player who only had Steam or Discord. */
+    @PostMapping("/login")
+    public Account addLogin(@Valid @RequestBody NewLogin login, @AuthenticationPrincipal AppUserDetails me) {
+        accounts.addLogin(accounts.confirm(me.getId(), null, login.code()), login.email(), login.password() == null ? "" : login.password(), login.confirmPassword());
+        return account(me);
+    }
+
     /** Logs out every other browser. */
     @PostMapping("/sessions/end")
     public Account endSessions(@RequestBody Proof proof, @AuthenticationPrincipal AppUserDetails me,
@@ -135,7 +147,7 @@ public class AccountController {
         User user = accounts.confirm(me.getId(), proof.password(), proof.code());
         String secret = TwoFactor.newSecret();
         http.setAttribute(PENDING, new Pending(secrets.encrypt(secret), Instant.now().plusSeconds(900)));
-        return TwoFactor.setup(secret, user.getEmail());
+        return TwoFactor.setup(secret, user.getEmail() == null ? user.getUsername() : user.getEmail());
     }
 
     @PostMapping("/two-factor/confirm")

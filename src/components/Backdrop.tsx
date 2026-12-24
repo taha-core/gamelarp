@@ -8,7 +8,7 @@ import {
   type CSSProperties,
 } from "react";
 import { paletteOf } from "@/data/palettes";
-import { currentTheme, watchTheme } from "@/lib/theme";
+import { currentTheme, lookOf, watchTheme } from "@/lib/theme";
 import { canDraw, whenIdle } from "@/lib/webgl";
 import { currentGame, watchGame } from "@/motion/backdrop";
 
@@ -41,15 +41,15 @@ export function Backdrop() {
     },
   });
   const game = useSyncExternalStore(watchGame, currentGame);
-  const theme = useSyncExternalStore(watchTheme, currentTheme);
+  const look = lookOf(useSyncExternalStore(watchTheme, currentTheme));
   const [moving, setMoving] = useState(false);
   useEffect(() => whenIdle(() => setMoving(canDraw())), []);
 
   const kind = kindOf(pathname);
-  if (!kind) return null;
-  const palette = paletteOf(game);
-  // A game's art is dark in both themes, and so is what it fades into.
-  const tone = kind === "stage" ? "dark" : theme;
+  if (!kind || (look.plain && kind !== "stage")) return null;
+  // A game's art is dark in every look, and so is what it fades into.
+  const tone = kind === "stage" ? "dark" : look.tone;
+  const palette = (kind === "stage" && look.stage) || look.palette || paletteOf(game);
   return (
     <div
       className="backdrop"

@@ -43,6 +43,8 @@ public class WebConfig implements WebMvcConfigurer {
 
         registry.addResourceHandler("/images/**")
                 .addResourceLocations("classpath:/public/images/")
+                .setUseLastModified(false)
+                .setEtagGenerator(WebConfig::size)
                 .setCacheControl(CacheControl.maxAge(Duration.ofDays(7)).sMaxAge(Duration.ofDays(7)).cachePublic());
 
         // Uploads. A new picture always gets a new name.
@@ -52,12 +54,23 @@ public class WebConfig implements WebMvcConfigurer {
 
         // Everything else: real files (favicon.ico, robots.txt), or the React app itself for page
         // addresses like /games/elden-ring, so deep links and browser refreshes work.
-        // no-cache makes browsers check for a new index.html after each rebuild.
+        // no-cache makes browsers check for a new index.html after each rebuild. They must not check
+        // by date: Vercel gives every file of every build the same one, so nothing would ever be new.
         registry.addResourceHandler("/**")
                 .addResourceLocations("classpath:/static/", "classpath:/public/")
+                .setUseLastModified(false)
                 .setCacheControl(CacheControl.noCache())
                 .resourceChain(true)
                 .addResolver(new SpaFallbackResolver());
+    }
+
+    /** Tells one version of a picture from the next. */
+    private static String size(Resource picture) {
+        try {
+            return "\"" + picture.contentLength() + "\"";
+        } catch (IOException e) {
+            return null; // no tag: the browser loads it again
+        }
     }
 
     /** Returns index.html for page addresses that are not files, so React Router can show them. */

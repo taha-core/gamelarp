@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
+import { sleep } from "../browser.mjs";
 import { PASSWORD, equal, login, must, newName, ok, player } from "../players.mjs";
 
 const NEW_PASSWORD = "Another-One-2";
@@ -135,12 +136,17 @@ export default async function ({ page, step }) {
     await p.fill("Code", codes[2]);
     await p.press("Enter");
     await p.until(`location.pathname !== "/login"`, "to be logged in");
-    await must(p, "PATCH", "/me/settings", { theme: "light", timezone: "Asia/Karachi" });
+    await must(p, "PATCH", "/me/settings", { timezone: "Asia/Karachi" });
+    await p.goto("/account?view=settings");
+    await p.click("Neon", ".settings");
+    // The page asks the server right after the click.
+    for (let i = 0; i < 20 && (await must(p, "GET", "/me/settings")).theme !== "neon"; i++)
+      await sleep(100);
     await p.eval("localStorage.clear()");
     await p.goto("/account?view=settings");
-    await p.until(`document.documentElement.dataset.theme === "light"`, "the light theme");
+    await p.until(`document.documentElement.dataset.look === "neon"`, "the look they picked");
     const settings = await must(p, "GET", "/me/settings");
-    equal([settings.theme, settings.timezone], ["light", "Asia/Karachi"]);
+    equal([settings.theme, settings.timezone], ["neon", "Asia/Karachi"]);
   });
   await step("the export has what is theirs, the deletion takes it away", async () => {
     await must(p, "POST", "/library", {

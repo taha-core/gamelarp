@@ -1,0 +1,231 @@
+/*
+ * The looks a visitor can pick. Each one sets the values below; styles.css makes every colour of
+ * the page out of them. The names, the moving background and the browser bar are in src/lib/theme.ts.
+ *
+ *   --hue             the hue of the dark or pale ramp, and of the text on it
+ *   --tint, --pale    how much of that hue there is: in the dark ramp and text, on a light page
+ *   --ground, --panel how light the page and what lies on it are, in the dark
+ *   --paper           how light a light page is
+ *   --lead, --half, --answer   the colours that lead: also high, middle and low pain
+ *   the same with -day         on a light page, dark enough to read
+ *   --gilt, --fold    how much colour the logo's metal takes, and the hue of its fold
+ *   --shine           the same for the moving logo in the dark, as a filter
+ */
+:root,
+[data-look] {
+  --hue: 285;
+  --tint: 1;
+  --pale: 1;
+  --ground: 0.155;
+  --panel: 0.225;
+  --paper: 0.985;
+  --lead: oklch(0.7 0.19 300);
+  --half: oklch(0.71 0.16 280);
+  --answer: oklch(0.72 0.15 255);
+  --lead-day: oklch(0.53 0.24 300);
+  --half-day: oklch(0.54 0.21 280);
+  --answer-day: oklch(0.55 0.18 255);
+  --gilt: 1;
+  --shine: saturate(1);
+  --fold: 296;
+}
+
+/* No colour at all, so the only colour on the page is the games'. */
+[data-look="black"],
+[data-look="white"] {
+  --tint: 0;
+  --pale: 0;
+  --lead: oklch(0.96 0 0);
+  --half: oklch(0.76 0 0);
+  --answer: oklch(0.6 0 0);
+  --lead-day: oklch(0.2 0 0);
+  --half-day: oklch(0.4 0 0);
+  --answer-day: oklch(0.55 0 0);
+  --gilt: 0;
+  --shine: saturate(0);
+}
+[data-look="black"] {
+  --ground: 0;
+  --panel: 0.17;
+}
+[data-look="white"] {
+  --paper: 1;
+}
+[data-look="neon"] {
+  --hue: 305;
+  --ground: 0.135;
+  --panel: 0.21;
+  --lead: oklch(0.72 0.26 345);
+  --half: oklch(0.7 0.2 305);
+  --answer: oklch(0.85 0.15 205);
+  --gilt: 2;
+  --shine: saturate(2);
+  --fold: 345;
+}
+[data-look="gold"] {
+  --hue: 84;
+  --tint: 0.5;
+  --lead: oklch(0.83 0.15 86);
+  --half: oklch(0.71 0.12 60);
+  --answer: oklch(0.76 0.03 90);
+  --gilt: 4;
+  --shine: sepia(1) saturate(2.2) hue-rotate(2deg);
+  --fold: 72;
+}
+[data-look="ember"] {
+  --hue: 28;
+  --tint: 0.7;
+  --lead: oklch(0.7 0.2 33);
+  --half: oklch(0.76 0.16 58);
+  --answer: oklch(0.86 0.12 88);
+  --gilt: 2;
+  --shine: saturate(2);
+  --fold: 35;
+}
+[data-look="sunset"] {
+  --hue: 330;
+  --tint: 0.9;
+  --lead: oklch(0.74 0.17 12);
+  --half: oklch(0.79 0.14 55);
+  --answer: oklch(0.72 0.14 305);
+  --gilt: 2;
+  --shine: saturate(2);
+  --fold: 20;
+}
+[data-look="ocean"] {
+  --hue: 238;
+  --tint: 0.9;
+  --lead: oklch(0.82 0.13 200);
+  --half: oklch(0.72 0.14 245);
+  --answer: oklch(0.8 0.11 165);
+  --fold: 215;
+}
+[data-look="toxic"] {
+  --hue: 145;
+  --tint: 0.6;
+  --lead: oklch(0.86 0.21 128);
+  --half: oklch(0.76 0.15 155);
+  --answer: oklch(0.72 0.1 195);
+  --gilt: 2;
+  --shine: saturate(2);
+  --fold: 130;
+}
+[data-look="sakura"] {
+  --hue: 350;
+  --pale: 4;
+  --paper: 0.975;
+  --lead: oklch(0.78 0.14 355);
+  --half: oklch(0.75 0.13 325);
+  --answer: oklch(0.76 0.1 290);
+  --lead-day: oklch(0.52 0.2 0);
+  --half-day: oklch(0.52 0.19 330);
+  --answer-day: oklch(0.51 0.15 295);
+  --fold: 355;
+}
+[data-look="mint"] {
+  --hue: 170;
+  --tint: 0.6;
+  --pale: 4;
+  --paper: 0.98;
+  --lead: oklch(0.82 0.13 165);
+  --half: oklch(0.78 0.11 200);
+  --answer: oklch(0.74 0.12 240);
+  --lead-day: oklch(0.47 0.11 163);
+  --half-day: oklch(0.49 0.09 205);
+  --answer-day: oklch(0.5 0.13 245);
+  --fold: 165;
+}
+
+/* The picker: every look is a small page in its own colours. */
+.look-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: 8px;
+  flex: 1 1 100%;
+  max-width: 560px;
+}
+.look {
+  display: grid;
+  gap: 4px;
+  padding: 4px 4px 8px;
+  border-radius: var(--r-m);
+  color: var(--dim);
+  font-size: 14px;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+.look:has(:checked) {
+  background: var(--raise-3);
+  box-shadow: inset 0 0 0 2px var(--bone);
+  color: var(--bone);
+  font-weight: 500;
+}
+.look:has(:focus-visible) {
+  outline: 2px solid var(--bone);
+  outline-offset: 2px;
+}
+.look-swatch {
+  position: relative;
+  height: 56px;
+  border-radius: var(--r-s);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.look-swatch[data-plain] {
+  background: var(--floor);
+}
+/* Its headline and its button. */
+.look-swatch::before,
+.look-swatch::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  height: 6px;
+  border-radius: 3px;
+}
+.look-swatch::before {
+  bottom: 20px;
+  width: 50%;
+  background: var(--bone);
+}
+.look-swatch::after {
+  bottom: 8px;
+  width: 24%;
+  background: var(--hit);
+}
+.look-list .chk {
+  grid-column: 1 / -1;
+  padding: 4px;
+}
+@media (hover: hover) {
+  .look:not(:has(:checked)):hover {
+    background: var(--raise-2);
+    color: var(--bone);
+  }
+}
+
+/* Under the header's button; over whatever is open. */
+.looks {
+  inset: 72px max(16px, var(--edge)) auto auto;
+  width: min(384px, calc(100vw - 32px));
+  max-height: calc(100dvh - 88px);
+  margin: 0;
+  padding: 16px;
+  border: 0;
+  border-radius: var(--r-l);
+  background: var(--solid);
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 24px 48px var(--shadow);
+  color: var(--bone);
+  overflow-y: auto;
+}
+[data-motion="on"] .looks:popover-open {
+  animation: looks-open 0.35s var(--out);
+}
+@keyframes looks-open {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}

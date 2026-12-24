@@ -1,4 +1,5 @@
 import { Link, createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useRef, useState, type FormEvent } from "react";
 import { CodeField, Field, PasswordField, PasswordRules } from "@/components/Field";
 import { GameArt } from "@/components/GameArt";
@@ -9,30 +10,53 @@ import { useFeature } from "@/hooks/use-features";
 import { forgotPassword, needsCode } from "@/lib/account";
 import {
   ANONYMOUS,
+  finishLogin,
   login,
+  providersQueryOptions,
   register,
   safeNextPath,
   sessionQueryOptions,
+  startLogin,
+  usernameFrom,
   validateLogin,
   validateRegister,
+  visitorQueryOptions,
   type FieldErrors,
   type User,
+  type Visitor,
 } from "@/lib/auth";
+import { PROVIDER_LABELS } from "@/lib/connections";
 import { PREVIEW, PREVIEW_MESSAGE } from "@/lib/mode";
 import { notify } from "@/lib/notify";
 
 const TITLE = "Log in — GameLarp";
 const DESCRIPTION = "Log in or create a free GameLarp account to keep your own game library.";
 
+/** How a visit to Steam or Discord ended, when it didn't log anybody in. */
+const PROBLEMS = {
+  denied: (name: string) => `${name} didn't confirm it, so you aren't logged in`,
+  expired: () => "That took too long, or it came back to another browser. Start again",
+  down: (name: string) => `${name} didn't answer. Try again in a few minutes`,
+  suspended: () => "This account is suspended. If you think that's a mistake, write to us",
+};
+type Problem = keyof typeof PROBLEMS;
+
 interface LoginSearch {
   tab?: "register" | "forgot" | undefined;
   next?: string | undefined;
+  /** Added by the server when Steam or Discord sent the browser back. */
+  provider?: string | undefined;
+  outcome?: Problem | undefined;
+  step?: "finish" | undefined;
 }
 
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): LoginSearch => ({
     tab: search["tab"] === "register" || search["tab"] === "forgot" ? search["tab"] : undefined,
     next: safeNextPath(search["next"]),
+    provider: typeof search["provider"] === "string" ? search["provider"] : undefined,
+    outcome: (Object.keys(PROBLEMS) as Problem[]).find((one) => one === search["outcome"]),
+    step: search["step"] === "finish" ? "finish" : undefined,
   }),
   // Already logged in: go straight on.
   beforeLoad: async ({ context, search }) => {
@@ -54,15 +78,17 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginPage() {
-  const { tab, next } = Route.useSearch();
+  const { tab, next, provider, outcome, step } = Route.useSearch();
   const navigate = useNavigate();
   const cache = useAccountCache();
   const isRegister = tab === "register";
 
-  function onLoggedIn(user: User, isNew: boolean) {
+  const from = PROVIDER_LABELS[provider?.toUpperCase() ?? ""];
+
+  function onLoggedIn(user: User, isNew: boolean, start = "/my-library") {
     cache.loggedIn(user);
     notify.success(isNew ? `Account ready, ${user.username}` : `Logged in as ${user.username}`);
-    void navigate({ href: next ?? "/my-library", replace: true });
+    void navigate({ href: next ?? start, replace: true });
   }
 
   return (
@@ -76,37 +102,200 @@ function LoginPage() {
           Your own library: what you&apos;re playing, what you finished, and what you swear
           you&apos;ll start. With hours and notes.
         </p>
-        <nav className={isRegister ? "login-tabs second" : "login-tabs"} aria-label="Account">
-          <Link
-            to="/login"
-            search={{ next }}
-            replace
-            viewTransition={false}
-            aria-current={isRegister ? undefined : "page"}
-          >
-            Log in
-          </Link>
-          <Link
-            to="/login"
-            search={{ tab: "register", next }}
-            replace
-            viewTransition={false}
-            aria-current={isRegister ? "page" : undefined}
-          >
-            Create account
-          </Link>
-        </nav>
-        {PREVIEW ? (
-          <p className="form-note">{PREVIEW_MESSAGE}</p>
-        ) : tab === "forgot" ? (
-          <ForgotForm />
-        ) : isRegister ? (
-          <RegisterForm onDone={(user) => onLoggedIn(user, true)} />
+        {step === "finish" && !PREVIEW ? (
+          <FinishLogin next={next} onDone={onLoggedIn} />
         ) : (
-          <LoginForm onDone={(user) => onLoggedIn(user, false)} />
+          <>
+            <nav className={isRegister ? "login-tabs second" : "login-tabs"} aria-label="Account">
+              <Link
+                to="/login"
+                search={{ next }}
+                replace
+                viewTransition={false}
+                aria-current={isRegister ? undefined : "page"}
+              >
+                Log in
+              </Link>
+              <Link
+                to="/login"
+                search={{ tab: "register", next }}
+                replace
+                viewTransition={false}
+                aria-current={isRegister ? "page" : undefined}
+              >
+                Create account
+              </Link>
+            </nav>
+            {PREVIEW ? (
+              <p className="form-note">{PREVIEW_MESSAGE}</p>
+            ) : tab === "forgot" ? (
+              <ForgotForm />
+            ) : (
+              <>
+                {outcome && (
+                  <p className="form-error" role="alert">
+                    {PROBLEMS[outcome](from ?? "The other site")}
+                  </p>
+                )}
+                <LoginWith next={next} />
+                {isRegister ? (
+                  <RegisterForm onDone={(user) => onLoggedIn(user, true)} />
+                ) : (
+                  <LoginForm onDone={(user) => onLoggedIn(user, false)} />
+                )}
+              </>
+            )}
+          </>
         )}
       </div>
     </Page>
+  );
+}
+
+/** Steam and Discord instead of a password. The row keeps its height until the server said which it has. */
+function LoginWith({ next }: { next: string | undefined }) {
+  const on = useFeature("connections");
+  const { data, isError } = useQuery({ ...providersQueryOptions, enabled: on });
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!on || isError || data?.length === 0) return null;
+
+  async function go(provider: string) {
+    setBusy(true);
+    setError(null);
+    try {
+      window.location.assign((await startLogin(provider, next)).url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That didn't work.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="login-with">
+      <p>Continue with</p>
+      <div>
+        {data?.map((provider) => (
+          <button
+            key={provider}
+            type="button"
+            className="btn ghost"
+            aria-label={`Continue with ${PROVIDER_LABELS[provider]}`}
+            disabled={busy}
+            onClick={() => void go(provider)}
+          >
+            {PROVIDER_LABELS[provider]}
+          </button>
+        ))}
+      </div>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
+      <p>Or with your email</p>
+    </div>
+  );
+}
+
+/** Back from Steam or Discord, and one thing is still missing. */
+function FinishLogin({
+  next,
+  onDone,
+}: {
+  next: string | undefined;
+  onDone: (user: User, isNew: boolean, start?: string) => void;
+}) {
+  const visitor = useQuery(visitorQueryOptions);
+  if (visitor.isPending) return <div className="ghost-box" role="status" aria-label="Loading" />;
+  return (
+    <>
+      {visitor.data ? (
+        <FinishForm visitor={visitor.data} onDone={onDone} />
+      ) : (
+        <p className="form-error" role="alert">
+          {visitor.error?.message}
+        </p>
+      )}
+      <p className="login-back">
+        <Link className="text-link" to="/login" search={{ next }} replace>
+          Back to logging in
+        </Link>
+      </p>
+    </>
+  );
+}
+
+function FinishForm({
+  visitor,
+  onDone,
+}: {
+  visitor: Visitor;
+  onDone: (user: User, isNew: boolean, start?: string) => void;
+}) {
+  const isNew = visitor.needs === "USERNAME";
+  const label = PROVIDER_LABELS[visitor.provider] ?? visitor.provider;
+  const [value, setValue] = useState(() => (isNew ? usernameFrom(visitor.name) : ""));
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    try {
+      const user = await finishLogin(isNew ? { username: value.trim() } : { code: value });
+      // Somebody new from Steam can bring their games along right away.
+      onDone(
+        user,
+        isNew,
+        isNew && visitor.provider === "STEAM" ? "/account?view=connections" : undefined,
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "That didn't work.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="form one" onSubmit={handleSubmit} noValidate>
+      <p>
+        {visitor.name ? `${label} says you're ${visitor.name}.` : `You're logged in at ${label}.`}{" "}
+        {isNew
+          ? "Pick a username and your account is ready."
+          : "Your GameLarp account also asks for a code."}
+      </p>
+      {isNew ? (
+        <Field label="Username" name="username" hint="3 to 20 letters, numbers or underscores">
+          {(props) => (
+            <input
+              {...props}
+              autoComplete="username"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              maxLength={20}
+              autoFocus
+            />
+          )}
+        </Field>
+      ) : (
+        <CodeField value={value} onChange={setValue} autoFocus />
+      )}
+      {error && (
+        <div className="form-error" role="alert">
+          {error}
+        </div>
+      )}
+      <button className="btn" type="submit" disabled={busy || !value.trim()} aria-busy={busy}>
+        {isNew ? "Create account" : "Log in"}
+      </button>
+      {isNew && (
+        <p className="meta">
+          Already have a GameLarp account? Log in to it first and connect {label} under Your account
+        </p>
+      )}
+    </form>
   );
 }
 
@@ -136,6 +325,7 @@ function LoginForm({ onDone }: { onDone: (user: User) => void }) {
   const [busy, setBusy] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const recovery = useFeature("account");
+  const { next } = Route.useSearch();
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -198,7 +388,7 @@ function LoginForm({ onDone }: { onDone: (user: User) => void }) {
         {busy ? "Logging in" : "Log in"}
       </button>
       {recovery && (
-        <Link className="text-link" to="/login" search={(prev) => ({ ...prev, tab: "forgot" })}>
+        <Link className="text-link" to="/login" search={{ tab: "forgot", next }}>
           Forgot your password
         </Link>
       )}

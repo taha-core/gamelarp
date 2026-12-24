@@ -22,7 +22,7 @@ public class AppUserDetails implements UserDetails {
 
     AppUserDetails(User user) {
         this.id = user.getId();
-        this.email = user.getEmail();
+        this.email = user.getEmail() == null ? "#" + user.getId() : user.getEmail();
         this.passwordHash = user.getPasswordHash();
         this.role = user.getRole();
         this.sessionVersion = user.getSessionVersion();
@@ -35,7 +35,7 @@ public class AppUserDetails implements UserDetails {
         return id;
     }
 
-    /** Players log in with their email address. */
+    /** Players log in with their email address. Those without one have their number here. */
     @Override
     public String getUsername() {
         return email;

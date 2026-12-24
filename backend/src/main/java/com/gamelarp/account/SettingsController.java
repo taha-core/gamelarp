@@ -33,6 +33,9 @@ public class SettingsController {
                            Visibility profileVisibility, Visibility activityVisibility, Visibility collectionVisibility,
                            boolean leaderboard, List<String> mutedCategories, List<String> emailCategories) {}
 
+    /** The same names as in src/lib/theme.ts. At most six letters: that is what the column holds. */
+    public static final Set<String> LOOKS = Set.of("dark", "light", "black", "white", "neon", "gold", "ember", "sunset",
+            "ocean", "toxic", "sakura", "mint");
     private static final Set<String> COUNTRIES = Set.of(Locale.getISOCountries());
 
     private final JdbcClient db;
@@ -61,7 +64,7 @@ public class SettingsController {
         changes.forEach((name, value) -> {
             String text = value instanceof String s ? s : null;
             switch (name) {
-                case "theme" -> set(me, "theme", value == null ? null : one(text, "light", "dark"));
+                case "theme" -> set(me, "theme", value == null ? null : one(text, LOOKS));
                 case "motion" -> set(me, "motion", value == null ? null : one(text, "on", "off"));
                 case "timezone" -> set(me, "timezone", value == null ? null : zone(text));
                 case "region" -> set(me, "region", value == null ? null : one(text, COUNTRIES));

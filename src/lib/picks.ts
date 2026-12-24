@@ -35,7 +35,7 @@ const has = (game: Game, ...genres: GenreSlug[]) => genres.some((g) => game.genr
 export type Time = "sitting" | "days" | "weeks" | "months";
 export const TIMES: { value: Time; label: string; fits: (game: Game) => boolean }[] = [
   { value: "sitting", label: "Short sessions", fits: worksInShortSessions },
-  { value: "days", label: "Done in under 10 hours", fits: (g) => timeSinkHours(g) < 10 },
+  { value: "days", label: "Done in under 10 hours", fits: (g) => between(timeSinkHours(g), 1, 9) },
   { value: "weeks", label: "10 to 40 hours", fits: (g) => between(timeSinkHours(g), 10, 40) },
   { value: "months", label: "More than 40 hours", fits: (g) => timeSinkHours(g) > 40 },
 ];

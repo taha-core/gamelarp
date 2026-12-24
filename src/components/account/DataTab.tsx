@@ -54,7 +54,6 @@ export default function DataTab({ account }: { account: Account }) {
           title="Delete your account"
           action="Delete it for good"
           danger
-          twoFactor={account.twoFactor}
           onProof={async (proof) => {
             await deleteAccount(proof, name, posts === "keep");
             cache.loggedOut();

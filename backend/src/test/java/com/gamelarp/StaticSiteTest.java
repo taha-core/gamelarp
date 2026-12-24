@@ -32,6 +32,19 @@ class StaticSiteTest {
         }
     }
 
+    /** On Vercel every file has the same date after every build. */
+    @Test
+    void aNewVersionIsNeverTakenForTheOldOneByItsDate() throws Exception {
+        String image = "/images/elden-ring/cover.jpg";
+        for (String address : new String[] {"/index.html", "/library", image}) {
+            mvc.perform(get(address).header("If-Modified-Since", "Fri, 01 Jan 2100 00:00:00 GMT"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().doesNotExist("Last-Modified"));
+        }
+        String tag = mvc.perform(get(image)).andReturn().getResponse().getHeader("ETag");
+        mvc.perform(get(image).header("If-None-Match", tag)).andExpect(status().isNotModified());
+    }
+
     @Test
     void pagesCarrySecurityHeaders() throws Exception {
         mvc.perform(get("/library"))

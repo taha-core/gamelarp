@@ -19,12 +19,23 @@ export const DESKTOP = "(min-width: 1024px) and (hover: hover) and (pointer: fin
  */
 export function useMotion(
   scope: RefObject<HTMLElement | null>,
-  setup: () => void | (() => void),
+  setup: (context: gsap.Context) => void | (() => void),
   deps: DependencyList = [],
 ) {
   useLayoutEffect(() => {
     if (!motionOn || !scope.current) return;
-    const context = gsap.context(setup, scope.current);
+    let failed = false;
+    const context = gsap.context((self) => {
+      try {
+        return setup(self);
+      } catch (error) {
+        // An animation that can't start must not take the page with it.
+        console.error(error);
+        failed = true;
+        return undefined;
+      }
+    }, scope.current);
+    if (failed) context.revert();
     return () => context.revert();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the caller lists what to re-run for
   }, deps);

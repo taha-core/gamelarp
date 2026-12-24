@@ -6,30 +6,25 @@ import type { Pc } from "@/lib/hardware";
 import { countryName, type AllPrices } from "@/lib/prices";
 import type { LibrarySearch, LibrarySort, TimeBand } from "@/lib/library-search";
 
-const EXTRA_SORTS: { value: LibrarySort; label: string }[] = [
-  { value: "featured", label: "As picked above" },
-  { value: "time", label: "Shortest first" },
-  { value: "rating", label: "Best reviewed here" },
-  { value: "price", label: "Cheapest first" },
-];
-
-/** The filters fewer people need, under the two rows everybody uses. */
+/** The filters fewer people need, under the ones everybody uses. */
 export function FilterPanel({
   search,
   onChange,
+  sorts,
   rated,
   pc,
   prices,
 }: {
   search: LibrarySearch;
   onChange: (patch: Partial<LibrarySearch>) => void;
+  /** Left out where the ways to sort are listed already. */
+  sorts?: { value: LibrarySort; label: string }[] | undefined;
   rated: boolean;
   pc: Pc | null;
   /** Undefined where there are no prices to go by. */
   prices: AllPrices | undefined;
 }) {
   const [asking, setAsking] = useState(false);
-  const extra = EXTRA_SORTS.some((s) => s.value === search.sort) ? search.sort : "featured";
   return (
     <div className="panel" role="group" aria-label="More filters">
       <Pick
@@ -47,13 +42,6 @@ export function FilterPanel({
         onPick={(mode) => onChange({ mode })}
       />
       <Pick
-        label="Time to finish"
-        any="Any length"
-        value={search.time}
-        options={Object.entries(TIME_BANDS).map(([key, band]) => [key as TimeBand, band.label])}
-        onPick={(time) => onChange({ time })}
-      />
-      <Pick
         label="From year"
         any="Any year"
         value={search.from && String(search.from)}
@@ -66,6 +54,13 @@ export function FilterPanel({
         value={search.to && String(search.to)}
         options={years().map((y) => [String(y), String(y)])}
         onPick={(y) => onChange({ to: y ? Number(y) : undefined })}
+      />
+      <Pick
+        label="Time to finish"
+        any="Any length"
+        value={search.time}
+        options={Object.entries(TIME_BANDS).map(([key, band]) => [key as TimeBand, band.label])}
+        onPick={(time) => onChange({ time })}
       />
       <Pick
         label="Studio"
@@ -118,14 +113,14 @@ export function FilterPanel({
           <option value="edit">{pc ? "Change my PC" : "Fill in my PC"}</option>
         </select>
       </label>
-      <Pick
-        label="More ways to sort"
-        value={extra}
-        options={EXTRA_SORTS.filter(
-          (s) => (s.value !== "rating" || rated) && (s.value !== "price" || prices),
-        ).map((s) => [s.value, s.label])}
-        onPick={(sort) => onChange({ sort: sort ?? "featured" })}
-      />
+      {sorts && (
+        <Pick
+          label="Sort by"
+          value={search.sort}
+          options={sorts.map((s) => [s.value, s.label])}
+          onPick={(sort) => onChange({ sort: sort ?? "featured" })}
+        />
+      )}
       <div className="panel-checks">
         <label className="chk">
           <input

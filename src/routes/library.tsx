@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import { useDeferredValue, useEffect, useId, useRef, useState } from "react";
+import { Choice } from "@/components/Choice";
 import { FilterPanel } from "@/components/FilterPanel";
 import { GameGrid } from "@/components/GameGrid";
 import { Page } from "@/components/Page";
@@ -12,8 +13,8 @@ import { useFeature } from "@/hooks/use-features";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { usePc } from "@/hooks/use-pc";
 import { usePrices } from "@/hooks/use-prices";
-import { chipsFor, filterLibrary } from "@/lib/filters";
-import { cleanLibrarySearch, type LibrarySearch, type LibrarySort } from "@/lib/library-search";
+import { chipsFor, filterLibrary, sortsFor } from "@/lib/filters";
+import { cleanLibrarySearch, type LibrarySearch } from "@/lib/library-search";
 import { toPrices } from "@/lib/prices";
 import { ratingsQueryOptions } from "@/lib/ratings";
 import { useFlip } from "@/motion/use-flip";
@@ -42,13 +43,6 @@ const PAIN_OPTIONS: { value: PainBucket | "all" | "level"; label: string }[] = [
   { value: "chill", label: "Chill" },
   { value: "mid", label: "Mid" },
   { value: "hard", label: "Hardcore" },
-];
-
-const SORT_OPTIONS: { value: LibrarySort; label: string }[] = [
-  { value: "featured", label: "Featured" },
-  { value: "az", label: "A–Z" },
-  { value: "newest", label: "Newest" },
-  { value: "pain", label: "Most pain" },
 ];
 
 const GENRE_OPTIONS: { value: GenreSlug | "all"; label: string; count: number }[] = [
@@ -81,9 +75,20 @@ function LibraryPage() {
   const results = filterLibrary({ ...search, q }, { ratings, pc, prices });
   const chips = chipsFor({ ...search, q });
   const filtered = chips.length > 0;
-  const more =
+  // On a phone every filter is behind the button, elsewhere only those without a row of their own.
+  const on =
     chips.length -
-    [search.genre !== "all", search.pain !== "all", search.level, q.trim()].filter(Boolean).length;
+    [
+      q.trim(),
+      ...(narrow ? [] : [search.genre !== "all", search.pain !== "all", search.level]),
+    ].filter(Boolean).length;
+  const button = narrow ? "Filters" : "More filters";
+  const found = results.length === 1 ? "1 game" : `${results.length} games`;
+  const pains = search.level
+    ? [...PAIN_OPTIONS, { value: "level" as const, label: `Level ${search.level}` }]
+    : PAIN_OPTIONS;
+  const pain = search.level ? "level" : search.pain;
+  const sorts = sortsFor({ ...search, q }, { ratings, prices });
   const panel = useId();
   const beforeChange = useFlip(grid, results.map((g) => g.slug).join());
   const toolbar = useStuck<HTMLDivElement>();
@@ -105,12 +110,16 @@ function LibraryPage() {
     });
   }
 
+  const setPain = (next: (typeof pains)[number]["value"]) => {
+    if (next !== "level") updateSearch({ pain: next, level: undefined });
+  };
   // Everything off, but still sorted the way it was.
   const clear = () => updateSearch({ ...cleanLibrarySearch({}), sort: search.sort });
   const panelBody = (
     <FilterPanel
       search={search}
       onChange={updateSearch}
+      sorts={narrow ? undefined : sorts}
       rated={!!ratings}
       pc={pc}
       prices={prices && all.data}
@@ -135,7 +144,7 @@ function LibraryPage() {
               ref={field}
               type="search"
               aria-label="Search the library"
-              placeholder="Title, studio or genre"
+              placeholder={narrow ? "Title or studio" : "Title, studio or genre"}
               value={query}
               onChange={(e) => updateSearch({ q: e.target.value || undefined })}
             />
@@ -149,18 +158,19 @@ function LibraryPage() {
               </button>
             )}
           </label>
-          {discovery && (
+          {(discovery || narrow) && (
             <button
               type="button"
               className="btn sm ghost filters-more"
-              aria-label={more > 0 ? `More filters, ${more} on` : "More filters"}
+              aria-label={on > 0 ? `${button}, ${on} on` : button}
+              aria-haspopup={narrow ? "dialog" : undefined}
               aria-expanded={open}
               aria-controls={panel}
               onClick={() => setOpen(!open)}
             >
               <SlidersHorizontal aria-hidden="true" />
-              <span>More filters</span>
-              {more > 0 && <span className="n">{more}</span>}
+              {button}
+              {on > 0 && <span className="n">{on}</span>}
             </button>
           )}
         </div>
@@ -174,41 +184,68 @@ function LibraryPage() {
             value={search.genre}
             onChange={(genre) => updateSearch({ genre })}
           />
-          <Segmented
-            label="Pain level"
-            options={
-              search.level
-                ? [...PAIN_OPTIONS, { value: "level", label: `Level ${search.level}` }]
-                : PAIN_OPTIONS
-            }
-            value={search.level ? "level" : search.pain}
-            onChange={(pain) => {
-              if (pain !== "level") updateSearch({ pain, level: undefined });
-            }}
-          />
-          <Segmented
-            label="Sort"
-            options={
-              q.trim()
-                ? [{ value: "featured", label: "Best match" }, ...SORT_OPTIONS.slice(1)]
-                : SORT_OPTIONS
-            }
-            value={search.sort}
-            onChange={(sort) => updateSearch({ sort })}
-          />
+          {!narrow && (
+            <>
+              <Segmented label="Pain level" options={pains} value={pain} onChange={setPain} />
+              <Segmented
+                label="Sort"
+                // The others are in the panel; one that was picked there joins the row.
+                options={sorts.filter((s, i) => i < 4 || s.value === search.sort)}
+                value={search.sort}
+                onChange={(sort) => updateSearch({ sort })}
+              />
+            </>
+          )}
         </div>
       </div>
-      {discovery && (
+      {(discovery || narrow) && (
         <div className="wrap" id={panel}>
           {open && !narrow && panelBody}
           {open && narrow && (
-            <Sheet title="More filters" className="drawer" onClose={() => setOpen(false)}>
+            <Sheet title="Filters" className="drawer" onClose={() => setOpen(false)}>
               {(close) => (
                 <>
-                  {panelBody}
-                  <button type="button" className="btn" onClick={close}>
-                    {results.length === 1 ? "Show 1 game" : `Show ${results.length} games`}
+                  <button type="button" className="icon-btn" aria-label="Close" onClick={close}>
+                    <X aria-hidden="true" />
                   </button>
+                  <div className="drawer-body">
+                    <Choice
+                      label="Genre"
+                      options={GENRE_OPTIONS}
+                      value={search.genre}
+                      onPick={(genre) => updateSearch({ genre: genre ?? "all" })}
+                    />
+                    <Choice
+                      label="Pain level"
+                      options={pains}
+                      value={pain}
+                      onPick={(next) => setPain(next ?? "all")}
+                    />
+                    <Choice
+                      label="Sort by"
+                      options={sorts}
+                      value={search.sort}
+                      onPick={(sort) => updateSearch({ sort: sort ?? "featured" })}
+                    />
+                    {discovery && (
+                      <>
+                        <h3>More filters</h3>
+                        {panelBody}
+                      </>
+                    )}
+                  </div>
+                  <div className="drawer-end">
+                    <button type="button" className="btn ghost" onClick={() => clear()}>
+                      Clear all
+                    </button>
+                    <button type="button" className="btn" onClick={close}>
+                      Show {found}
+                    </button>
+                    {/* The count in the page's head can't be heard while the sheet is open. */}
+                    <p className="sr-only" role="status">
+                      {found}
+                    </p>
+                  </div>
                 </>
               )}
             </Sheet>
@@ -241,7 +278,7 @@ function LibraryPage() {
             <h2 className="display">Nothing matches</h2>
             <p>
               {search.pc && !pc
-                ? "That filter needs to know your PC. Fill it in under More filters."
+                ? `That filter needs to know your PC. Fill it in under ${button}.`
                 : search.price && !prices
                   ? all.isFetching
                     ? "Looking up the prices."

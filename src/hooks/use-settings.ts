@@ -20,6 +20,9 @@ export function useSettings(): Settings | undefined {
   return user ? data : undefined;
 }
 
+/** Counts the saves: with several under way, only the last one's answer is still true. */
+let saves = 0;
+
 /** Saves some settings. Resolves to false after a failure, which the player has then seen. */
 export function useSaveSettings() {
   const queryClient = useQueryClient();
@@ -28,13 +31,15 @@ export function useSaveSettings() {
     async (changes: Partial<Settings>): Promise<boolean> => {
       const { queryKey } = settingsQueryOptions;
       const before = queryClient.getQueryData(queryKey);
+      const mine = ++saves;
       // Shown at once, taken back if the server refuses.
       if (before) queryClient.setQueryData(queryKey, { ...before, ...changes });
       try {
-        queryClient.setQueryData(queryKey, await saveSettings(changes));
+        const saved = await saveSettings(changes);
+        if (mine === saves) queryClient.setQueryData(queryKey, saved);
         return true;
       } catch (err) {
-        queryClient.setQueryData(queryKey, before);
+        if (mine === saves) queryClient.setQueryData(queryKey, before);
         fail(err);
         return false;
       }

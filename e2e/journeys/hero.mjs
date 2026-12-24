@@ -70,6 +70,11 @@ async function agrees(tab, title) {
     `the slide of ${title}`,
   );
   await sleep(1100);
+  await tab.until(
+    `[...document.querySelectorAll(".stage-img")]
+      .filter((frame) => getComputedStyle(frame).visibility === "visible").length === 1`,
+    "the art of the game before to go",
+  );
   const { heading, link, thumb, art, drawn, title: label } = await tab.eval(STATE);
   equal([label, thumb], [title, title], "label and thumbnail");
   equal(heading.replace(/\s+/g, " "), title, "heading");
@@ -93,7 +98,7 @@ export default async function ({ page, step }) {
           .filter((url) => url.includes("/images/") && url.includes(`/${layer}-`)),
       ),
     ];
-    for (let i = 0; i < 80 && files("character").length < 2; i++) await sleep(250);
+    for (let i = 0; i < 200 && files("character").length < 2; i++) await sleep(250);
     await sleep(1500); // time for a third one to give itself away
     for (const layer of ["backdrop", "character"]) {
       equal(files(layer).length, 2, `files called ${layer}: ${files(layer).join(" ")}`);

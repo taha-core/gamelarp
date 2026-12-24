@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * Who the player is on Discord, to show on their profile if they want that. Showing a game as
+ * Who the player is on Discord, to log them in and to show on their profile if they want that. Showing a game as
  * their Discord status isn't possible from a website: that needs a program on their computer.
  * https://docs.discord.com/developers/topics/oauth2
  */
@@ -25,6 +25,11 @@ class Discord extends OAuth {
     @Override
     public String name() {
         return "DISCORD";
+    }
+
+    @Override
+    public boolean logsIn() {
+        return configured();
     }
 
     @Override

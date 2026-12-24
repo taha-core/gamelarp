@@ -10,21 +10,42 @@ import { ScrollTrigger, SplitText, gsap } from "./core";
  *
  * What waits for its turn is see-through and never visibility: hidden, which would take its links
  * away from the Tab key. Focus scrolls to them, and that brings them up.
+ *
+ * Returns what stops the waiting; `context` undoes the rest.
  */
-export function revealPage() {
-  for (const el of gsap.utils.toArray<HTMLElement>("[data-split]")) {
+export function revealPage(context: gsap.Context): () => void {
+  const split = (el: HTMLElement) =>
     SplitText.create(el, {
       type: "lines",
       mask: "lines",
       linesClass: "line",
       autoSplit: true,
-      onSplit: (split) =>
-        gsap.from(split.lines, {
+      onSplit: ({ lines }) =>
+        gsap.from(lines, {
           yPercent: 115,
           stagger: 0.09,
           scrollTrigger: { trigger: el, start: "top 92%", once: true },
         }),
     });
+  // Each split has the whole page laid out again, and all of this runs before the first frame. So
+  // headings further down wait until they are near. One that a jump lands on just stays as it is.
+  const near = new IntersectionObserver(
+    (entries) => {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        if (!isIntersecting) continue;
+        near.unobserve(target);
+        if (boundingClientRect.top > window.innerHeight) {
+          context.add(() => void split(target as HTMLElement));
+        }
+      }
+    },
+    { rootMargin: "0px 0px 75%" },
+  );
+  const headings = gsap.utils.toArray<HTMLElement>("[data-split]");
+  const seen = headings.filter((el) => el.getBoundingClientRect().top < window.innerHeight);
+  for (const el of headings) {
+    if (seen.includes(el)) split(el);
+    else near.observe(el);
   }
 
   for (const el of gsap.utils.toArray<HTMLElement>("[data-clip]")) {
@@ -38,6 +59,7 @@ export function revealPage() {
   }
 
   for (const el of gsap.utils.toArray<HTMLElement>("[data-rise]")) {
+    if (el.children.length === 0) continue;
     gsap.from(el.children, {
       y: 16,
       opacity: 0,
@@ -48,6 +70,7 @@ export function revealPage() {
 
   for (const grid of gsap.utils.toArray<HTMLElement>("[data-cards]")) {
     const cards = gsap.utils.toArray<HTMLElement>(grid.children);
+    if (cards.length === 0) continue;
     gsap.set(cards, { opacity: 0, y: 16 });
     ScrollTrigger.batch(cards, {
       start: "top 96%",
@@ -76,6 +99,7 @@ export function revealPage() {
       scrollTrigger: { trigger: el, start: "top 94%", once: true },
     });
   }
+  return () => near.disconnect();
 }
 
 /** Finishes every entrance on screen at once, for a page the player has come back to. */

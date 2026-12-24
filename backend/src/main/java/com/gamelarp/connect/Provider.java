@@ -13,6 +13,11 @@ public interface Provider {
     /** Whether the keys it needs are in the configuration. */
     boolean configured();
 
+    /** Whether it can log players in to GameLarp. */
+    default boolean logsIn() {
+        return false;
+    }
+
     /** The provider's own login page. It sends the browser back to returnTo with the state. */
     URI loginPage(String returnTo, String state, String verifier);
 

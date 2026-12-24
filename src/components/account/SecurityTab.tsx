@@ -112,7 +112,6 @@ export default function SecurityTab({ account }: { account: Account }) {
         <ProofSheet
           key={step.what}
           {...ASK[step.what]}
-          twoFactor={account.twoFactor}
           onProof={(proof) => act(step.what, proof)}
           onClose={() => setStep((now) => (now === step ? null : now))}
         />

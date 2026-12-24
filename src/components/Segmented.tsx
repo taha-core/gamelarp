@@ -27,8 +27,16 @@ export function Segmented<T extends string>({
       row.style.setProperty("--w", `${on.offsetWidth}px`);
     };
     place();
+    // The choice can also be made elsewhere, for one that is scrolled out of the row.
+    const on = row.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (on) {
+      const end = on.offsetLeft + on.offsetWidth - row.clientWidth;
+      if (row.scrollLeft > on.offsetLeft || row.scrollLeft < end) row.scrollLeft = on.offsetLeft;
+    }
     const observer = new ResizeObserver(place);
     observer.observe(row);
+    // It gets wider or narrower when the site's own font arrives; the row doesn't.
+    if (on) observer.observe(on);
     return () => observer.disconnect();
   }, [value, options.length]);
 

@@ -17,9 +17,11 @@ export function GamePicker({
   const [active, setActive] = useState(0);
   const q = useDeferredValue(query);
   const id = useId();
-  const found = searchGames(q)
-    .filter((game) => !exclude.includes(game.slug))
-    .slice(0, 6);
+  const find = (text: string) =>
+    searchGames(text)
+      .filter((game) => !exclude.includes(game.slug))
+      .slice(0, 6);
+  const found = find(q);
   const current = found[active];
 
   function pick(game: Game) {
@@ -34,7 +36,9 @@ export function GamePicker({
       setActive((i) => (found.length ? (i + step + found.length) % found.length : 0));
     } else if (e.key === "Enter") {
       e.preventDefault();
-      if (current) pick(current);
+      // Somebody quick is ahead of the list, which follows the typing a moment later.
+      const game = q === query ? current : find(query)[0];
+      if (game) pick(game);
     } else if (e.key === "Escape" && query) {
       e.preventDefault();
       setQuery("");

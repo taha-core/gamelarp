@@ -1,4 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
+import type { Proof } from "@/lib/account";
 import { api } from "@/lib/api";
 import type { LibraryStatus } from "@/lib/library";
 
@@ -14,6 +15,8 @@ export interface Connection {
   provider: ProviderName;
   /** False while the server has no keys for it. */
   configured: boolean;
+  /** Whether it can log players in here. Steam does that without a key. */
+  logsIn: boolean;
   connected: boolean;
   externalId: string | null;
   name: string | null;
@@ -67,8 +70,8 @@ const base = "/me/connections";
 const send = <T>(method: "POST" | "PATCH", path: string, json: unknown = {}) =>
   api<T>(`${base}/${path}`, { method, body: { json } });
 
-export const startConnecting = (provider: string) =>
-  send<{ url: string }>("POST", `${provider.toLowerCase()}/start`);
+export const startConnecting = (provider: string, proof: Proof) =>
+  send<{ url: string }>("POST", `${provider.toLowerCase()}/start`, proof);
 export const changeConnection = (
   provider: string,
   change: { showOnProfile?: boolean; autoSync?: boolean },

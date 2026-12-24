@@ -4,7 +4,8 @@ import { api } from "@/lib/api";
 export interface User {
   id: number;
   username: string;
-  email: string;
+  /** Null for players who only log in with Steam or Discord. */
+  email: string | null;
   createdAt: string;
   displayName: string | null;
   role: "PLAYER" | "MODERATOR" | "ADMIN";
@@ -102,6 +103,48 @@ export async function register(input: {
     },
   });
   return login(input.email, input.password);
+}
+
+/** Steam and Discord, as far as this server can log players in with them. */
+export const providersQueryOptions = queryOptions({
+  queryKey: ["login-providers"],
+  queryFn: () => api<string[]>("/auth/with"),
+  staleTime: Infinity,
+  retry: 1,
+});
+
+export const startLogin = (provider: string, next: string | undefined) =>
+  api<{ url: string }>(`/auth/with/${provider.toLowerCase()}/start`, {
+    method: "POST",
+    body: { json: { next } },
+  });
+
+/** Who came back from Steam or Discord, and what is still missing before they are in. */
+export interface Visitor {
+  provider: string;
+  name: string | null;
+  needs: "USERNAME" | "CODE";
+}
+
+export const visitorQueryOptions = queryOptions({
+  queryKey: ["visitor"],
+  queryFn: () => api<Visitor>("/auth/with/visitor"),
+  // Typing a name must not be interrupted by another look.
+  staleTime: Infinity,
+  gcTime: 0,
+  retry: false,
+});
+
+export const finishLogin = (answer: { username: string } | { code: string }) =>
+  api<User>("/auth/with/finish", { method: "POST", body: { json: answer } });
+
+/** The name from Steam or Discord as a username, or nothing if too little of it is left. */
+export function usernameFrom(name: string | null): string {
+  const username = (name ?? "")
+    .replace(/[^A-Za-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 20);
+  return username.length < 3 ? "" : username;
 }
 
 export function logout(): Promise<unknown> {

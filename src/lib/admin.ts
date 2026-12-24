@@ -64,7 +64,7 @@ export type Role = "PLAYER" | "MODERATOR" | "ADMIN";
 export interface Account {
   id: number;
   username: string;
-  email: string;
+  email: string | null;
   verified: boolean;
   role: Role;
   createdAt: string;

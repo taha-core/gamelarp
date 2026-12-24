@@ -17,7 +17,7 @@ export default async function ({ page, step }) {
       "platform isn't in the address",
     );
     await tab.eval("location.reload()");
-    await tab.see("25 to 60 hours");
+    await tab.see("25–59h");
     equal(
       await tab.eval(`document.querySelector(".lib-count, .library .display").innerText`),
       before,
@@ -26,7 +26,7 @@ export default async function ({ page, step }) {
     await tab.until(`location.pathname.startsWith("/games/")`);
     await tab.eval("history.back()");
     await tab.until(`location.search.includes("time=month")`);
-    await tab.see("25 to 60 hours");
+    await tab.see("25–59h");
     await tab.click("Clear all");
     await tab.until(`!location.search.includes("platform")`);
   });
@@ -36,16 +36,16 @@ export default async function ({ page, step }) {
     await tab.eval(`document.querySelectorAll(".level-link")[4].focus()`);
     await tab.press("Enter");
     await tab.until(`location.search.includes("level=5")`);
+    const count = await tab.until(`document.querySelector(".library-count b")?.textContent`);
     await tab.see("Level 5");
-    const count = await tab.eval(`document.querySelector(".library-count b").textContent`);
-    equal(said, `Pain level 5, ${count} games`);
+    equal(said, `Level 5, ${count} games`);
     await tab.click("Any pain", ".filters");
     await tab.until(`!location.search.includes("level")`);
   });
   await step("on a phone the other filters are a drawer", async () => {
     const phone = await page({ width: 390, height: 844, phone: true });
     await phone.goto("/library?genre=all&pain=all&sort=featured");
-    await phone.click("More filters");
+    await phone.click("Filters");
     await phone.until(`!!document.querySelector("dialog.drawer[open]")`, "the drawer");
     await phone.fill("Platform", "switch", ".drawer");
     await phone.until(`location.search.includes("platform=switch")`);

@@ -169,7 +169,7 @@ export function resolveGames(slugs: readonly string[]): Game[] {
   return slugs.map(getGameBySlug).filter((g): g is Game => g !== undefined);
 }
 
-/** "~60h" as a number, for progress bars and the pain chart. */
+/** "~60h" as a number, for progress bars and the pain chart. 0 when nobody knows. */
 export function timeSinkHours(game: Game): number {
   return Number(/\d+/.exec(game.timeSink)?.[0] ?? 0);
 }

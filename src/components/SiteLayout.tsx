@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Bell, ChevronDown, LogOut, Menu, Moon, Search, Sun, X } from "lucide-react";
+import { Bell, ChevronDown, LogOut, Menu, Palette, Search, X } from "lucide-react";
 import {
   Suspense,
   lazy,
@@ -7,19 +7,18 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
 } from "react";
 import { Backdrop } from "@/components/Backdrop";
 import { LiquidLogo } from "@/components/LiquidLogo";
+import { LookPicker } from "@/components/LookPicker";
 import { SiteNotice } from "@/components/SiteNotice";
 import { GAMES, GENRES, getGameBySlug } from "@/data/catalog";
 import { useAccountCache, useLogout, useSession } from "@/hooks/use-account";
 import { useFeature } from "@/hooks/use-features";
 import { useNotices, usePreferenceSync, useSaveSettings } from "@/hooks/use-settings";
 import { openGameDialog, useGameDialog } from "@/lib/game-dialog";
-import { currentTheme, saveTheme, watchTheme, type Theme } from "@/lib/theme";
 import { gsap, useMotion } from "@/motion/core";
 import { finePointer, keepMotionOff, motionOn, offBySystem, setMotion } from "@/motion/prefs";
 
@@ -31,6 +30,8 @@ const GameDialog = lazy(() =>
   import("@/components/library/GameDialog").then((m) => ({ default: m.GameDialog })),
 );
 
+/** The colour picker; the header and the phone menu both open it. */
+const LOOKS_ID = "looks";
 const ALL_GAMES = { genre: "all", pain: "all", sort: "featured" } as const;
 
 export function SiteLayout({ children }: { children: ReactNode }) {
@@ -56,6 +57,10 @@ export function SiteLayout({ children }: { children: ReactNode }) {
       </a>
       <Backdrop />
       <SiteHeader onSearch={() => setSearching(true)} />
+      {/* Not inside the header, which takes on dark colours while it is over a game's art. */}
+      <div id={LOOKS_ID} className="looks" popover="auto">
+        <LookPicker />
+      </div>
       <main id="main">{children}</main>
       <SiteFooter />
       {searching && (
@@ -124,16 +129,9 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
   const header = useRef<HTMLElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const theme = useSyncExternalStore(watchTheme, currentTheme);
-  const otherTheme = theme === "light" ? "dark" : "light";
   const synced = useFeature("account");
   const community = useFeature("community");
   const admin = useFeature("admin");
-  const save = useSaveSettings();
-  const switchTheme = () => {
-    saveTheme(otherTheme);
-    if (user && synced) void save({ theme: otherTheme });
-  };
   const unread = useNotices().data?.unread ?? 0;
 
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -215,13 +213,8 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
           <span>Search</span>
           <kbd aria-hidden="true">/</kbd>
         </button>
-        <button
-          type="button"
-          className="nav-theme"
-          aria-label={`Switch to ${otherTheme} mode`}
-          onClick={switchTheme}
-        >
-          <ThemeIcon theme={otherTheme} />
+        <button type="button" className="nav-theme" aria-label="Colours" popoverTarget={LOOKS_ID}>
+          <Palette aria-hidden="true" />
         </button>
         {user && synced && (
           <Link
@@ -295,33 +288,19 @@ function SiteHeader({ onSearch }: { onSearch: () => void }) {
         </button>
       </div>
       {menuOpen && (
-        <MobileMenu
-          onClose={() => setMenuOpen(false)}
-          onLogout={logout}
-          otherTheme={otherTheme}
-          onSwitchTheme={switchTheme}
-          unread={unread}
-        />
+        <MobileMenu onClose={() => setMenuOpen(false)} onLogout={logout} unread={unread} />
       )}
     </header>
   );
 }
 
-function ThemeIcon({ theme }: { theme: Theme }) {
-  return theme === "light" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />;
-}
-
 function MobileMenu({
   onClose,
   onLogout,
-  otherTheme,
-  onSwitchTheme,
   unread,
 }: {
   onClose: () => void;
   onLogout: () => Promise<void>;
-  otherTheme: Theme;
-  onSwitchTheme: () => void;
   unread: number;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -379,9 +358,17 @@ function MobileMenu({
         ))}
       </ul>
       <div className="btns">
-        <button type="button" className="btn ghost" onClick={onSwitchTheme}>
-          <ThemeIcon theme={otherTheme} />
-          {otherTheme === "light" ? "Light mode" : "Dark mode"}
+        <button
+          type="button"
+          className="btn ghost"
+          onClick={() => {
+            // An open menu would lie between the picker and the finger.
+            ref.current?.close();
+            document.getElementById(LOOKS_ID)?.showPopover();
+          }}
+        >
+          <Palette aria-hidden="true" />
+          Colours
         </button>
         {user && (
           <button type="button" className="btn ghost" onClick={() => void onLogout()}>

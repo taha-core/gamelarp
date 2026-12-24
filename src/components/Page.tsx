@@ -26,8 +26,8 @@ export function Page({
     return () => setGame(null);
   }, [game]);
 
-  useMotion(ref, () => {
-    revealPage();
+  useMotion(ref, (context) => {
+    const stopReveals = revealPage(context);
     // Reviews, filters and opened menus change the page's height: re-measure the triggers.
     let timer = 0;
     const observer = new ResizeObserver(() => {
@@ -38,6 +38,7 @@ export function Page({
     return () => {
       window.clearTimeout(timer);
       observer.disconnect();
+      stopReveals();
     };
   });
 

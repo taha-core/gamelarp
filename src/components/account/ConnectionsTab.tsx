@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ProofSheet } from "@/components/account/ProofSheet";
 import { Setting, Toggle } from "@/components/account/Setting";
 import { Loaded } from "@/components/admin/Loaded";
 import { Sheet } from "@/components/Sheet";
@@ -27,9 +28,9 @@ import { notify } from "@/lib/notify";
 
 const ABOUT: Record<ProviderName, ReactNode> = {
   STEAM:
-    "Reads which games you own, your hours and your achievements, as far as your Steam profile shows them to everyone. You log in on Steam's own page, so GameLarp never sees your password",
+    "Logs you in, and reads which games you own, your hours and your achievements, as far as your Steam profile shows them to everyone. You log in on Steam's own page, so GameLarp never sees your password",
   DISCORD:
-    "Puts your Discord name on your profile, if you want that. GameLarp can't post, read messages or change your Discord status",
+    "Logs you in, and puts your Discord name on your profile if you want that. GameLarp can't post, read messages or change your Discord status",
   EPIC: (
     <>
       Shows which Epic account is yours. Epic lets no other site read your games, so those come in{" "}
@@ -103,7 +104,7 @@ function Row({ connection }: { connection: Connection }) {
   const queryClient = useQueryClient();
   const fail = useFailure();
   const [busy, setBusy] = useState(false);
-  const [open, setOpen] = useState<"import" | "leave" | null>(null);
+  const [open, setOpen] = useState<"connect" | "import" | "leave" | null>(null);
 
   const put = (next: Connection) =>
     queryClient.setQueryData(connectionsQueryOptions.queryKey, (all) =>
@@ -120,21 +121,11 @@ function Row({ connection }: { connection: Connection }) {
       setBusy(false);
     }
   }
-  async function connect() {
-    setBusy(true);
-    try {
-      window.location.assign((await startConnecting(provider)).url);
-    } catch (err) {
-      fail(err);
-      setBusy(false);
-    }
-  }
-
   return (
     <Setting title={label} text={ABOUT[provider]}>
       {!connected ? (
-        connection.configured ? (
-          <button type="button" className="btn sm" disabled={busy} onClick={() => void connect()}>
+        connection.configured || connection.logsIn ? (
+          <button type="button" className="btn sm" onClick={() => setOpen("connect")}>
             Connect {label}
           </button>
         ) : (
@@ -176,7 +167,13 @@ function Row({ connection }: { connection: Connection }) {
               )}
             </>
           )}
-          {!connection.configured && <p className="meta">Switched off on this server for now</p>}
+          {!connection.configured && (
+            <p className="meta">
+              {connection.logsIn
+                ? `Logs you in. Reading your games from ${label} isn't set up on this server yet`
+                : "Switched off on this server for now"}
+            </p>
+          )}
           <button type="button" className="btn sm ghost" onClick={() => setOpen("leave")}>
             Disconnect
           </button>
@@ -196,6 +193,18 @@ function Row({ connection }: { connection: Connection }) {
           </div>
         </>
       )}
+      {open === "connect" && (
+        <ProofSheet
+          title={`Connect ${label}`}
+          action={`Continue on ${label}`}
+          onProof={async (proof) => {
+            window.location.assign((await startConnecting(provider, proof)).url);
+          }}
+          onClose={() => setOpen(null)}
+        >
+          {connection.logsIn && <p>Whoever has this {label} account can log in to yours then.</p>}
+        </ProofSheet>
+      )}
       {open === "import" && <ImportSheet onDone={put} onClose={() => setOpen(null)} />}
       {open === "leave" && (
         <Sheet title={`Disconnect ${label}`} onClose={() => setOpen(null)}>
@@ -205,6 +214,7 @@ function Row({ connection }: { connection: Connection }) {
                 {provider === "STEAM"
                   ? "Your games, hours, notes and history stay. The achievements Steam reported go, and come back if you connect it again."
                   : `GameLarp forgets your ${label} name and takes it off your profile.`}
+                {connection.logsIn && ` ${label} no longer logs you in.`}
               </p>
               <div className="form-end">
                 <button

@@ -13,6 +13,7 @@
 @import "./styles/pages.css";
 @import "./styles/tools.css";
 @import "./styles/community.css";
+@import "./styles/looks.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -84,6 +85,9 @@
  * (--hit) and blue to answer it (--cool). The page itself shifts between blue and purple with the
  * game being shown (src/data/art.json). --good and --bad only report on forms.
  *
+ * The visitor can pick another look (styles/looks.css), which changes the hue and strength of the
+ * ramp and the three colours that lead. Colours that mean something stay the same in all of them.
+ *
  * Text on game art stays light on dark in the light theme too, so those parts take these colours
  * again: the banners, Fresh drops, the review cover, the genre strips, the buttons on covers, and the header while it is on a banner.
  */
@@ -95,85 +99,88 @@
 .review-art figure,
 .slat,
 .lightbox,
+.look-swatch,
 .gcard-over,
-.libctl.compact,
-body:has(.stage, .banner) .nav:not(.solid) > :not(dialog) {
+.libctl.compact:not(.compare-game *),
+.backdrop[data-kind="stage"] ~ .nav:not(.solid) > :not(dialog) {
   color-scheme: dark;
   color: var(--bone);
 
-  --floor: oklch(0.155 0.05 286);
-  --raise: oklch(0.88 0.07 285 / 8%);
-  --raise-2: oklch(0.88 0.07 285 / 14%);
-  --raise-3: oklch(0.88 0.07 285 / 22%);
+  --floor: oklch(var(--ground) calc(0.05 * var(--tint)) var(--hue));
+  --raise: oklch(0.88 calc(0.07 * var(--tint)) var(--hue) / 8%);
+  --raise-2: oklch(0.88 calc(0.07 * var(--tint)) var(--hue) / 14%);
+  --raise-3: oklch(0.88 calc(0.07 * var(--tint)) var(--hue) / 22%);
   --field: var(--raise-2);
   --field-line: transparent;
-  --solid: oklch(0.225 0.065 286);
-  --line: oklch(0.88 0.07 285 / 17%);
-  --shadow: oklch(0.08 0.035 285 / 55%);
+  --solid: oklch(var(--panel) calc(0.065 * var(--tint)) var(--hue));
+  --line: oklch(0.88 calc(0.07 * var(--tint)) var(--hue) / 17%);
+  --shadow: oklch(0.08 calc(0.035 * var(--tint)) var(--hue) / 55%);
   --bone: var(--on-art);
-  --dim: oklch(0.83 0.035 283);
-  --mute: oklch(0.71 0.055 283);
-  --ink: oklch(0.17 0.05 285);
-  --hit: oklch(0.7 0.19 300);
-  --on-hit: oklch(0.16 0.06 295);
-  --mid: oklch(0.71 0.16 280);
-  --cool: oklch(0.72 0.15 255);
+  --dim: oklch(0.83 calc(0.035 * var(--tint)) var(--hue));
+  --mute: oklch(0.71 calc(0.055 * var(--tint)) var(--hue));
+  --ink: oklch(0.17 calc(0.05 * var(--tint)) var(--hue));
+  --hit: var(--lead);
+  --on-hit: oklch(0.16 calc(0.06 * var(--tint)) var(--hue));
+  --mid: var(--half);
+  --cool: var(--answer);
   --good: oklch(0.82 0.11 165);
   --bad: oklch(0.74 0.15 12);
 
   /* One colour per status, told apart by colour-blind eyes too; always next to its icon or name. */
-  --st-playing: var(--hit);
+  --st-playing: oklch(0.7 0.19 300);
   --st-completed: oklch(0.67 0.13 165);
   --st-plan: oklch(0.6 0.17 255);
   --st-hold: oklch(0.67 0.13 68);
   --st-dropped: oklch(0.55 0.16 15);
 
   /* The logo: cool silver with a violet fold. --metal is what the moving one gets on top. */
-  --metal-1: oklch(0.98 0.008 290);
-  --metal-2: oklch(0.8 0.03 288);
-  --metal-3: oklch(0.7 0.07 296);
-  --metal-4: oklch(0.95 0.015 285);
-  --metal: contrast(0.38) brightness(1.72);
+  --metal-1: oklch(0.98 calc(0.008 * var(--gilt)) var(--hue));
+  --metal-2: oklch(0.8 calc(0.03 * var(--gilt)) var(--hue));
+  --metal-3: oklch(0.7 min(0.07 * var(--gilt), 0.11) var(--fold));
+  --metal-4: oklch(0.95 calc(0.015 * var(--gilt)) var(--hue));
+  --metal: contrast(0.38) brightness(1.72) var(--shine);
 }
 
 /* The same room with the lights on. --bone is still the text and --ink what sits on it. */
-:root[data-theme="light"] {
+:root[data-theme="light"],
+.look-swatch[data-tone="light"] {
   color-scheme: light;
 
-  --floor: oklch(0.985 0.006 288);
-  --raise: oklch(0.3 0.06 285 / 4%);
-  --raise-2: oklch(0.3 0.06 285 / 8%);
-  --raise-3: oklch(0.3 0.06 285 / 14%);
+  --floor: oklch(var(--paper) calc(0.006 * var(--pale)) var(--hue));
+  --raise: oklch(0.3 calc(0.06 * var(--tint)) var(--hue) / 4%);
+  --raise-2: oklch(0.3 calc(0.06 * var(--tint)) var(--hue) / 8%);
+  --raise-3: oklch(0.3 calc(0.06 * var(--tint)) var(--hue) / 14%);
   --field: var(--raise);
   --field-line: var(--line);
-  --solid: oklch(0.995 0.004 285);
-  --line: oklch(0.3 0.06 285 / 16%);
-  --shadow: oklch(0.2 0.02 285 / 18%);
-  --bone: oklch(0.22 0.085 286);
-  --dim: oklch(0.38 0.07 284);
-  --mute: oklch(0.49 0.07 284);
-  --ink: oklch(0.985 0.008 285);
-  --hit: oklch(0.53 0.24 300);
-  --on-hit: oklch(0.985 0.012 300);
-  --mid: oklch(0.54 0.21 280);
-  --cool: oklch(0.55 0.18 255);
+  --solid: oklch(max(0.995, var(--paper)) calc(0.004 * var(--pale)) var(--hue));
+  --line: oklch(0.3 calc(0.06 * var(--tint)) var(--hue) / 16%);
+  --shadow: oklch(0.2 calc(0.02 * var(--tint)) var(--hue) / 18%);
+  --bone: oklch(0.22 calc(0.085 * var(--tint)) var(--hue));
+  --dim: oklch(0.38 calc(0.07 * var(--tint)) var(--hue));
+  --mute: oklch(0.49 calc(0.07 * var(--tint)) var(--hue));
+  --ink: oklch(0.985 calc(0.008 * var(--pale)) var(--hue));
+  --hit: var(--lead-day);
+  --on-hit: oklch(0.985 calc(0.012 * var(--tint)) var(--hue));
+  --mid: var(--half-day);
+  --cool: var(--answer-day);
   --good: oklch(0.48 0.1 165);
   --bad: oklch(0.52 0.2 15);
 
+  --st-playing: oklch(0.53 0.24 300);
   --st-completed: oklch(0.6 0.13 165);
   --st-plan: oklch(0.55 0.18 255);
   --st-hold: oklch(0.64 0.14 62);
   --st-dropped: oklch(0.5 0.17 15);
 
-  --metal-1: oklch(0.3 0.05 286);
-  --metal-2: oklch(0.42 0.05 288);
-  --metal-3: oklch(0.5 0.11 296);
-  --metal-4: oklch(0.24 0.06 286);
+  --metal-1: oklch(0.3 calc(0.05 * var(--tint)) var(--hue));
+  --metal-2: oklch(0.42 calc(0.05 * var(--tint)) var(--hue));
+  --metal-3: oklch(0.5 calc(0.11 * var(--tint)) var(--fold));
+  --metal-4: oklch(0.24 calc(0.06 * var(--tint)) var(--hue));
   --metal: contrast(0.62) brightness(0.52);
 }
 
 :root {
-  --on-art: oklch(0.965 0.012 285);
+  --on-art: oklch(0.965 calc(0.012 * var(--tint)) var(--hue));
 
   --r-s: 6px;
   --r-m: 10px;

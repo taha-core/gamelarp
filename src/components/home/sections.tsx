@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
-import { useRef, useState, type CSSProperties } from "react";
+import { memo, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import { GameArt, PainBar } from "@/components/GameArt";
 import { GameCard } from "@/components/GameCard";
 import {
@@ -16,6 +16,7 @@ import {
   type Game,
 } from "@/data/catalog";
 import { useFeature } from "@/hooks/use-features";
+import { useMedia } from "@/hooks/use-mobile";
 import { NO_FILTERS } from "@/lib/library-search";
 import { carryArt } from "@/motion/carry-art";
 import { setGame } from "@/motion/backdrop";
@@ -33,10 +34,90 @@ function moodColor(games: Game[]): string {
   return pain < 2.5 ? "var(--cool)" : pain < 4 ? "var(--mid)" : "var(--hit)";
 }
 
-/** Every game as its cover, stacked by pain level: a chart of the catalog made of the catalog. */
+/** Covers side by side in a stack, and how many games one stands for where they are only a picture. */
+const ACROSS = 9;
+const GAMES_PER_COVER = 8;
+
+/**
+ * One level as all of its covers, each a link to its game. Memo, because naming the cover under the
+ * pointer would otherwise draw all 300 links again.
+ */
+const Covers = memo(function Covers({
+  games,
+  first,
+  onHold,
+}: {
+  games: Game[];
+  /** Holds the one cover that the Tab key stops at to begin with. */
+  first: boolean;
+  onHold: (game: Game) => void;
+}) {
+  return (
+    <div className="level-covers" style={{ "--across": ACROSS } as CSSProperties}>
+      {games.map((game, i) => (
+        <Link
+          key={game.slug}
+          to="/games/$slug"
+          params={{ slug: game.slug }}
+          aria-label={game.title}
+          tabIndex={first && i === 0 ? 0 : -1}
+          onPointerEnter={() => onHold(game)}
+          onFocus={() => onHold(game)}
+          onClick={(e) => carryArt(e.currentTarget, game.slug)}
+        >
+          <span data-art={game.slug}>
+            <GameArt game={game} kind="cover" sizes="28px" />
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+});
+
+/** Arrow keys walk over the covers, which count from the bottom left of each stack. */
+function walkCovers(e: KeyboardEvent<HTMLElement>) {
+  const cover = (e.target as Element).closest<HTMLElement>(".level-covers a");
+  if (!cover || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const stacks = [...e.currentTarget.querySelectorAll(".level-covers")];
+  const at = stacks.indexOf(cover.parentElement!);
+  const covers = stacks[at]!.children;
+  const i = [...covers].indexOf(cover);
+  const column = i % ACROSS;
+  /** The same height in the stack beside this one, on the side nearest to it. */
+  const beside = (by: 1 | -1) => {
+    const next = stacks[at + by]?.children;
+    const start = i - column;
+    return next?.[Math.min(by > 0 ? start : start + ACROSS - 1, next.length - 1)];
+  };
+  const moves: Record<string, () => Element | undefined> = {
+    ArrowUp: () => covers[i + ACROSS],
+    ArrowDown: () => covers[i - ACROSS],
+    ArrowLeft: () => (column ? covers[i - 1] : beside(-1)),
+    ArrowRight: () => (column < ACROSS - 1 && covers[i + 1]) || beside(1),
+    Home: () => covers[0],
+    End: () => covers[covers.length - 1],
+  };
+  const move = moves[e.key];
+  if (!move) return;
+  e.preventDefault();
+  const next = move() as HTMLElement | undefined;
+  if (!next) return;
+  // The Tab key comes back to the cover that was left last.
+  cover.tabIndex = -1;
+  next.tabIndex = 0;
+  next.focus();
+}
+
+/**
+ * Every game as its cover, stacked by pain level: a chart of the catalog made of the catalog. Where
+ * there is no mouse to point at a stamp-sized cover, each stack is one link to its games instead,
+ * with a few larger covers standing for all of them.
+ */
 export function PainWall() {
   const [held, setHeld] = useState<Game | null>(null);
+  const pointing = useMedia(DESKTOP);
   const most = BY_PAIN.reduce((a, b) => (b.length > a.length ? b : a));
+  const lowest = BY_PAIN.find((games) => games.length > 0);
   return (
     <section className="pain-wall wrap" aria-labelledby="wall-title">
       <header className="split-head">
@@ -45,6 +126,11 @@ export function PainWall() {
             How much will it hurt
           </h2>
           <p className="lead">All {GAMES.length} games, stacked by pain level</p>
+          <p id="wall-keys" className="meta">
+            {pointing
+              ? "Point at a cover to see its name, or move between them with the arrow keys"
+              : "Tap a stack to see its games"}
+          </p>
         </div>
         <Link
           className="btn ghost"
@@ -55,41 +141,44 @@ export function PainWall() {
           <ArrowRight aria-hidden="true" />
         </Link>
       </header>
-      <ol className="levels" data-rise="" onPointerLeave={() => setHeld(null)}>
-        {BY_PAIN.map((games, i) => (
-          <li key={i}>
-            {/* A shortcut for the pointer; the link below lists the same games for the keyboard. */}
-            <div className="level-covers" aria-hidden="true">
-              {games.map((game) => (
-                <Link
-                  key={game.slug}
-                  to="/games/$slug"
-                  params={{ slug: game.slug }}
-                  tabIndex={-1}
-                  onPointerEnter={() => setHeld(game)}
-                  onClick={(e) => carryArt(e.currentTarget, game.slug)}
-                >
-                  <span data-art={game.slug}>
-                    <GameArt game={game} kind="cover" sizes="28px" />
+      <div
+        role="group"
+        aria-labelledby="wall-title"
+        aria-describedby="wall-keys"
+        onKeyDown={walkCovers}
+        onPointerLeave={() => setHeld(null)}
+        onBlur={() => setHeld(null)}
+      >
+        <ol className="levels" data-rise="">
+          {BY_PAIN.map((games, i) => (
+            <li key={i}>
+              {pointing && <Covers games={games} first={games === lowest} onHold={setHeld} />}
+              <Link
+                className="level-link"
+                to="/library"
+                search={{ ...NO_FILTERS, level: i + 1 }}
+                aria-label={`Level ${i + 1}, ${games.length} games`}
+              >
+                {!pointing && (
+                  <span className="level-covers">
+                    {games.slice(0, Math.ceil(games.length / GAMES_PER_COVER)).map((game) => (
+                      <span key={game.slug}>
+                        <GameArt game={game} kind="cover" sizes="32px" />
+                      </span>
+                    ))}
                   </span>
-                </Link>
-              ))}
-            </div>
-            <Link
-              className="level-link"
-              to="/library"
-              search={{ ...NO_FILTERS, level: i + 1 }}
-              aria-label={`Pain level ${i + 1}, ${games.length} games`}
-            >
-              <PainBar pain={i + 1} />
-              <span>
-                <b>{games.length}</b> games
-              </span>
-              <ArrowRight aria-hidden="true" />
-            </Link>
-          </li>
-        ))}
-      </ol>
+                )}
+                <PainBar pain={i + 1} />
+                <strong>Level {i + 1}</strong>
+                <span className="level-count">
+                  <b>{games.length}</b> games
+                </span>
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </div>
       <p className="hand-label" aria-hidden={held ? true : undefined}>
         {held ? (
           <>
@@ -342,7 +431,10 @@ export function QuickPicks() {
   const shown = games.find((g) => g.slug === held);
 
   useMotion(ref, () => {
-    gsap.from(".hand > *", {
+    // Empty when every game of a mood has been archived.
+    const cards = gsap.utils.toArray<HTMLElement>(".hand > *");
+    if (cards.length === 0) return;
+    gsap.from(cards, {
       x: (i: number, el: HTMLElement) =>
         (el.parentElement?.clientWidth ?? 0) / 2 - el.offsetLeft - el.offsetWidth / 2,
       y: 260,
@@ -356,8 +448,10 @@ export function QuickPicks() {
 
   return (
     <section
+      id="picks"
       className="picks wrap"
       ref={ref}
+      tabIndex={-1}
       aria-labelledby="picks-title"
       style={{ "--mood": moodColor(games) } as CSSProperties}
     >
@@ -375,7 +469,7 @@ export function QuickPicks() {
           );
         })}
       </div>
-      <h2 id="picks-title" className="sr-only">
+      <h2 id="picks-title" className="lead">
         Quick picks
       </h2>
       <div className="moods" role="group" aria-label="Pick a mood">

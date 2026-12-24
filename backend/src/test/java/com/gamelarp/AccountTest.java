@@ -5,6 +5,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 
 import com.eatthepath.otp.TimeBasedOneTimePasswordGenerator;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.gamelarp.account.SettingsController;
 import com.gamelarp.notice.Notifier;
 import jakarta.servlet.http.Cookie;
 import java.nio.charset.StandardCharsets;
@@ -235,6 +236,9 @@ class AccountTest extends ApiTestBase {
                 "{\"mutedCategories\": [\"ACCOUNT\"]}", "{\"role\": \"ADMIN\"}"}) {
             patch(ada, "/api/me/settings", bad).is(400);
         }
+        for (String look : SettingsController.LOOKS) {
+            assertThat(patch(ada, "/api/me/settings", "{\"theme\": \"" + look + "\"}").is(200).json().path("theme").asText()).isEqualTo(look);
+        }
         settings = patch(ada, "/api/me/settings", "{\"theme\": null}").is(200).json();
         assertThat(settings.path("theme").isNull()).isTrue();
         assertThat(settings.path("currency").asText()).isEqualTo("PKR");
@@ -256,11 +260,22 @@ class AccountTest extends ApiTestBase {
     }
 
     @Test
+    void contactMessagesReachTheTeam() throws Exception {
+        post(null, "/api/contact", "{\"name\": \"Zed\\nBcc: x\", \"email\": \"zed@example.com\", \"message\": \"The search is broken\"}").is(201);
+        assertThat(mail("gamelarpteam@gmail.com", "GameLarp message from Zed Bcc: x\n")).contains("The search is broken", "zed@example.com");
+    }
+
+    @Test
     void withoutKeysNothingPretendsToWork() throws Exception {
         for (JsonNode one : get(ada, "/api/me/connections").is(200).json()) {
             assertThat(one.path("configured").asBoolean()).isFalse();
-            post(ada, "/api/me/connections/" + one.path("provider").asText().toLowerCase() + "/start", null).is(409);
+            // Steam's login page needs no key; reading games does.
+            boolean steam = one.path("provider").asText().equals("STEAM");
+            assertThat(one.path("logsIn").asBoolean()).isEqualTo(steam);
+            post(ada, "/api/me/connections/" + one.path("provider").asText().toLowerCase() + "/start", "{\"password\": \"" + PASSWORD + "\"}").is(steam ? 200 : 409);
         }
+        assertThat(get(null, "/api/auth/with").is(200).json().toString()).isEqualTo("[\"STEAM\"]");
+        post(null, "/api/auth/with/discord/start", "{}").is(409);
         assertThat(get(null, "/api/prices").is(200).at("/state").asText()).isEqualTo("OFF");
         assertThat(get(null, "/api/prices/hades").is(200).at("/offers")).isEmpty();
     }

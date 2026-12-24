@@ -26,7 +26,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 /**
  * Accounts use a normal server session (the SESSION cookie, HttpOnly) after logging in with
- * email and password. The site and its pages are public; /api/library and /api/me need a logged-in
+ * email and password (or with Steam or Discord, see ProviderLogin). The site and its pages are public; /api/library and /api/me need a logged-in
  * player, /api/staff a moderator or administrator, and /api/admin an administrator.
  * The React app guards the /my-library page itself.
  */
@@ -75,7 +75,7 @@ public class SecurityConfig {
                                             PasswordEncoder passwords, TwoFactor twoFactor, RateLimit limits,
                                             LoginSession session, JdbcClient db) throws Exception {
         http
-            // The only way in. With authenticationProvider() Spring would ask its own password check
+            // The only way in with a password. With authenticationProvider() Spring would ask its own password check
             // after this one refused, and that knows nothing about codes and suspensions.
             .authenticationManager(new ProviderManager(new LoginProvider(accounts, passwords, twoFactor, limits)))
             .addFilterBefore(new AccountStateFilter(accounts, session, handlers, db), AnonymousAuthenticationFilter.class)

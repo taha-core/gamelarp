@@ -1,6 +1,7 @@
 import { early } from "@/lib/early";
 import { API_ORIGIN } from "@/lib/mode";
 import type { CatalogData, Game } from "./catalog";
+import { askForArt } from "./opening";
 
 /** What changed in the catalog since the site was built (GET /api/catalog). */
 export interface Overlay {
@@ -15,6 +16,8 @@ export interface Overlay {
 }
 
 const NOTHING: Overlay = { games: [], archived: [], moved: {}, home: null, announcement: null };
+
+askForArt();
 
 /**
  * Waited for before anything that reads the catalog runs, so no part of the site has to know that

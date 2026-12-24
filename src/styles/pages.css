@@ -125,7 +125,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: oklch(0.13 0.035 285 / 52%);
+  background: oklch(0.13 calc(0.035 * var(--tint)) var(--hue) / 52%);
 }
 .genre-row-art img {
   width: 100%;
@@ -206,7 +206,7 @@
 .genre-name {
   container-type: inline-size;
   /* A pale wash lifts the shadows of the art, or dark letters sink into the page. */
-  --wash: oklch(0.84 0.1 285 / 58%);
+  --wash: oklch(0.84 calc(0.1 * var(--tint)) var(--hue) / 58%);
   background-clip: text;
   background-position: 50% 20%;
   background-size: cover;
@@ -214,7 +214,7 @@
 }
 /* On a light page it is the bright parts that would vanish. */
 [data-theme="light"] .genre-name {
-  --wash: oklch(0.4 0.17 285 / 68%);
+  --wash: oklch(0.4 calc(0.17 * var(--tint)) var(--hue) / 68%);
 }
 .genre-name .fit {
   --cap: min(54svh, 30rem);
@@ -429,7 +429,7 @@
   overflow: hidden;
 }
 .lightbox::backdrop {
-  background: oklch(0.1 0.035 285 / 96%);
+  background: oklch(0.1 calc(0.035 * var(--tint)) var(--hue) / 96%);
 }
 [data-motion="on"] .lightbox::backdrop {
   animation: page-fade 0.35s ease-out reverse;
@@ -887,7 +887,7 @@
   overflow-y: auto;
 }
 .sheet::backdrop {
-  background: oklch(0.1 0.035 285 / 78%);
+  background: oklch(0.1 calc(0.035 * var(--tint)) var(--hue) / 78%);
 }
 .sheet h2 {
   margin-bottom: 24px;
@@ -897,27 +897,61 @@
 [data-motion="on"] .sheet[open] {
   animation: rise-in 0.5s var(--out);
 }
-/* On a phone the extra filters come up from the bottom edge, their way out always in reach. */
+/* On a phone the filters come up from the bottom edge. Only the middle scrolls, so both ways out
+   stay in reach. */
 .drawer {
   width: 100%;
   max-width: none;
-  max-height: 86dvh;
+  max-height: 88dvh;
   margin-bottom: 0;
-  padding: 24px 20px 0;
+  padding: 0;
   border-radius: 20px 20px 0 0;
+  overflow: hidden;
+}
+.drawer[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.drawer > h2 {
+  margin: 0;
+  padding: 16px 20px;
+  font-size: 28px;
+}
+.drawer > .icon-btn {
+  grid-area: 1 / 2;
+  margin-right: 12px;
+}
+.drawer-body {
+  display: grid;
+  grid-column: 1 / -1;
+  align-self: stretch;
+  gap: 24px;
+  padding: 4px 20px 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.drawer h3 {
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 18px;
+  font-weight: 600;
 }
 .drawer .panel {
-  margin: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: -8px 0 0;
   padding: 0;
   background: none;
+  animation: none;
 }
-.drawer > .btn {
-  position: sticky;
-  bottom: 0;
-  width: 100%;
-  margin-top: 24px;
-  margin-bottom: 20px;
-  box-shadow: 0 0 0 20px var(--solid);
+.drawer-end {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+  padding: 12px 20px max(16px, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
 }
 
 /* Log in */
@@ -976,6 +1010,25 @@
   grid-template-columns: 1fr 1fr;
   margin-bottom: 32px;
   border-bottom: 1px solid var(--line);
+}
+/* Steam and Discord above the form. */
+.login-with {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 24px;
+  color: var(--mute);
+  font-size: 14px;
+}
+.login-with > div {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 8px;
+  min-height: 48px;
+}
+.login-panel .form-error + .login-with,
+.login-back {
+  margin-top: 24px;
 }
 .login-tabs a {
   padding: 12px 0;
@@ -1102,6 +1155,10 @@
 }
 .contact .lead {
   margin-top: 20px;
+}
+.contact-mail {
+  margin-top: 8px;
+  color: var(--mute);
 }
 .letter {
   max-width: 1160px;
@@ -1323,7 +1380,7 @@
     clip-path: none;
   }
   .genre-row-art::after {
-    background: oklch(0.13 0.035 285 / 66%);
+    background: oklch(0.13 calc(0.035 * var(--tint)) var(--hue) / 66%);
   }
   .filters .seg:last-child {
     margin-left: 0;
@@ -1370,18 +1427,18 @@
   }
   .library-head {
     grid-template-columns: 1fr;
-  }
-  .filters .wrap {
-    flex-wrap: nowrap;
     gap: 16px;
-    padding-block: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
-  .filters .seg {
-    flex: none;
-    max-width: none;
-    overflow: visible;
+  .find-row {
+    gap: 12px;
+  }
+  .find-row .big-search {
+    gap: 12px;
+  }
+  /* The genres run to the edge of the screen, where the next one is cut: the row goes on there. */
+  .filters .wrap {
+    padding-block: 8px;
+    padding-right: 0;
   }
   .banner-boss {
     grid-template-columns: 1fr auto;

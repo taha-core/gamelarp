@@ -46,18 +46,18 @@ Each part is a switch in `application.properties` (`gamelarp.features.*`), off u
 A switch that is off removes the controls from the site and makes its addresses answer 404. What it
 stored stays.
 
-| Switch         | What it turns on                                                                    |
-| -------------- | ----------------------------------------------------------------------------------- |
-| `library`      | favourites, wishlist, owned, tags, collections, replays, bulk actions, files        |
-| `discovery`    | more filters, comparison, facts from Steam, trailers, "can my PC run it"            |
-| `history`      | dated sessions, overview, recap                                                     |
-| `picks`        | What to play next, hiding games, better "Same energy"                               |
-| `account`      | settings, email links, password reset, two-factor login, notifications, data export |
-| `community`    | profiles, friends, feed, discussions, reactions, partner finder, reports            |
-| `achievements` | points, levels, badges, challenges, leaderboard, achievements per game              |
-| `admin`        | the staff pages. Switched off, published edits of the catalog stay visible          |
-| `connections`  | Steam, Discord, Epic and IGDB, each only with its keys                              |
-| `prices`       | prices, their history and alerts, only with a key                                   |
+| Switch         | What it turns on                                                                         |
+| -------------- | ---------------------------------------------------------------------------------------- |
+| `library`      | favourites, wishlist, owned, tags, collections, replays, bulk actions, files             |
+| `discovery`    | more filters, comparison, facts from Steam, trailers, "can my PC run it"                 |
+| `history`      | dated sessions, overview, recap                                                          |
+| `picks`        | What to play next, hiding games, better "Same energy"                                    |
+| `account`      | settings, email links, password reset, two-factor login, notifications, data export      |
+| `community`    | profiles, friends, feed, discussions, reactions, partner finder, reports                 |
+| `achievements` | points, levels, badges, challenges, leaderboard, achievements per game                   |
+| `admin`        | the staff pages. Switched off, published edits of the catalog stay visible               |
+| `connections`  | Steam, Discord, Epic and IGDB, each only with its keys; logging in with Steam or Discord |
+| `prices`       | prices, their history and alerts, only with a key                                        |
 
 The preview on GitHub Pages has no server. `discovery` and `picks` work there, the rest is left out and
 the review form, contact form and login say so before anybody types.
@@ -79,6 +79,7 @@ finds its tables and changes nothing. Everything after it only adds tables, colu
 | `V7`           | connections, sync jobs, titles to match                                                                                                                                                                            |
 | `V8`           | offers, price history, alerts                                                                                                                                                                                      |
 | `V9`           | logins, in Spring Session's two tables                                                                                                                                                                             |
+| `V10`          | email and password may be empty, for players who only use Steam or Discord                                                                                                                                         |
 
 **PostgreSQL (Supabase)** has its own folder, `db/postgresql`, because the two write tables differently. Its `V8`
 is everything from `V1` to `V8`. A later change needs a file in both folders, with the same number, and
@@ -206,9 +207,21 @@ All of them are off until their keys are in `..\tools\gamelarp-local.properties`
 on the server; the site only learns whether there is one. If a service is down, old data stays and the rest
 of the site doesn't notice. Return addresses to register are `<SITE_URL>/api/connections/<name>/return`.
 
+### Logging in with Steam or Discord
+
+On the login page as soon as `connections` is on; Discord once it has its keys, Steam even without one.
+
+- A connected account logs its player in. Anybody else picks a username and gets an account without email and
+  password. An email that looks the same never connects anything by itself, because nobody proved it.
+- Two-factor login still asks for its code, and a suspended account stays out.
+- Connecting asks for the password, since the connected account can log in from then on. The player gets a notice.
+- Without a password, changes that ask for one need a login with Steam or Discord in the last 15 minutes instead.
+  The last way in can't be disconnected before there is an email and a password (Account, "Add them").
+- Logging in with Steam also starts an update of the games, for players who have it done daily.
+
 ### Steam
 
-`STEAM_API_KEY`, from <https://steamcommunity.com/dev/apikey>.
+`STEAM_API_KEY`, from <https://steamcommunity.com/dev/apikey>. Only for reading games; logging in works without it.
 
 - **Does:** login on Steam's own page (OpenID, no password reaches GameLarp), owned games, hours, achievements.
   Nothing is imported before the player has seen the list and agreed. Updates by button, or daily if wanted.
@@ -225,7 +238,7 @@ of the site doesn't notice. Return addresses to register are `<SITE_URL>/api/con
 `DISCORD_CLIENT_ID`, `DISCORD_CLIENT_SECRET`, from <https://discord.com/developers/applications>.
 <https://docs.discord.com/developers/topics/oauth2>
 
-- **Does:** shows the Discord name on the profile, if the player switches that on. Asks for `identify` only, uses
+- **Does:** logs players in, and shows the Discord name on the profile if the player switches that on. Asks for `identify` only, uses
   the token once and revokes it.
 - **Can't:** set what Discord shows as "playing". Websites don't get that; it needs an app on the player's computer.
 
@@ -273,8 +286,13 @@ read; countries of players who were here in the last 30 days and of alerts are a
 ### Email
 
 `MAIL_MODE=folder` writes every email to `DATA_DIR/mail` and sends nothing (that is what `start.cmd` uses). To
-really send: `MAIL_MODE=smtp` with `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` and `MAIL_FROM`, and
-`SITE_URL` for the links. Without email there are no confirmation links and no password reset.
+really send from gamelarpteam@gmail.com: `MAIL_MODE=smtp` and `SMTP_PASSWORD`, an
+[app password](https://support.google.com/accounts/answer/185833) of that Google account, which needs 2-Step
+Verification. Another mail service also takes `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME` and `MAIL_FROM`. `SITE_URL`
+is for the links. Without email there are no confirmation links and no password reset.
+
+Contact messages are saved as before, and a copy goes to gamelarpteam@gmail.com (`gamelarp.mail.team`, and
+`src/routes/contact.tsx` for the page), at most 50 a day. Answering it answers the writer.
 
 ## Tests
 

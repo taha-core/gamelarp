@@ -1,9 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { GAMES, closestTitle, gamesByPain, getGameBySlug, searchGames } from "@/data/catalog";
+import {
+  GAMES,
+  closestTitle,
+  gamesByPain,
+  getGameBySlug,
+  searchGames,
+  timeSinkHours,
+} from "@/data/catalog";
 import { factsOf, modesOf, platformsOf } from "@/data/facts";
-import { chipsFor, filterLibrary } from "@/lib/filters";
+import { TIME_BANDS, chipsFor, filterLibrary, sortsFor } from "@/lib/filters";
 import { EMPTY_PC, checkPc, findParts, type Pc } from "@/lib/hardware";
-import { cleanLibrarySearch, NO_FILTERS } from "@/lib/library-search";
+import { SORTS, cleanLibrarySearch, NO_FILTERS } from "@/lib/library-search";
 import { similarGames } from "@/lib/similar";
 
 const first = (query: string) => searchGames(query)[0]?.slug;
@@ -85,11 +92,70 @@ describe("filters", () => {
     expect(chips.map((c) => c.label)).toEqual([
       "Indie",
       "Full controller support",
-      "Under 10 hours",
+      "Under 10h",
       "2020 and later",
     ]);
     const off = chips.reduce((s, chip) => ({ ...s, ...chip.off }), search);
     expect(chipsFor(off)).toEqual([]);
+  });
+});
+
+describe("time to finish", () => {
+  const bands = (hours: number) =>
+    Object.values(TIME_BANDS)
+      .filter((band) => band.fits(hours))
+      .map((band) => band.label);
+  it.each([
+    [1, "Under 10h"],
+    [9, "Under 10h"],
+    [10, "10–24h"],
+    [11, "10–24h"],
+    [24, "10–24h"],
+    [25, "25–59h"],
+    [26, "25–59h"],
+    [59, "25–59h"],
+    [60, "60h+"],
+    [61, "60h+"],
+  ])("puts %i hours in one range, the one that says so", (hours, label) => {
+    expect(bands(hours)).toEqual([label]);
+  });
+  it("puts every game in exactly one range", () => {
+    for (const game of GAMES) expect(bands(timeSinkHours(game)), game.slug).toHaveLength(1);
+  });
+  it("leaves a game without a known length out of all of them, and last when sorted", () => {
+    expect(bands(timeSinkHours({ ...GAMES[0]!, timeSink: "" }))).toEqual([]);
+    const game = getGameBySlug("hades")!;
+    const known = game.timeSink;
+    game.timeSink = "";
+    try {
+      const sorted = filterLibrary(cleanLibrarySearch({ sort: "time" }));
+      expect(sorted.at(-1)?.slug).toBe("hades");
+      expect(sorted).toHaveLength(GAMES.length);
+    } finally {
+      game.timeSink = known;
+    }
+  });
+  it("still reads the addresses from before, and tells Elden Ring from Nightreign", () => {
+    const found = (time: string) =>
+      filterLibrary(cleanLibrarySearch({ q: "Elden Ring", time })).map((g) => g.slug);
+    expect(found("life")).toEqual(["elden-ring"]);
+    expect(found("month")).toEqual([]);
+    expect(found("week")).toEqual(["elden-ring-nightreign"]);
+  });
+});
+
+describe("ways to sort", () => {
+  const all = { ratings: {}, prices: {} };
+  it("lists each once, and calls the first one what it does while searching", () => {
+    expect(sortsFor(NO_FILTERS, all).map((s) => s.value)).toEqual([...SORTS]);
+    expect(sortsFor(NO_FILTERS, all)[0]?.label).toBe("Featured");
+    expect(sortsFor({ ...NO_FILTERS, q: "elden" }, all)[0]?.label).toBe("Best match");
+  });
+  it("offers what there is data for, and never hides the one that is on", () => {
+    const values = (sort: "featured" | "price") =>
+      sortsFor({ ...NO_FILTERS, sort }, {}).map((s) => s.value);
+    expect(values("featured")).toEqual(["featured", "az", "newest", "pain", "time"]);
+    expect(values("price")).toContain("price");
   });
 });
 

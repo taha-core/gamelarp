@@ -9,17 +9,38 @@ import {
 } from "@/data/catalog";
 import { MODE_LABELS, PLATFORM_LABELS, factsOf, modesOf, platformsOf } from "@/data/facts";
 import { pcAnswer, type Pc } from "@/lib/hardware";
-import type { LibrarySearch, TimeBand } from "@/lib/library-search";
+import { SORTS, type LibrarySearch, type LibrarySort, type TimeBand } from "@/lib/library-search";
 
 // What the library's address means. Everything here runs over the whole catalog, whatever part of
 // it is on screen.
 
+/** The catalog only has whole hours (GameCheck.java). A length nobody knows is 0 and fits none. */
 export const TIME_BANDS: Record<TimeBand, { label: string; fits: (hours: number) => boolean }> = {
-  evening: { label: "Under 10 hours", fits: (h) => h < 10 },
-  week: { label: "10 to 25 hours", fits: (h) => h >= 10 && h < 25 },
-  month: { label: "25 to 60 hours", fits: (h) => h >= 25 && h < 60 },
-  life: { label: "60 hours and up", fits: (h) => h >= 60 },
+  evening: { label: "Under 10h", fits: (h) => h > 0 && h < 10 },
+  week: { label: "10–24h", fits: (h) => h >= 10 && h < 25 },
+  month: { label: "25–59h", fits: (h) => h >= 25 && h < 60 },
+  life: { label: "60h+", fits: (h) => h >= 60 },
 };
+
+const SORT_LABELS: Record<LibrarySort, string> = {
+  featured: "Featured",
+  az: "A–Z",
+  newest: "Newest",
+  pain: "Most pain",
+  time: "Shortest first",
+  rating: "Best reviewed here",
+  price: "Cheapest first",
+};
+
+/** Every way to sort that there is data for, and always the one that is on. */
+export function sortsFor(search: LibrarySearch, { ratings, prices }: FilterData) {
+  const possible = (sort: LibrarySort) =>
+    sort === "rating" ? !!ratings : sort === "price" ? !!prices : true;
+  return SORTS.filter((sort) => sort === search.sort || possible(sort)).map((value) => ({
+    value,
+    label: value === "featured" && search.q?.trim() ? "Best match" : SORT_LABELS[value],
+  }));
+}
 
 export interface Rating {
   average: number;
@@ -80,8 +101,9 @@ function sortGames(
   const title = (a: Game, b: Game) => a.title.localeCompare(b.title);
   // Without a value a game goes last: "no price known" is not "costs nothing".
   const price = (g: Game) => prices[g.slug]?.amount ?? Infinity;
+  const hours = (g: Game) => timeSinkHours(g) || Infinity;
   const compare: Partial<Record<LibrarySearch["sort"], (a: Game, b: Game) => number>> = {
-    time: (a, b) => timeSinkHours(a) - timeSinkHours(b) || title(a, b),
+    time: (a, b) => hours(a) - hours(b) || title(a, b),
     rating: (a, b) =>
       (ratings[b.slug]?.average ?? 0) - (ratings[a.slug]?.average ?? 0) ||
       (ratings[b.slug]?.count ?? 0) - (ratings[a.slug]?.count ?? 0) ||

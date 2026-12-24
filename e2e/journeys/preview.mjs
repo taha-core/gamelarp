@@ -88,10 +88,9 @@ export default async function ({ page, step, site }) {
       await phone.eval("document.documentElement.scrollWidth <= innerWidth"),
       "the page scrolls sideways",
     );
-    const theme = `document.documentElement.dataset.theme ?? document.documentElement.className`;
-    const before = await tab.eval(theme);
-    await tab.eval(`document.querySelector(".nav-theme").click()`);
-    await tab.until(`(${theme}) !== ${JSON.stringify(before)}`, "the theme to change");
+    await tab.click("Colours");
+    await tab.click("Gold");
+    await tab.until(`document.documentElement.dataset.look === "gold"`, "the theme to change");
     await tab.eval(`document.querySelector(".foot .switch").click()`);
     await tab.until(`!!document.querySelector("#main > *")`);
   });

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { PASSWORD_RULES, passwordChecks, safeNextPath, validateRegister } from "@/lib/auth";
+import {
+  PASSWORD_RULES,
+  passwordChecks,
+  safeNextPath,
+  usernameFrom,
+  validateRegister,
+} from "@/lib/auth";
 import { libraryStats, viewLibrary, type LibraryEntry, type LibraryView } from "@/lib/library";
 
 describe("password rules (the same ones the server applies)", () => {
@@ -144,5 +150,15 @@ describe("My Library filtering and sorting", () => {
       ON_HOLD: 0,
       DROPPED: 1,
     });
+  });
+});
+
+describe("a username from the name at Steam or Discord", () => {
+  it("keeps what a username may have, or suggests nothing", () => {
+    expect(usernameFrom("Ada on Steam")).toBe("Ada_on_Steam");
+    expect(usernameFrom("✨ [TTV] x_Ninja_x ✨")).toBe("TTV_x_Ninja_x");
+    expect(usernameFrom("a very long name that goes on")).toHaveLength(20);
+    expect(usernameFrom("漢字")).toBe("");
+    expect(usernameFrom(null)).toBe("");
   });
 });

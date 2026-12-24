@@ -1,11 +1,11 @@
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState } from "react";
+import { LookPicker } from "@/components/LookPicker";
 import { Setting, Toggle } from "@/components/account/Setting";
 import { PcForm } from "@/components/library/PcForm";
 import { usePc } from "@/hooks/use-pc";
 import { useSaveSettings } from "@/hooks/use-settings";
 import type { Account, Category, Settings } from "@/lib/account";
 import { timeZone } from "@/lib/days";
-import { saveTheme, themeChoice, watchTheme } from "@/lib/theme";
 import { motionChoice, setMotion } from "@/motion/prefs";
 
 const CATEGORIES: { value: Category; label: string; text: string }[] = [
@@ -41,7 +41,6 @@ export default function SettingsTab({
   settings: Settings;
 }) {
   const save = useSaveSettings();
-  const theme = useSyncExternalStore(watchTheme, themeChoice);
   const { pc } = usePc();
   const [pcOpen, setPcOpen] = useState(false);
   const places = useMemo(
@@ -49,10 +48,6 @@ export default function SettingsTab({
     [],
   );
 
-  const pickTheme = (choice: Settings["theme"]) => {
-    saveTheme(choice);
-    void save({ theme: choice });
-  };
   const pickMotion = async (choice: "on" | "off") => {
     await save({ motion: choice });
     if (choice !== motionChoice()) setMotion(choice === "on");
@@ -69,17 +64,7 @@ export default function SettingsTab({
   return (
     <div className="settings">
       <Setting title="Look" text="Follows you to every device you log in on">
-        <label className="fld">
-          <span>Colours</span>
-          <select
-            value={theme ?? ""}
-            onChange={(e) => pickTheme((e.target.value || null) as Settings["theme"])}
-          >
-            <option value="">Same as my system</option>
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
-        </label>
+        <LookPicker />
         <label className="fld">
           <span>Animations</span>
           <select

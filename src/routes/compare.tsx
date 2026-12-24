@@ -1,7 +1,7 @@
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { Link2, X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ArrowLeft, ArrowRight, Link2, X } from "lucide-react";
+import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { GameArt, PainBar } from "@/components/GameArt";
 import { GamePicker } from "@/components/GamePicker";
 import { LibraryControl } from "@/components/LibraryControl";
@@ -15,6 +15,7 @@ import { notify } from "@/lib/notify";
 import { countryName, sayPrice } from "@/lib/prices";
 import { ratingsQueryOptions } from "@/lib/ratings";
 import { compareRequirements } from "@/lib/requirements";
+import { motionOn } from "@/motion/prefs";
 
 const TITLE = "Compare games — GameLarp";
 const DESCRIPTION = "Put two to four games side by side: pain level, time, platforms and more.";
@@ -200,16 +201,23 @@ function ComparePage() {
             <p>Search for a game above, or press Compare on a game&apos;s page</p>
           </div>
         ) : (
-          <div className="table-scroll">
-            <table className="compare-table" data-games={games.length}>
+          <SideBySide games={games}>
+            {/* On a phone the rows are laid out as pairs (tools.css), and a browser may then forget
+                that this is a table. The roles say it again. */}
+            <table
+              role="table"
+              className="compare-table"
+              data-games={games.length}
+              style={{ "--games": games.length } as CSSProperties}
+            >
               <caption className="sr-only">
                 {games.map((g) => g.title).join(", ")}, compared. Rows that differ are marked
               </caption>
-              <thead>
-                <tr>
-                  <td />
+              <thead role="rowgroup">
+                <tr role="row">
+                  <td role="cell" />
                   {games.map((game) => (
-                    <th key={game.slug} scope="col">
+                    <th key={game.slug} role="columnheader" scope="col">
                       <div className="compare-game">
                         <GameArt game={game} kind="cover" sizes="200px" />
                         <Link to="/games/$slug" params={{ slug: game.slug }}>
@@ -231,15 +239,17 @@ function ComparePage() {
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup">
                 {shown.map(({ row, cells, differs }) => (
-                  <tr key={row.name} className={differs ? "differs" : undefined}>
-                    <th scope="row">
-                      {row.name}
-                      {differs && <span className="sr-only"> (different)</span>}
+                  <tr key={row.name} role="row" className={differs ? "differs" : undefined}>
+                    <th role="rowheader" scope="row">
+                      <span>
+                        {row.name}
+                        {differs && <span className="sr-only"> (different)</span>}
+                      </span>
                     </th>
                     {cells.map((cell, i) => (
-                      <td key={games[i]!.slug}>
+                      <td key={games[i]!.slug} role="cell">
                         {cell?.show ?? <span className="unknown">Not known</span>}
                       </td>
                     ))}
@@ -247,10 +257,64 @@ function ComparePage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </SideBySide>
         )}
         {games.length === 1 && <p className="lead">Add a second game to see the differences</p>}
       </section>
     </Page>
+  );
+}
+
+/** Scrolls sideways when the games don't fit. On a phone that is from the third on, two at a time. */
+function SideBySide({ games, children }: { games: Game[]; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [at, setAt] = useState(0);
+  const last = games.length - 2;
+  const first = Math.max(0, Math.min(at, last));
+  /** From the start of one game to the start of the next. */
+  const step = () => {
+    const [one, two] = box.current!.querySelectorAll<HTMLElement>("thead th");
+    return one && two ? two.offsetLeft - one.offsetLeft : 1;
+  };
+  const move = (by: number) =>
+    box.current!.scrollTo({
+      left: (first + by) * step(),
+      behavior: motionOn ? "smooth" : "instant",
+    });
+  return (
+    <>
+      {last > 0 && (
+        <div className="compare-pages" role="group" aria-label="Games on screen">
+          <p role="status">
+            {first + 1} and {first + 2} of {games.length} games
+          </p>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Previous game"
+            aria-disabled={first === 0}
+            onClick={() => move(-1)}
+          >
+            <ArrowLeft aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="Next game"
+            aria-disabled={first === last}
+            onClick={() => move(1)}
+          >
+            <ArrowRight aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      <div
+        className="table-scroll"
+        ref={box}
+        onScroll={(e) => setAt(Math.round(e.currentTarget.scrollLeft / step()))}
+      >
+        {children}
+      </div>
+    </>
   );
 }

@@ -13,6 +13,7 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionSynchronization;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.web.context.request.RequestContextHolder;
 
 /**
  * Sends plain-text emails, or doesn't: gamelarp.mail.mode is off, folder (each email becomes a file,
@@ -47,24 +48,51 @@ public class Mailer {
 
     /** Inside a transaction it waits for the commit: before that a link in it doesn't work, and nothing is certain. */
     public void send(String to, String subject, String text) {
+        send(to, null, subject, text);
+    }
+
+    /** With another address that gets the answers. */
+    public void send(String to, String replyTo, String subject, String text) {
+        if (to == null) {
+            return; // A player without an email: they log in with Steam or Discord.
+        }
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
                 @Override
                 public void afterCommit() {
-                    sendNow(to, subject, text);
+                    sendNow(to, replyTo, subject, text);
                 }
             });
         } else {
-            sendNow(to, subject, text);
+            sendNow(to, replyTo, subject, text);
         }
     }
 
-    private void sendNow(String to, String subject, String text) {
+    /**
+     * For an answer that must not show whether an email was sent: gives one time to go out, and
+     * takes just as long when there is none.
+     */
+    public void giveTime() {
+        if (mode.equals("smtp")) {
+            pause(4);
+        }
+    }
+
+    private void sendNow(String to, String replyTo, String subject, String text) {
         if (mode.equals("folder")) {
             write(to, subject, text);
         } else if (mode.equals("smtp")) {
-            // shortcut: an email still waiting is lost when the server stops, use a table when that matters.
-            Thread.startVirtualThread(() -> deliver(to, subject, text));
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(from);
+            message.setTo(to);
+            message.setReplyTo(replyTo);
+            message.setSubject(subject);
+            message.setText(text);
+            // Vercel may stop the server as soon as it has answered, so during a request the email goes first.
+            if (RequestContextHolder.getRequestAttributes() == null || !deliver(message)) {
+                // shortcut: an email still waiting is lost when the server stops, use a table when that matters.
+                Thread.startVirtualThread(() -> keepTrying(message));
+            }
         }
     }
 
@@ -78,25 +106,31 @@ public class Mailer {
         }
     }
 
-    private void deliver(String to, String subject, String text) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setFrom(from);
-        message.setTo(to);
-        message.setSubject(subject);
-        message.setText(text);
-        for (int attempt = 1; attempt <= 3; attempt++) {
-            try {
-                smtp.send(message);
+    private void keepTrying(SimpleMailMessage message) {
+        for (int wait : new int[] {0, 20, 40}) {
+            if (!pause(wait) || deliver(message)) {
                 return;
-            } catch (MailException e) {
-                // Without the address and the text: links in it are secrets.
-                log.warn("Email \"{}\" failed on try {}: {}", subject, attempt, e.getClass().getSimpleName());
-                try {
-                    Thread.sleep(attempt * 20_000L);
-                } catch (InterruptedException stop) {
-                    return;
-                }
             }
+        }
+    }
+
+    private boolean deliver(SimpleMailMessage message) {
+        try {
+            smtp.send(message);
+            return true;
+        } catch (MailException e) {
+            // Without the address and the text: links in it are secrets.
+            log.warn("Email \"{}\" was not sent: {}", message.getSubject(), e.getClass().getSimpleName());
+            return false;
+        }
+    }
+
+    private static boolean pause(int seconds) {
+        try {
+            Thread.sleep(seconds * 1000L);
+            return true;
+        } catch (InterruptedException stop) {
+            return false;
         }
     }
 }
