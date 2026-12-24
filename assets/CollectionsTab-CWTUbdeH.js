@@ -1,1 +1,0 @@
-import{n as e,t}from"./CollectionsTab-ByJTsrai.js";export{e as CoverFan,t as default};

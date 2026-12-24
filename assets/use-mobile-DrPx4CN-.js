@@ -1,0 +1,1 @@
+import{i as e,t}from"./react-COMFa4n5.js";var n=e(t(),1);function r(e){let t=(0,n.useCallback)(t=>{let n=window.matchMedia(e);return n.addEventListener(`change`,t),()=>n.removeEventListener(`change`,t)},[e]);return(0,n.useSyncExternalStore)(t,()=>window.matchMedia(e).matches)}var i=()=>r(`(max-width: 767px)`);export{r as n,i as t};

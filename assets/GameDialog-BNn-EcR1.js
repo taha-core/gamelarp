@@ -1,0 +1,1 @@
+import{t as e}from"./GameDialog-r2y6iaLP.js";export{e as GameDialog};
